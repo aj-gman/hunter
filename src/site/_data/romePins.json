@@ -1,1 +1,13 @@
-{"pins":[],"areas":[]}
+{
+  "pins": [
+    {
+      "name": "Hototogisu Corporate HQ",
+      "lat": 41.819455,
+      "lng": 12.457779,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/hototogisu/",
+      "icon": "house",
+      "note": "Headquarters of the Hototogisu Banking Corporation."
+    }
+  ],
+  "areas": []
+}
