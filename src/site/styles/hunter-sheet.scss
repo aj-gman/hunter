@@ -42,6 +42,7 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .derived{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 8px;margin-top:6px}
 .derived .f{font-size:10px;letter-spacing:.5px}
 .derived .f input[type=text],.derived .f input[type=number]{display:inline-block;margin:0 0 0 4px;width:3.4em;padding:1px 4px}
+.sec .f input[type=number]{width:4em}
 .derived .autoval{display:inline-block;margin:0 0 0 4px;font-size:14px}
 .derived .auto{margin-left:4px}
 .derived .f.def{grid-column:1/-1;margin-top:2px}
