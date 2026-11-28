@@ -6,11 +6,8 @@
     "Rules"
   ],
   "/Rome": [
-    "Campaigns",
     "Sessions",
-    "Rome"
-  ],
-  "/Rome/Campaigns": [
+    "Rome",
     "NO GODS, NO MASTERS"
   ],
   "/Rome/Sessions": [
@@ -26,18 +23,9 @@
     "Organizations"
   ],
   "/Lore/Organizations": [
-    "Cells",
+    "Conspiracies",
     "Compacts",
-    "Conspiracies"
-  ],
-  "/Lore/Organizations/Cells": [
-    "Cell",
-    "Our Hunters"
-  ],
-  "/Lore/Organizations/Compacts": [
-    "Compact",
-    "Network Zero",
-    "Utopia Now"
+    "Cells"
   ],
   "/Lore/Organizations/Conspiracies": [
     "Ascelpion",
@@ -50,9 +38,19 @@
     "Malleus Maleficarum",
     "VALKYRIE"
   ],
+  "/Lore/Organizations/Compacts": [
+    "Compact",
+    "Network Zero",
+    "Utopia Now"
+  ],
+  "/Lore/Organizations/Cells": [
+    "Cell",
+    "Our Hunters"
+  ],
   "/Rules": [
-    "Endowments",
     "Tactics",
+    "Endowments",
+    "Hunter The Vigil",
     "Advancement",
     "Bygone",
     "Condition",
@@ -60,11 +58,7 @@
     "Nest",
     "Sentient Place",
     "Tainted Place",
-    "Tilt",
-    "Hunter The Vigil"
-  ],
-  "/Rules/Endowments": [
-    "Setto"
+    "Tilt"
   ],
   "/Rules/Tactics": [
     "Mental Tactics",
@@ -75,5 +69,8 @@
     "Monster Lore",
     "Profiling",
     "Sweep"
+  ],
+  "/Rules/Endowments": [
+    "Setto"
   ]
 }
