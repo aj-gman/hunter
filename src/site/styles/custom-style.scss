@@ -628,9 +628,8 @@ body.theme-dark.css-settings-manager { --accent-h: 163.6; --accent-s: 18.2%; --a
 /* Board page: #evidence-board is position:fixed z-index 9999, so the strip needs its own layer */
 body:has(#evidence-board) .site-footer {
     position: fixed;
-    left: 50%;
-    bottom: 12px;
-    transform: translateX(-50%);
+    right: 18px;
+    bottom: 148px;
     z-index: 10000;
     margin: 0;
     padding: 8px 16px;
@@ -639,8 +638,8 @@ body:has(#evidence-board) .site-footer {
     border: 1px solid #4a3d2c;
     color: #a99a7f;
     font-size: 12px;
-    max-width: calc(100vw - 36px);
-    text-align: center;
+    max-width: 310px;
+    text-align: left;
 }
 body:has(#evidence-board) .site-footer a {
     color: #e8ddc6 !important;
@@ -649,4 +648,13 @@ body:has(#evidence-board) .site-footer a {
     body:has(#evidence-board) .site-footer {
         display: none;
     }
+}
+/* Board page: theme .justified rule justifies body's direct children and inherits everywhere */
+body:has(#evidence-board) > * {
+    text-align: left;
+}
+
+/* Keep the global search overlay above the fullscreen board canvas (z-index 9999). */
+body:has(#evidence-board) #globalsearch {
+  z-index: 10001;
 }
