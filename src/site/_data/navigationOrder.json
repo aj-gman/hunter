@@ -7,10 +7,14 @@
   ],
   "/Rome": [
     "Campaigns",
+    "Sessions",
     "Rome"
   ],
   "/Rome/Campaigns": [
     "NO GODS, NO MASTERS"
+  ],
+  "/Rome/Sessions": [
+    "Session Zero"
   ],
   "/Core": [
     "Lore (Vampire)"
@@ -53,11 +57,11 @@
     "Bygone",
     "Condition",
     "Dread Power",
-    "Hunter (HUB)",
     "Nest",
     "Sentient Place",
     "Tainted Place",
-    "Tilt"
+    "Tilt",
+    "Hunter The Vigil"
   ],
   "/Rules/Endowments": [
     "Setto"
