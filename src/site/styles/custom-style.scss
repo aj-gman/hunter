@@ -546,10 +546,11 @@ body {
 #evidence-board #legend { position: fixed; right: 18px; bottom: 14px; z-index: 50; background: rgba(11,9,8,.93);
     border: 1px solid #4a3d2c; padding: 10px 14px; font-size: 12px; color: #a99a7f; max-width: 310px; }
 #evidence-board #legend b { color: #e8ddc6; }
-#evidence-board #controls { position: fixed; left: 18px; bottom: 14px; z-index: 50; }
-#evidence-board #controls button { font-family: inherit; background: rgba(11,9,8,.93); color: #e8ddc6;
+#evidence-board #controls { position: fixed; left: 18px; bottom: 14px; z-index: 50; display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; max-width: calc(100vw - 36px); }
+#evidence-board #controls button, #evidence-board #controls a { font-family: inherit; background: rgba(11,9,8,.93); color: #e8ddc6;
     border: 1px solid #4a3d2c; padding: 8px 14px; font-size: 14px; cursor: pointer; }
-#evidence-board #controls button:hover { background: #241c15; }
+#evidence-board #controls a { display: inline-flex; align-items: center; text-decoration: none; }
+#evidence-board #controls button:hover, #evidence-board #controls a:hover { background: #241c15; }
 #evidence-board .glabel { cursor: pointer; transition: opacity .2s, box-shadow .12s; }
 #evidence-board .glabel:hover { box-shadow: 0 0 0 2px #c9b896, 0 2px 6px rgba(0,0,0,.5); }
 #evidence-board .card.faded, #evidence-board .glabel.faded { opacity: .06 !important; pointer-events: none; }
@@ -562,6 +563,13 @@ body {
 #evidence-board #legend { left: 10px; right: 10px; bottom: 72px; max-width: none; font-size: 11px; padding: 8px 10px; }
 #evidence-board #controls { left: 10px; bottom: 12px; }
 #evidence-board #bigpic { bottom: 178px; }
+}
+/* Phones narrow enough that the controls wrap to two rows: lift the legend
+   (and the Bigger picture button above it) so the taller controls can never
+   grow up into them. */
+@media (max-width: 480px) {
+#evidence-board #legend { bottom: 100px; }
+#evidence-board #bigpic { bottom: 210px; }
 
   
 }
@@ -582,3 +590,21 @@ body.theme-light.css-settings-manager,
 body.theme-dark.css-settings-manager { --accent-h: 163.6; --accent-s: 18.2%; --accent-l: 35.5%; }
 #evidence-board #masthead h1 { border-bottom: 0 !important; box-shadow: none !important; background: none !important; }
 #evidence-board #masthead h1::before, #evidence-board #masthead h1::after { content: none !important; display: none !important; }
+
+/* ===== Character sheet shortcut in the site navigation =====
+   Shown in the desktop filetree sidebar (below the search) and in the
+   mobile top navbar; the evidence-board home page has its own control link. */
+.filetree-sidebar .sheet-nav-link {
+  display: block; text-align: center; text-decoration: none;
+  margin: 6px 8px 10px; padding: 7px 10px;
+  border: 1px solid var(--background-modifier-border); border-radius: 6px;
+  color: var(--text-accent); font-size: var(--font-ui-small);
+}
+.filetree-sidebar .sheet-nav-link:hover { background: var(--background-modifier-hover); }
+.navbar-actions .sheet-nav-link {
+  display: inline-flex; align-items: center; text-decoration: none;
+  padding: 4px 10px; border: 1px solid var(--background-modifier-border);
+  border-radius: 6px; color: var(--text-accent); font-size: var(--font-ui-small);
+  white-space: nowrap;
+}
+.navbar-actions .sheet-nav-link:hover { background: var(--background-modifier-hover); }
