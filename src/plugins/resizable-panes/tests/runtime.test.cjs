@@ -25,7 +25,7 @@ function boot(enabled = true, stored = {}, width = 1440, paneMode = {}) {
     addEventListener(name, callback) { documentListeners[name] = callback; },
     body,
     readyState: "complete",
-    documentElement: { style: { setProperty(key,value) { variables.set(key,value); } } },
+    documentElement: { style: { setProperty(key,value) { variables.set(key,value); } }, get clientWidth() { return window.innerWidth - 15; } },
     querySelector(selector) {
       if (selector === ".filetree-wrapper" || selector.includes("#page-panel")) return pane;
       if (selector.includes("main.content")) return content;
@@ -49,7 +49,7 @@ function boot(enabled = true, stored = {}, width = 1440, paneMode = {}) {
   };
   vm.runInNewContext(source, {
     document, window,
-    getComputedStyle: () => ({ flexDirection: paneMode.direction || "row", display: paneMode.display || "flex" }),
+    getComputedStyle: (el) => ({ flexDirection: paneMode.direction || "row", display: paneMode.display || "flex", paddingLeft: el === body ? "32px" : "0px", paddingRight: el === body ? "32px" : "0px" }),
     requestAnimationFrame: window.requestAnimationFrame,
     localStorage: {
       getItem(key) { return stored[key] || null; },
@@ -133,7 +133,8 @@ test('compact layout reserves visible navigation and clamps saved reading width'
   runtime.frames.shift()();
   assert(runtime.classes.has('dg-rp-compact'));
   assert.equal(runtime.variables.get('--dg-rp-compact-left'),'274px');
-  assert.equal(runtime.variables.get('--dg-rp-compact-width'),'906px');
+  // clientWidth (1200-15 scrollbar) minus body padding (2x32), nav edge (250), gap (24), right margin (20)
+  assert.equal(runtime.variables.get('--dg-rp-compact-width'),'827px');
   runtime.window.innerWidth=1000;runtime.listeners.resize();runtime.frames.shift()();
   assert(!runtime.classes.has('dg-rp-compact'),'Mobile navigation remains core-owned');
   runtime.window.innerWidth=1600;runtime.listeners.resize();runtime.frames.shift()();
