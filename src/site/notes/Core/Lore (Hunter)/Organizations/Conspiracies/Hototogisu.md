@@ -2,7 +2,6 @@
 {"dg-publish":true,"dg-path":"Lore/Organizations/Conspiracies/Hototogisu.md","permalink":"/lore/organizations/conspiracies/hototogisu/","tags":["#moldova","#rome","#htv","#endowment"],"dg-note-properties":{"tags":["#moldova","#rome","#htv","#endowment"],"org-type":"[[Core/Lore (Hunter)/Organizations/Conspiracies/Conspiracy]]"}}
 ---
 
-
 A Japanese multinational corporation named after [the cuckoo](https://en.wikipedia.org/wiki/Lesser_cuckoo), specializing in trade, imports and exports, logistics and, to that end, banking. Where there are flowing rivers of resources (money & commodities), [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] is also dipping their toes.
 
 However, this corporation has had to employ increasingly harsh measures to combat the growing Darkness that has blocked trade ever since [the Edo Period](https://en.wikipedia.org/wiki/Edo_period) (17th-19th centuries), from vampires to *yokai* or demons. As such, they have developed an #endowment know as [[Core/Systems/HTV/Endowments/Setto\|Setto]], literally meaning "larceny" or "stealing". This power enables the merchants of the [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] Corporation to steal powers from their supernatural enemies, thereby eventually subjugating them and expanding their presence even more.
