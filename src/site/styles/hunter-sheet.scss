@@ -45,6 +45,7 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .box.blank{opacity:.2;cursor:default}
 .integ .row{gap:10px}.integ .n{width:18px;text-align:right;color:var(--dim)}.integ input{flex:1}
 .condtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
+.condtop .derived{grid-template-columns:repeat(2,minmax(0,1fr))}
 .derived{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 8px;margin-top:6px}
 .derived .f{font-size:10px;letter-spacing:.5px}
 .derived .f input[type=text],.derived .f input[type=number]{display:inline-block;margin:0 0 0 4px;width:3.4em;padding:1px 4px}
