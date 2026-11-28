@@ -217,7 +217,12 @@
     "value": 7,
     "notes": {}
   },
-  "stats": {},
+  "stats": {
+    "size": "5",
+    "defense": "3",
+    "initiative": "5",
+    "speed": "8"
+  },
   "beats": 0,
   "groupBeats": 0,
   "endowments": [
@@ -272,18 +277,18 @@
   ],
   "tactics": [
     {
-      "name": "",
-      "pool": "",
+      "name": "Identification",
+      "pool": "5",
       "desc": ""
     },
     {
-      "name": "",
-      "pool": "",
+      "name": "Lure",
+      "pool": "6",
       "desc": ""
     },
     {
-      "name": "",
-      "pool": "",
+      "name": "Expose",
+      "pool": "5",
       "desc": ""
     },
     {
