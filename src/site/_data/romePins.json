@@ -7,7 +7,88 @@
       "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/hototogisu/",
       "icon": "house",
       "note": "Headquarters of the Hototogisu Banking Corporation."
+    },
+    {
+      "name": "Embassy of the USA",
+      "lat": 41.906677,
+      "lng": 12.491924,
+      "note": "From which Task Force: VALKYRIE operates *more publicly*, excluding safehouses.",
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/valkyrie/",
+      "icon": "house"
+    },
+    {
+      "name": "Lonely Midnight FM",
+      "lat": 41.918569,
+      "lng": 12.46113,
+      "note": "A broadcast center / radio station for Network Zero.",
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/compacts/network-zero/",
+      "icon": "ghost"
     }
   ],
-  "areas": []
+  "areas": [
+    {
+      "name": "The Vatican's Reach",
+      "color": "gold",
+      "points": [
+        [
+          41.909174,
+          12.438602
+        ],
+        [
+          41.90595,
+          12.438893
+        ],
+        [
+          41.899466,
+          12.434462
+        ],
+        [
+          41.894356,
+          12.436734
+        ],
+        [
+          41.89033,
+          12.439098
+        ],
+        [
+          41.888798,
+          12.443902
+        ],
+        [
+          41.887009,
+          12.457467
+        ],
+        [
+          41.890777,
+          12.467423
+        ],
+        [
+          41.896402,
+          12.475179
+        ],
+        [
+          41.90611,
+          12.480674
+        ],
+        [
+          41.91537,
+          12.478012
+        ],
+        [
+          41.919201,
+          12.466593
+        ],
+        [
+          41.919137,
+          12.451225
+        ],
+        [
+          41.912496,
+          12.439204
+        ]
+      ],
+      "note": "The entire region tightly covered by the Vatican. While beyond this area the Vatican still has influence, there is little to no supernatural presence behind these invisible walls.",
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/malleus-maleficarum/"
+    }
+  ]
 }
