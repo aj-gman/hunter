@@ -27,6 +27,7 @@
                 </div>
 
                 <div class="navbar-actions">
+                    <a class="sheet-nav-link" href="/sheet/">Character sheet</a>
                     {% set slotName = "navbar.actions" %}{% include "components/pluginSlot.njk" %}
                     {% include "components/pagePanelButton.njk" %}
                 </div>
@@ -53,6 +54,7 @@
             {% include imp %}
         {% endfor %}
         {% set slotName = "filetree.actions" %}{% include "components/pluginSlot.njk" %}
+         <a class="sheet-nav-link" href="/sheet/">Character sheet</a>
          {#- The tree itself is rendered once to /filetree.html (see ../index.js) rather than into every page. -#}
          <div class="folder" x-data="{isOpen: true}"></div>
          <script>
