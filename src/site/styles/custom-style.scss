@@ -608,3 +608,20 @@ body.theme-dark.css-settings-manager { --accent-h: 163.6; --accent-s: 18.2%; --a
   white-space: nowrap;
 }
 .navbar-actions .sheet-nav-link:hover { background: var(--background-modifier-hover); }
+
+/* AI policy footer (auto-loaded via dynamics common.footer) */
+.site-footer {
+    width: auto;
+    margin: 32px calc(var(--dg-sidebar-max-width) + var(--dg-sidebar-gap) + 20px) 16px calc(var(--dg-filetree-min-width) + var(--dg-filetree-gap));
+    padding-top: 12px;
+    border-top: 1px solid var(--text-accent);
+    text-align: center;
+}
+@media (max-width: 1000px) {
+    .site-footer {
+        margin: 24px 20px 16px 20px;
+    }
+}
+.site-footer a {
+    color: var(--text-accent) !important;
+}
