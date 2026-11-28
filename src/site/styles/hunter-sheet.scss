@@ -76,11 +76,20 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .integbar{display:flex;align-items:center;gap:8px;margin:2px 0}.integval{font-size:26px;min-width:1.4em;text-align:center;color:var(--ink)}.integbar .of{color:var(--dim)}
 .integnotes{margin:4px 0;padding-left:18px;font-size:13px}
 .integedit{margin-top:4px}.integedit summary{cursor:pointer;color:var(--dim);font-size:12px}
-.page1top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+.page1top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+.vstack{display:grid;gap:14px;align-content:start}
 .page1top>.sec{height:100%}
 @media (max-width:900px){.page1top{grid-template-columns:1fr}}
 .twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media (max-width:900px){.twocol{grid-template-columns:1fr}}
 .tm{padding:4px 6px;margin:4px 0}
+.xm summary{list-style:none}
+.xm summary::marker{content:''}
+.xm summary::-webkit-details-marker{display:none}
+.xm>summary::before{content:'\25B8';display:inline-block;margin-right:4px;font-size:11px}
+.xm[open]>summary::before{transform:rotate(90deg)}
 .tm summary{display:flex;align-items:center;gap:8px}
 .tm summary input[type=text]{flex:1;min-width:0}
+.dots.unskilled{margin-left:8px}.dot.crim{border-color:#dc143c}.dot.on.crim{background:#dc143c}span.dot{cursor:default;display:inline-block}
+.aidisc{font-size:12px;color:var(--dim);margin-bottom:10px}
+.aidisc a{color:var(--acc2)}
