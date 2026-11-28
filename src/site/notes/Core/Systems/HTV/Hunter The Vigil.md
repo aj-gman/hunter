@@ -2,6 +2,8 @@
 {"dg-publish":true,"dg-path":"Rules/Hunter The Vigil.md","permalink":"/rules/hunter-the-vigil/","tags":["#htv","#endowment","#tactics"],"dg-note-properties":{"tags":["#htv","#endowment","#tactics"]}}
 ---
 
+>[!warning] This page plagiarizes from the original HTV 2e book.
+
 Hunter: The Vigil is a tabletop role-playing game made by Onyx Path (Curseborne, VTR). It's Second Edition was published in 2022. The premise sees the player characters, lone hunters gathered in a cell, going up against monsters of all kinds, learning and cataloguing them and hopefully surviving the encounters.
 
 Hunters are underdogs who never stop feeling that chill running up and down their spines. For every bloodsucker they put down, for every haunted house they clear out, another horror lies waiting to strike. Sure, they might make sacrifices or suffer losses along the way, but to them there’s never a time when they’re not hunting. Either they stay sharp and focused, they **become hunted themselves,** or worse: **They become the monster.**

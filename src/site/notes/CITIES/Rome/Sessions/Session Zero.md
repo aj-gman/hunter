@@ -2,7 +2,7 @@
 {"dg-publish":true,"dg-path":"Rome/Sessions/Session Zero.md","permalink":"/rome/sessions/session-zero/","dg-note-properties":{}}
 ---
 
-**Campaign:** [[CITIES/Rome/Campaigns/NO GODS, NO MASTERS\|NO GODS, NO MASTERS]]
+**Campaign:** [[CITIES/Rome/NO GODS, NO MASTERS\|NO GODS, NO MASTERS]]
 **System:** [[Core/Systems/HTV/Hunter The Vigil\|Hunter The Vigil]]
 
 A few weeks ago, [[Core/Lore (Hunter)/Organizations/Compacts/Network Zero\|Network Zero]]'s [[CITIES/Rome/Rome\|Roman]] [[Core/Lore (Hunter)/Organizations/Cells/Cell\|chapter]] recovered a document described as some sort of "[[Core/Lore (Hunter)/Hunted/Lick\|vampire]] constitution". This is corroborated with data from [[Core/Lore (Hunter)/Organizations/Conspiracies/Malleus Maleficarum\|the Vatican]] that outlines ==reticence== among the [[Core/Lore (Hunter)/Hunted/Lick\|nightfolk]] to commit certain acts.
