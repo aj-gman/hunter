@@ -66,6 +66,7 @@ function scanNotes() {
     const rel = path.relative(NOTES_ROOT, full).split(path.sep).join("/");
     const parsed = matter(fs.readFileSync(full, "utf8"), matterOptions);
     const fm = parsed.data || {};
+    if (rel.startsWith("z-SITE/")) continue; // site meta notes (e.g. AI Policy) are not board cards
     if (fm["dg-publish"] !== true) continue;
     const tags = Array.isArray(fm.tags) ? fm.tags : fm.tags ? [fm.tags] : [];
     if (tags.includes("gardenEntry")) continue; // the board itself is not a card
