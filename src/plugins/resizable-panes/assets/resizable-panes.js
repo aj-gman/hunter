@@ -259,7 +259,18 @@
         var sidebar = els.left.querySelector(".filetree-sidebar");
         if (sidebar) edge = Math.max(edge, sidebar.getBoundingClientRect().right);
         var gap = asNumber(config.paneGap, 24);
-        var room = Math.max(0, window.innerWidth - edge - gap - 20);
+        // The content margin box starts inside the body's horizontal padding
+        // (32px each side in the base theme), and window.innerWidth includes
+        // the scrollbar; ignoring both pushed the note past the right edge of
+        // the viewport and clipped its text (desktop note clipping).
+        var bodyPadX = 0;
+        try {
+          var bodyStyle = getComputedStyle(document.body);
+          bodyPadX = (parseFloat(bodyStyle.paddingLeft) || 0) + (parseFloat(bodyStyle.paddingRight) || 0);
+        } catch (_) {}
+        // clientWidth excludes the scrollbar; fall back to innerWidth when unavailable.
+        var viewportW = (document.documentElement && document.documentElement.clientWidth) || window.innerWidth;
+        var room = Math.max(0, viewportW - bodyPadX - edge - gap - 20);
         document.documentElement.style.setProperty("--dg-rp-compact-left", edge + gap + "px");
         document.documentElement.style.setProperty("--dg-rp-compact-width", Math.min(readingWidth || room, room) + "px");
         document.body.classList.add("dg-rp-compact");
