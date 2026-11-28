@@ -31,6 +31,8 @@
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     fill(s.merits, MERIT_N, function () { return { name: '', dots: 0, desc: '' }; });
+    s.merits[0] = { name: 'Cover', dots: 5, desc: '', subs: [] };
+    s.merits[1] = { name: 'Network', dots: 5, desc: '', subs: [] };
 
     return s;
   }
@@ -56,6 +58,12 @@
       });
     }
     ['merits'].forEach(list);
+    [0, 1].forEach(function (i) {
+      var xs = d.merits && d.merits[i] && Array.isArray(d.merits[i].subs) ? d.merits[i].subs : [];
+      s.merits[i].subs = xs.slice(0, 20).map(function (x) { return { name: str(x && x.name), desc: str(x && x.desc), dots: num(x && x.dots, 1, 5), assoc: str(x && x.assoc) }; });
+    });
+    // Old saves with empty first two trademark rows become the Cover and Network pools.
+    [0, 1].forEach(function (i) { var m = s.merits[i]; if (!m.name && !m.dots && !m.subs.length) { m.name = i ? 'Network' : 'Cover'; m.dots = 5; } });
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
     [['endowments', { name: '', dots: 0 }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
@@ -201,7 +209,13 @@
       ag[1].forEach(function (name) {
         col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: name }), dots(5, function () { return state.attributes[name]; }, function (v) { state.attributes[name] = Math.max(1, v); refresh(); }, name)]));
       });
-      col.appendChild(el('h3', { text: sg[0] + ' Skills (' + sg[1] + ')' }));
+      var unsk = el('h3', { text: sg[0] + ' Skills (' + sg[1] + ')' });
+      // unskilled penalty shown as crimson dots
+      var pen = parseInt(sg[1].match(/-(\d+)/)[1], 10);
+      var penDots = el('span', { class: 'dots unskilled', 'aria-label': 'Unskilled penalty ' + pen });
+      for (var u = 0; u < pen; u++) penDots.appendChild(el('span', { class: 'dot on crim' }));
+      unsk.appendChild(penDots);
+      col.appendChild(unsk);
       sg[2].forEach(function (k) {
         col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: k }), dots(5, function () { return state.skills[k].dots; }, function (v) { state.skills[k].dots = v; }, k)]));
       });
@@ -213,7 +227,77 @@
     var other = el('section', { class: 'sec' }, [el('h2', { text: 'Other Traits' })]);
     var tmCol = el('div'), aspCol = el('div');
     tmCol.appendChild(el('h3', { text: 'Trademarks (7 at creation)' }));
+    var assocSels = [];
+    function paintAssoc() {
+      assocSels.forEach(function (r) {
+        var sel = r.sel, cur = r.sub.assoc || 'me';
+        sel.textContent = '';
+        sel.appendChild(el('option', { value: 'me', text: 'Me' }));
+        state.merits[0].subs.forEach(function (c, ci) { sel.appendChild(el('option', { value: String(ci), text: c.name || 'Cover ' + (ci + 1) })); });
+        if (cur !== 'me' && (+cur >= state.merits[0].subs.length || isNaN(+cur))) cur = 'me';
+        r.sub.assoc = cur; sel.value = cur;
+      });
+    }
+    function subBlock(m, sub, kind, container, det2) {
+      var nm = text(function () { return sub.name; }, function (v) { sub.name = v; paintAssoc(); }, { 'aria-label': kind + ' name', placeholder: kind + ' name' });
+      nm.addEventListener('click', function (e) { e.stopPropagation(); });
+      var dd = dots(5, function () { return sub.dots; }, function (v) {
+        v = Math.max(1, Math.min(5, v));
+        var delta = v - sub.dots;
+        if (delta > m.dots) v = sub.dots + m.dots;
+        delta = v - sub.dots;
+        m.dots -= delta; sub.dots = v; paintPool(); changed();
+      }, kind + ' dots');
+      dd.addEventListener('click', function (e) { e.stopPropagation(); });
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + kind });
+      var det = el('details', { class: 'xm tm sub' });
+      rm.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ix = m.subs.indexOf(sub); if (ix >= 0) m.subs.splice(ix, 1);
+        m.dots = Math.min(5, m.dots + sub.dots); det.remove();
+        var ai = assocSels.findIndex(function (r) { return r.sub === sub; }); if (ai >= 0) assocSels.splice(ai, 1);
+        paintPool(); paintAssoc(); changed();
+      });
+      var sumKids = [dd, nm];
+      if (kind === 'Contact') {
+        var sel = el('select', { class: 'assoc', 'aria-label': 'Contact associated with' });
+        sel.addEventListener('click', function (e) { e.stopPropagation(); });
+        sel.addEventListener('change', function () { sub.assoc = sel.value; changed(); });
+        assocSels.push({ sel: sel, sub: sub });
+        sumKids.push(el('span', { class: 'with', text: 'with' }), sel);
+      }
+      det.appendChild(el('summary', {}, sumKids.concat([rm])));
+      det.appendChild(field('Description', area(function () { return sub.desc; }, function (v) { sub.desc = v; }, { rows: 3, 'aria-label': kind + ' description' })));
+      if (sub.name || sub.desc) det.open = true;
+      container.appendChild(det);
+      if (kind === 'Contact') paintAssoc();
+    }
+    var paintPool = function () {};
+    function specialTrademark(m, i, poolKind, subKind) {
+      var nm = text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) + ' name' });
+      nm.addEventListener('click', function (e) { e.stopPropagation(); });
+      var poolDots = dots(5, function () { return m.dots; }, function () {}, poolKind + ' points left');
+      poolDots.addEventListener('click', function (e) { e.stopPropagation(); });
+      var det = el('details', { class: 'xm tm' }, [el('summary', {}, [poolDots, nm])]);
+      det.appendChild(el('div', { class: 'hint', text: 'Points left; each ' + subKind.toLowerCase() + ' takes points from the pool.' }));
+      var subsC = el('div'); det.appendChild(subsC);
+      var prevPaint = paintPool;
+      paintPool = function () { prevPaint(); paintDots(poolDots, m.dots); addBtn.disabled = m.dots < 1; };
+      m.subs.forEach(function (sub) { subBlock(m, sub, subKind, subsC, det); });
+      var addBtn = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add ' + subKind });
+      addBtn.addEventListener('click', function () {
+        if (m.dots < 1) return;
+        m.dots -= 1;
+        var sub = { name: '', desc: '', dots: 1, assoc: subKind === 'Contact' ? 'me' : '' };
+        m.subs.push(sub); subBlock(m, sub, subKind, subsC, det); det.open = true; paintPool(); changed();
+      });
+      det.appendChild(addBtn);
+      if (m.subs.length) det.open = true;
+      return det;
+    }
     state.merits.forEach(function (m, i) {
+      if (i === 0) { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
+      if (i === 1) { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
       var nm = text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) + ' name', placeholder: 'Trademark name' });
       nm.addEventListener('click', function (e) { e.stopPropagation(); });
       var dd = dots(5, function () { return m.dots; }, function (v) { m.dots = Math.max(1, v); }, 'Trademark ' + (i + 1) + ' dots');
@@ -325,8 +409,7 @@
     der.appendChild(defLab);
     refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
 
-    root.appendChild(el('div', { class: 'page1top' }, [asSec, right]));
-    root.appendChild(other);
+    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec, other]), right]));
     root.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
 
     // endowments: start empty, + adds a row, x removes it
