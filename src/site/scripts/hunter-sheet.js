@@ -30,7 +30,7 @@
       endowments: [], tactics: [], weapons: [], armor: {}, expandedMerits: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
-    fill(s.merits, MERIT_N, function () { return { name: '', dots: 0 }; });
+    fill(s.merits, MERIT_N, function () { return { name: '', dots: 0, desc: '' }; });
 
     return s;
   }
@@ -213,7 +213,15 @@
     var other = el('section', { class: 'sec' }, [el('h2', { text: 'Other Traits' })]);
     var tmCol = el('div'), aspCol = el('div');
     tmCol.appendChild(el('h3', { text: 'Trademarks (7 at creation)' }));
-    state.merits.forEach(function (m, i) { tmCol.appendChild(el('div', { class: 'row' }, [text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) }), dots(5, function () { return m.dots; }, function (v) { m.dots = v; }, 'Trademark ' + (i + 1)) ])); });
+    state.merits.forEach(function (m, i) {
+      var nm = text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) + ' name', placeholder: 'Trademark name' });
+      nm.addEventListener('click', function (e) { e.stopPropagation(); });
+      var dd = dots(5, function () { return m.dots; }, function (v) { m.dots = Math.max(1, v); }, 'Trademark ' + (i + 1) + ' dots');
+      dd.addEventListener('click', function (e) { e.stopPropagation(); });
+      var det = el('details', { class: 'xm tm' }, [el('summary', {}, [dd, nm]), field('Description', area(function () { return m.desc; }, function (v) { m.desc = v; }, { rows: 3, 'aria-label': 'Trademark ' + (i + 1) + ' description' }))]);
+      if (m.name || m.desc) det.open = true;
+      tmCol.appendChild(det);
+    });
     aspCol.appendChild(el('h3', { text: 'Aspirations' }));
     aspCol.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
     var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
