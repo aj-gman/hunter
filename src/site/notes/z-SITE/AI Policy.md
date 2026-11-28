@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"/z-SITE/AI Policy.md","permalink":"//z-site/ai-policy/","dg-note-properties":{}}
+{"dg-publish":true,"permalink":"/z-site/ai-policy/","dg-note-properties":{}}
 ---
 
 
