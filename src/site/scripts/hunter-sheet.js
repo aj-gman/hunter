@@ -198,7 +198,9 @@
       if (HEADER_LINKS[h[0]]) { hdr.appendChild(el('div', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + HEADER_LINKS[h[0]], text: h[1] }), inp])); return; }
       hdr.appendChild(field(h[1], inp));
     });
-    root.appendChild(sec('Hunter: The Vigil', [hdr]));
+    // AI disclaimer under the title (wording from the site's AI Policy page)
+    var aiDisc = el('div', { class: 'aidisc' }, [el('span', { text: 'Artificial Intelligence tools like Google Gemini, Claude AI, GitHub Copilot & Cline have been used in the creation and maintenance of the technical backend of this website. ' }), el('a', { href: SITE + '/ai-policy/', text: 'AI Policy' })]);
+    root.appendChild(sec('Hunter: The Vigil', [aiDisc, hdr]));
 
     // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
