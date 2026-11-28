@@ -74,6 +74,7 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .attr h3{margin:8px 0 2px}
 @media (max-width:900px){.cols.two{grid-template-columns:1fr}}
 .pagetabs{display:flex;gap:8px;margin:0 0 10px}
+.page{display:grid;gap:14px;align-content:start}
 .page[hidden]{display:none}
 @media print{.pagetabs{display:none}.page[hidden]{display:block}.page+.page{break-before:page}}
 .derived .f{white-space:nowrap}
