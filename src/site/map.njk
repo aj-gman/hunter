@@ -8,13 +8,34 @@ eleventyExcludeFromCollections: true
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rome map</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/styles/map.css">
 </head>
 <body>
 <div id="map"></div>
+<div class="map-nav">
+  <a class="map-nav-btn" id="btn-goback" href="#" hidden>Go back</a>
+  <a class="map-nav-btn" href="{{ "/" | url }}">Go back to Board</a>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>window.ROME_PINS = {{ romePins | dump | replace("<","\\u003c") | safe }};</script>
 <script src="/scripts/rome-map.js"></script>
+<script>
+(function () {
+  try {
+    if (!document.referrer || history.length <= 1) return;
+    var r = new URL(document.referrer);
+    if (r.origin !== location.origin) return;
+    if (r.pathname.indexOf("/hunter/") !== 0) return;
+    if (r.pathname === location.pathname) return;
+    var b = document.getElementById("btn-goback");
+    b.hidden = false;
+    b.addEventListener("click", function (e) { e.preventDefault(); history.back(); });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
