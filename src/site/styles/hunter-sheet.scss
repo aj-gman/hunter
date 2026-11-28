@@ -3,6 +3,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 "EB Garamond",Georgia,serif}
 .topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;background:#101413;border-bottom:1px solid var(--acc)}
 .brand{font-family:"Marcellus SC",Georgia,serif;letter-spacing:3px;font-size:20px}.brand small{font-size:11px;color:var(--dim);letter-spacing:2px;margin-left:6px}.brand .ver{font-size:10px;color:var(--acc2)}
+.brand .aidisc{display:block;font-size:10px;letter-spacing:1px;margin:2px 0 0}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #edit-status,#io-status{font-size:12px;color:var(--dim)}#io-status.err{color:#e08b83}
 .btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:6px 14px;font:inherit;cursor:pointer;border-radius:2px}
@@ -26,7 +27,11 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .f a.lbl{color:inherit;text-decoration:none}.f a.lbl:hover{color:var(--acc2);text-decoration:underline}
 .f a.val{display:block;margin-top:2px;font-size:15px;color:var(--acc2);letter-spacing:0;text-transform:none}
 .sec h3 a{color:inherit;text-decoration:none}.sec h3 a:hover{color:var(--acc2);text-decoration:underline}
-.hdr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+.hdrtop{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.hdr{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.aspcol,.hwcol{display:grid;gap:10px;align-content:start}
+.aspcol h3,.hwcol h3{margin:0}
+.aspcol .row,.hwcol .row,.hwcol .hint{margin:0}
 .row{display:flex;align-items:center;gap:6px;margin:3px 0}.row .nm{flex:1;min-width:0}.row input[type=text]{flex:1}
 .dots{display:inline-flex;gap:3px}
 .dot{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--acc2);background:transparent;padding:0;cursor:pointer}
@@ -39,6 +44,7 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .box.s1{color:var(--ink)}.box.s2{color:#e8c36a}.box.s3{color:#e08b83}
 .box.blank{opacity:.2;cursor:default}
 .integ .row{gap:10px}.integ .n{width:18px;text-align:right;color:var(--dim)}.integ input{flex:1}
+.condtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
 .derived{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 8px;margin-top:6px}
 .derived .f{font-size:10px;letter-spacing:.5px}
 .derived .f input[type=text],.derived .f input[type=number]{display:inline-block;margin:0 0 0 4px;width:3.4em;padding:1px 4px}
@@ -47,7 +53,7 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .derived .auto{margin-left:4px}
 .derived .f.def{grid-column:1/-1;margin-top:2px}
 .derived .atkrow{display:inline-flex;margin:0 0 0 6px}
-@media (max-width:900px){.derived{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.derived{grid-template-columns:repeat(2,minmax(0,1fr))}.condtop{grid-template-columns:1fr}}
 .derived .auto{font-size:11px;color:var(--acc2)}
 .derived .autoval{display:block;margin-top:2px;font-size:15px;color:var(--ink);letter-spacing:0;text-transform:none}
 .atkrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px;font-size:12px;letter-spacing:0;text-transform:none}
@@ -59,7 +65,7 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim);text-align:left}table.t td{padding:2px 3px}
 .hint{font-size:12px;color:var(--dim);margin-top:6px}
 .derivnote{font-size:11px;color:var(--dim);text-align:center}
-@media (max-width:900px){.cols,.g3,.g4,.hdr{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.attr{grid-template-columns:1fr}.tbl-wrap{overflow-x:auto}}
+@media (max-width:900px){.cols,.g3,.g4,.hdr,.hdrtop{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.attr{grid-template-columns:1fr}.tbl-wrap{overflow-x:auto}}
 @media print{.topbar,.modal{display:none}html,body{background:#fff;color:#000}.sec{background:#fff;border-color:#999}input,textarea{background:#fff;color:#000}}
 .pad{width:100%;height:auto;aspect-ratio:600/420;border:1px solid var(--line);touch-action:none;cursor:crosshair;background:#121615;display:block}
 .padtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.swatch{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.btn.small{padding:2px 8px;font-size:13px}.padtools input[type=range]{width:80px}
@@ -90,6 +96,6 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .xm[open]>summary::before{transform:rotate(90deg)}
 .tm summary{display:flex;align-items:center;gap:8px}
 .tm summary input[type=text]{flex:1;min-width:0}
-.dots.unskilled{margin-left:8px}.dot.crim{border-color:#dc143c}.dot.on.crim{background:#dc143c}span.dot{cursor:default;display:inline-block}
+.dots.unskilled{margin-left:8px}.dot.crim{border-color:#a86672}.dot.on.crim{background:#a86672}.dots.untrained .dot{border-color:#a86672}span.dot{cursor:default;display:inline-block}
 .aidisc{font-size:12px;color:var(--dim);margin-bottom:10px}
 .aidisc a{color:var(--acc2)}
