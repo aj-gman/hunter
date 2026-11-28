@@ -80,6 +80,7 @@
     s.willpowerSpent = num(d.willpowerSpent, 0, 20); s.willpowerRisked = !!d.willpowerRisked;
     if (d.integrity) { s.integrity.value = Math.max(1, num(d.integrity.value, 1, 10)); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
+    if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
     s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 9);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
     Object.keys(d.expandedMerits || {}).forEach(function (k) { s.expandedMerits[k] = str(d.expandedMerits[k]); });
@@ -213,7 +214,8 @@
     state.merits.forEach(function (m, i) { other.appendChild(el('div', { class: 'row' }, [text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) }), dots(5, function () { return m.dots; }, function (v) { m.dots = v; }, 'Trademark ' + (i + 1)) ])); });
     other.appendChild(el('h3', { text: 'Aspirations' }));
     other.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
-    other.appendChild(field('Experience', text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v; }, {})));
+    var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
+    other.appendChild(field('Experience', expInp));
     [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
       var wrap = el('div', { class: 'row' }, [el('span', { class: 'nm', text: b[1] })]);
       var bx = el('span', { class: 'boxes' }); wrap.appendChild(bx);
