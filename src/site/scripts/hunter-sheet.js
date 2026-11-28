@@ -207,24 +207,27 @@
       });
       attr.appendChild(col);
     })(c);
-    root.appendChild(sec('Attributes & Skills', [el('div', { class: 'sub', text: 'Columns: Mental, Physical, Social. Attributes 5/4/3. Skills 11/7/4 (+3 Specialties).' }), attr]));
+    var asSec = sec('Attributes & Skills', [el('div', { class: 'sub', text: 'Columns: Mental, Physical, Social. Attributes 5/4/3. Skills 11/7/4 (+3 Specialties).' }), attr]);
+
 
     var other = el('section', { class: 'sec' }, [el('h2', { text: 'Other Traits' })]);
-    other.appendChild(el('h3', { text: 'Trademarks (7 at creation)' }));
-    state.merits.forEach(function (m, i) { other.appendChild(el('div', { class: 'row' }, [text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) }), dots(5, function () { return m.dots; }, function (v) { m.dots = v; }, 'Trademark ' + (i + 1)) ])); });
-    other.appendChild(el('h3', { text: 'Aspirations' }));
-    other.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
+    var tmCol = el('div'), aspCol = el('div');
+    tmCol.appendChild(el('h3', { text: 'Trademarks (7 at creation)' }));
+    state.merits.forEach(function (m, i) { tmCol.appendChild(el('div', { class: 'row' }, [text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) }), dots(5, function () { return m.dots; }, function (v) { m.dots = v; }, 'Trademark ' + (i + 1)) ])); });
+    aspCol.appendChild(el('h3', { text: 'Aspirations' }));
+    aspCol.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
     var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
-    other.appendChild(field('Experience', expInp));
+    aspCol.appendChild(field('Experience', expInp));
     [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
       var wrap = el('div', { class: 'row' }, [el('span', { class: 'nm', text: b[1] })]);
       var bx = el('span', { class: 'boxes' }); wrap.appendChild(bx);
       function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
-      p(); refreshers.push(p); other.appendChild(wrap);
+      p(); refreshers.push(p); aspCol.appendChild(wrap);
     });
-    other.appendChild(el('h3', { text: 'Touchstones' }));
-    other.appendChild(lines(function () { return state.touchstones; }, function (v) { state.touchstones = v; }, { rows: 2, placeholder: 'One per line', 'aria-label': 'Touchstones, one per line' }));
+    aspCol.appendChild(el('h3', { text: 'Touchstones' }));
+    aspCol.appendChild(lines(function () { return state.touchstones; }, function (v) { state.touchstones = v; }, { rows: 2, placeholder: 'One per line', 'aria-label': 'Touchstones, one per line' }));
 
+    other.appendChild(el('div', { class: 'twocol' }, [tmCol, aspCol]));
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health
     right.appendChild(el('h3', { text: 'Health' }));
@@ -314,7 +317,8 @@
     der.appendChild(defLab);
     refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
 
-    var cols = el('div', { class: 'cols two' }, [other, right]); root.appendChild(cols);
+    root.appendChild(el('div', { class: 'page1top' }, [asSec, right]));
+    root.appendChild(other);
     root.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
 
     // endowments: start empty, + adds a row, x removes it
