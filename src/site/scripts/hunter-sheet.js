@@ -31,8 +31,8 @@
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     fill(s.merits, MERIT_N, function () { return { name: '', dots: 0, desc: '' }; });
-    s.merits[0] = { name: 'Cover', dots: 5, desc: '', subs: [] };
-    s.merits[1] = { name: 'Network', dots: 5, desc: '', subs: [] };
+    s.merits[0] = { name: 'Cover', dots: 5, desc: '', subs: [], kind: 'cover' };
+    s.merits[1] = { name: 'Network', dots: 5, desc: '', subs: [], kind: 'network' };
 
     return s;
   }
@@ -57,13 +57,31 @@
         else Object.keys(s[key][i]).forEach(function (f) { s[key][i][f] = typeof s[key][i][f] === 'number' ? num(x[f], 0, 5) : str(x[f]); });
       });
     }
-    ['merits'].forEach(list);
-    [0, 1].forEach(function (i) {
-      var xs = d.merits && d.merits[i] && Array.isArray(d.merits[i].subs) ? d.merits[i].subs : [];
-      s.merits[i].subs = xs.slice(0, 20).map(function (x) { return { name: str(x && x.name), desc: str(x && x.desc), dots: num(x && x.dots, 1, 5), assoc: str(x && x.assoc) }; });
+
+    // Cover and Network are kind-tagged pool rows. On load, pool rows are found by their
+    // kind; a missing one is inserted fresh at the top. Existing named rows are never
+    // reinterpreted: they stay ordinary trademarks and keep their order and content.
+    var inMerits = Array.isArray(d.merits) ? d.merits : [];
+    var pools = { cover: null, network: null }, ordinary = [];
+    inMerits.forEach(function (x) {
+      x = x || {};
+      if ((x.kind === 'cover' || x.kind === 'network') && !pools[x.kind]) pools[x.kind] = x;
+      else ordinary.push(x);
     });
-    // Old saves with empty first two trademark rows become the Cover and Network pools.
-    [0, 1].forEach(function (i) { var m = s.merits[i]; if (!m.name && !m.dots && !m.subs.length) { m.name = i ? 'Network' : 'Cover'; m.dots = 5; } });
+    ['cover', 'network'].forEach(function (k, i) {
+      var x = pools[k] || {};
+      var xs = Array.isArray(x.subs) ? x.subs : [];
+      s.merits[i] = {
+        name: str(x.name) || (k === 'cover' ? 'Cover' : 'Network'),
+        dots: num(x.dots != null ? x.dots : 5, 0, 5),
+        desc: str(x.desc),
+        subs: xs.slice(0, 20).map(function (y) { return { name: str(y && y.name), desc: str(y && y.desc), dots: num(y && y.dots, 1, 5), assoc: str(y && y.assoc) }; }),
+        kind: k
+      };
+    });
+    var ords = ordinary.slice(0, MERIT_N - 2).map(function (x) { return { name: str(x.name), dots: num(x.dots, 0, 5), desc: str(x.desc) }; });
+    while (ords.length < MERIT_N - 2) ords.push({ name: '', dots: 0, desc: '' });
+    s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
     [['endowments', { name: '', dots: 0 }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
@@ -298,8 +316,8 @@
       return det;
     }
     state.merits.forEach(function (m, i) {
-      if (i === 0) { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
-      if (i === 1) { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
+      if (m.kind === 'cover') { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
+      if (m.kind === 'network') { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
       var nm = text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) + ' name', placeholder: 'Trademark name' });
       nm.addEventListener('click', function (e) { e.stopPropagation(); });
       var dd = dots(5, function () { return m.dots; }, function (v) { m.dots = Math.max(1, v); }, 'Trademark ' + (i + 1) + ' dots');
