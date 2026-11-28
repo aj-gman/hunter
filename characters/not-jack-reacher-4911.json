@@ -4,26 +4,28 @@
   "header": {
     "player": "Anthony Kener",
     "chronicle": "No Gods, No Masters",
-    "concept": "Wandering Investigator ",
+    "concept": "Martial Investigator ",
     "virtue": "Justice",
     "vice": "Wrath",
-    "name": "Jacob Rance",
-    "conspiracy": "Hototgisu"
+    "name": "Matteo Rossi",
+    "conspiracy": "Hototgisu",
+    "compact": "",
+    "cell": "Tier 1"
   },
   "attributes": {
-    "Intelligence": 1,
-    "Wits": 1,
-    "Resolve": 1,
-    "Strength": 1,
-    "Dexterity": 1,
-    "Stamina": 1,
-    "Presence": 1,
-    "Manipulation": 1,
-    "Composure": 1
+    "Intelligence": 3,
+    "Wits": 3,
+    "Resolve": 3,
+    "Strength": 3,
+    "Dexterity": 4,
+    "Stamina": 3,
+    "Presence": 2,
+    "Manipulation": 2,
+    "Composure": 3
   },
   "skills": {
     "Academics": {
-      "dots": 0,
+      "dots": 2,
       "spec": false,
       "specialty": ""
     },
@@ -38,12 +40,12 @@
       "specialty": ""
     },
     "Investigation": {
-      "dots": 0,
-      "spec": false,
+      "dots": 3,
+      "spec": true,
       "specialty": ""
     },
     "Medicine": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
@@ -53,7 +55,7 @@
       "specialty": ""
     },
     "Politics": {
-      "dots": 0,
+      "dots": 2,
       "spec": false,
       "specialty": ""
     },
@@ -63,23 +65,23 @@
       "specialty": ""
     },
     "Athletics": {
-      "dots": 0,
-      "spec": false,
+      "dots": 3,
+      "spec": true,
       "specialty": ""
     },
     "Brawl": {
-      "dots": 0,
+      "dots": 2,
       "spec": false,
       "specialty": ""
     },
     "Drive": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
     "Firearms": {
-      "dots": 0,
-      "spec": false,
+      "dots": 4,
+      "spec": true,
       "specialty": ""
     },
     "Larceny": {
@@ -88,12 +90,12 @@
       "specialty": ""
     },
     "Stealth": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
     "Survival": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
@@ -108,7 +110,7 @@
       "specialty": ""
     },
     "Empathy": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
@@ -118,7 +120,7 @@
       "specialty": ""
     },
     "Intimidation": {
-      "dots": 0,
+      "dots": 3,
       "spec": false,
       "specialty": ""
     },
@@ -133,7 +135,7 @@
       "specialty": ""
     },
     "Streetwise": {
-      "dots": 0,
+      "dots": 2,
       "spec": false,
       "specialty": ""
     },
@@ -145,16 +147,16 @@
   },
   "merits": [
     {
-      "name": "",
-      "dots": 0
+      "name": "Criminal Investigation",
+      "dots": 3
     },
     {
-      "name": "",
-      "dots": 0
+      "name": "Police Firearm training(Street Cop)",
+      "dots": 2
     },
     {
-      "name": "",
-      "dots": 0
+      "name": "Pursuit Experiance",
+      "dots": 2
     },
     {
       "name": "",
@@ -182,8 +184,8 @@
     }
   ],
   "aspirations": [
-    "",
-    "",
+    "How deep does the Vampire Control go",
+    "Talk to Vivan about getting a better Job",
     ""
   ],
   "conditions": [
@@ -194,7 +196,7 @@
     ""
   ],
   "touchstones": [
-    "",
+    "Vivian Rossi (Wife)",
     ""
   ],
   "code": [
@@ -208,23 +210,29 @@
     0,
     0,
     0,
+    0,
+    0,
     0
   ],
   "willpowerSpent": 0,
   "willpowerRisked": false,
   "integrity": {
-    "value": 7,
+    "value": 9,
     "notes": {}
   },
   "stats": {
-    "experience": "35"
+    "experience": "35",
+    "size": "5",
+    "speed": "11",
+    "defense": "3",
+    "initiative": "5"
   },
   "beats": 0,
   "groupBeats": 0,
   "endowments": [
     {
-      "name": "",
-      "dots": 0
+      "name": "Setto",
+      "dots": 2
     },
     {
       "name": "",
@@ -273,22 +281,22 @@
   ],
   "tactics": [
     {
-      "name": "",
+      "name": "Teamwork ",
       "pool": "",
       "desc": ""
     },
     {
-      "name": "",
+      "name": "Corral",
+      "pool": "6D10s",
+      "desc": "Pg154 main book"
+    },
+    {
+      "name": "Capture",
       "pool": "",
       "desc": ""
     },
     {
-      "name": "",
-      "pool": "",
-      "desc": ""
-    },
-    {
-      "name": "",
+      "name": "Sweep",
       "pool": "",
       "desc": ""
     },
@@ -432,7 +440,17 @@
   ],
   "history": "",
   "goals": "",
-  "description": {},
+  "description": {
+    "age": "33",
+    "eyes": "Blue",
+    "dob": "1999",
+    "hair": "Brown",
+    "race": "White",
+    "weight": "250",
+    "height": "6'4",
+    "sex": "Male",
+    "nationality": "Italian"
+  },
   "notes": "",
   "cellChart": "",
   "sketch": ""
