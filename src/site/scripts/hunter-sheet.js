@@ -19,7 +19,7 @@
     ['Monster Lore', '/rules/tactics/mental-tactics/monster-lore/'],
     ['Profiling', '/rules/tactics/mental-tactics/profiling/'],
     ['Sweep', '/rules/tactics/mental-tactics/sweep/']];
-  var MERIT_N = 9, ENDOW_N = 12, WEAPON_N = 5, EQUIP_N = 6, SAFE_N = 4;
+  var ENDOW_N = 12, WEAPON_N = 5, EQUIP_N = 6, SAFE_N = 4;
   var EXP_MERITS = ['Allies', 'Mentor', 'Alternate Identity', 'Resources', 'Contacts', 'Status', 'Fame', 'Other'];
   var DESC = [['age', 'Age'], ['dob', 'Date of Birth'], ['hair', 'Hair'], ['eyes', 'Eyes'], ['race', 'Race'], ['nationality', 'Nationality'], ['height', 'Height'], ['weight', 'Weight'], ['sex', 'Sex']];
 
@@ -30,9 +30,8 @@
       endowments: [], tactics: [], weapons: [], armor: {}, expandedMerits: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
-    fill(s.merits, MERIT_N, function () { return { name: '', dots: 0, desc: '' }; });
-    s.merits[0] = { name: 'Cover', dots: 5, desc: '', subs: [], kind: 'cover' };
-    s.merits[1] = { name: 'Network', dots: 5, desc: '', subs: [], kind: 'network' };
+    // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
+    s.merits = [{ name: 'Cover', dots: 5, desc: '', subs: [], kind: 'cover' }, { name: 'Network', dots: 5, desc: '', subs: [], kind: 'network' }];
 
     return s;
   }
@@ -79,8 +78,8 @@
         kind: k
       };
     });
-    var ords = ordinary.slice(0, MERIT_N - 2).map(function (x) { return { name: str(x.name), dots: num(x.dots, 0, 5), desc: str(x.desc) }; });
-    while (ords.length < MERIT_N - 2) ords.push({ name: '', dots: 0, desc: '' });
+    // Ordinary trademark blocks exist when filled or added; empty placeholder rows from old fixed-row saves are dropped.
+    var ords = ordinary.slice(0, 30).map(function (x) { return { name: str(x.name), dots: num(x.dots, 0, 5), desc: str(x.desc) }; }).filter(function (o) { return o.name || o.desc || o.dots > 0; });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
     [['endowments', { name: '', dots: 0 }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
@@ -96,11 +95,16 @@
     if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
       return { name: str(x && x.name), pool: str(x && x.pool), desc: str(x && x.desc) };
     }).filter(function (t) { return t.name || t.pool || t.desc; });
-    // Free-text lists: one entry per line, any length, trailing blank lines dropped.
-    ['aspirations', 'conditions', 'touchstones', 'code'].forEach(function (key) {
+    // Aspirations and touchstones: one entry per line, any length, trailing blank lines dropped.
+    ['aspirations', 'touchstones'].forEach(function (key) {
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(str);
       while (s[key].length && s[key][s[key].length - 1] === '') s[key].pop();
+    });
+    // Conditions and precepts are row lists: blank rows are noise and are all dropped.
+    ['conditions', 'code'].forEach(function (key) {
+      if (!Array.isArray(d[key])) return;
+      s[key] = d[key].slice(0, 50).map(str).filter(function (v) { return v !== ''; });
     });
     if (Array.isArray(d.health)) s.health = d.health.slice(0, 30).map(function (v) { return num(v, 0, 3); });
     s.willpowerSpent = num(d.willpowerSpent, 0, 20); s.willpowerRisked = !!d.willpowerRisked;
@@ -145,8 +149,10 @@
   }
   // NCO-style string rows: one text input per entry, x removes, + adds. Stored as a plain string array.
   function strRows(list, addLabel, itemLabel) {
-    var entries = list.map(function (s) { return { s: s }; });
+    // blank entries never render as rows; adding one needs the + button
+    var entries = list.map(function (s) { return { s: s }; }).filter(function (e) { return e.s !== ''; });
     function sync() { list.length = 0; entries.forEach(function (e) { list.push(e.s); }); }
+    sync();
     var wrap = el('div');
     function row(entry) {
       var inp = text(function () { return entry.s; }, function (v) { entry.s = v; sync(); }, { 'aria-label': itemLabel });
@@ -225,16 +231,18 @@
     var aspCol = el('div', { class: 'aspcol' });
     aspCol.appendChild(el('h3', { text: 'Aspirations' }));
     aspCol.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
-    var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
-    aspCol.appendChild(field('Experience', expInp));
-    [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
-      var wrap = el('div', { class: 'row' }, [el('span', { class: 'nm', text: b[1] })]);
-      var bx = el('span', { class: 'boxes' }); wrap.appendChild(bx);
-      function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
-      p(); refreshers.push(p); aspCol.appendChild(wrap);
-    });
     aspCol.appendChild(el('h3', { text: 'Touchstones' }));
     aspCol.appendChild(lines(function () { return state.touchstones; }, function (v) { state.touchstones = v; }, { rows: 2, placeholder: 'One per line', 'aria-label': 'Touchstones, one per line' }));
+    // Experience/Beats strip under the identity fields; each label sits directly beside its pips.
+    var xpstrip = el('div', { class: 'xpstrip' });
+    var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
+    xpstrip.appendChild(field('Experience', expInp));
+    [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
+      var bx = el('span', { class: 'boxes' });
+      function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
+      p(); refreshers.push(p);
+      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('span', { class: 'nm', text: b[1] }), bx]));
+    });
     // header: all nine identity fields stay in their grid, narrowed to make room for the aspirations column on the right.
     var hdr = el('div', { class: 'grid hdr' });
     HEADER.forEach(function (h) {
@@ -247,7 +255,7 @@
       if (HEADER_LINKS[h[0]]) { hdr.appendChild(el('div', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + HEADER_LINKS[h[0]], text: h[1] }), inp])); return; }
       hdr.appendChild(field(h[1], inp));
     });
-    root.appendChild(sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [hdr, aspCol])]));
+    root.appendChild(sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]));
 
     // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
@@ -362,17 +370,34 @@
       if (m.subs.length) det.open = true;
       return det;
     }
-    state.merits.forEach(function (m, i) {
-      if (m.kind === 'cover') { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
-      if (m.kind === 'network') { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
+    // Ordinary trademarks: NCO-style blocks in a two-column grid; a block exists when added, x removes it.
+    var tmGrid = el('div', { class: 'tmgrid' });
+    function ordinaryBlock(m, i) {
       var nm = text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) + ' name', placeholder: 'Trademark name' });
       nm.addEventListener('click', function (e) { e.stopPropagation(); });
       var dd = dots(5, function () { return m.dots; }, function (v) { m.dots = Math.max(1, v); }, 'Trademark ' + (i + 1) + ' dots');
       dd.addEventListener('click', function (e) { e.stopPropagation(); });
-      var det = el('details', { class: 'xm tm' }, [el('summary', {}, [dd, nm]), field('Description', area(function () { return m.desc; }, function (v) { m.desc = v; }, { rows: 3, 'aria-label': 'Trademark ' + (i + 1) + ' description' }))]);
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove trademark' });
+      var det = el('details', { class: 'xm tm' });
+      rm.addEventListener('click', function (e) { e.stopPropagation(); var ix = state.merits.indexOf(m); if (ix >= 0) state.merits.splice(ix, 1); det.remove(); changed(); });
+      det.appendChild(el('summary', {}, [dd, nm, rm]));
+      det.appendChild(field('Description', area(function () { return m.desc; }, function (v) { m.desc = v; }, { rows: 3, 'aria-label': 'Trademark ' + (i + 1) + ' description' })));
       if (m.name || m.desc) det.open = true;
-      tmCol.appendChild(det);
+      tmGrid.appendChild(det);
+    }
+    state.merits.forEach(function (m, i) {
+      if (m.kind === 'cover') { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
+      if (m.kind === 'network') { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
+      ordinaryBlock(m, i);
     });
+    tmCol.appendChild(tmGrid);
+    var addTm = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add Trademark' });
+    addTm.addEventListener('click', function () {
+      var m = { name: '', dots: 1, desc: '' };
+      state.merits.push(m); ordinaryBlock(m, state.merits.length - 1);
+      var det = tmGrid.lastChild; det.open = true; det.querySelector('input').focus(); changed();
+    });
+    tmCol.appendChild(addTm);
     other.appendChild(tmCol);
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
@@ -391,7 +416,8 @@
       })(i);
     }
     refreshers.push(paintHealth);
-    hwCol.appendChild(el('div', { class: 'hint', text: 'Click a box: bashing /, lethal X, aggravated *.' }));
+    var hhint = el('div', { class: 'hint' }, [document.createTextNode('Click a box:'), el('br'), document.createTextNode('bashing /, lethal X, aggravated *.')]);
+    hwCol.appendChild(hhint);
     // willpower
     hwCol.appendChild(el('h3', { text: 'Willpower' }));
     var wd = el('div', { class: 'boxes' }); hwCol.appendChild(wd);
@@ -427,10 +453,11 @@
     atkMinus.addEventListener('click', function () { setAtk(state.defenseAttacked - 1); });
     var atkPlus = el('button', { type: 'button', class: 'btn small', text: '+', 'aria-label': 'One more attack' });
     atkPlus.addEventListener('click', function () { setAtk(state.defenseAttacked + 1); });
-    defLab.appendChild(el('div', { class: 'atkrow' }, [el('span', { text: 'Attacked' }), atkMinus, atkNum, atkPlus, el('span', { text: 'times this round' })]));
+    defLab.appendChild(el('div', { class: 'atkrow' }, [el('span', { text: 'Attacked' }), atkMinus, atkNum, atkPlus, el('span', { text: 'this round' })]));
     der.appendChild(defLab);
     refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
     right.appendChild(el('div', { class: 'condtop' }, [hwCol, der]));
+    right.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
     // conditions
     right.appendChild(el('h3', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]));
     right.appendChild(strRows(state.conditions, '+ Add Condition', 'Condition'));
@@ -467,7 +494,6 @@
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
 
     root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec, other]), right]));
-    root.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
 
     // endowments: start empty, + adds a row, x removes it
     var endow = el('div', { class: 'grid g3' });
@@ -553,7 +579,8 @@
     root.appendChild(sec('Visuals', [el('div', { class: 'grid g2' }, [pad('cellChart', 'Cell Chart'), pad('sketch', 'Character Sketch')])]));
     root.appendChild(sec('Notes', [area(function () { return state.notes; }, function (v) { state.notes = v; }, { rows: 6 })]));
     // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, history, description
-    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(root.querySelector('.derivnote')) + 1;
+    // page 1 ends after the page1top block (the stat formula line lives inside the Condition section now)
+    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(root.querySelector('.page1top')) + 1;
     var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut));
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
     [['Page 1', pg1], ['Page 2', pg2]].forEach(function (t, i) {
