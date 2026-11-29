@@ -23,6 +23,7 @@ eleventyExcludeFromCollections: true
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>window.ROME_PINS = {{ romePins | dump | replace("<","\\u003c") | safe }};</script>
 <script src="/scripts/rome-map.js"></script>
+<script src="/scripts/rome-overlays.js"></script>
 <script>
 (function () {
   try {
@@ -39,3 +40,4 @@ eleventyExcludeFromCollections: true
 </script>
 </body>
 </html>
+
