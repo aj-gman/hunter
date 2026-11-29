@@ -8,24 +8,31 @@
     ['Physical', '-1 unskilled', ['Athletics', 'Brawl', 'Drive', 'Firearms', 'Larceny', 'Stealth', 'Survival', 'Weaponry']],
     ['Social', '-1 unskilled', ['Animal Ken', 'Empathy', 'Expression', 'Intimidation', 'Persuasion', 'Socialize', 'Streetwise', 'Subterfuge']]];
   var HEADER = [['name', 'Name'], ['virtue', 'Virtue'], ['cell', 'Cell'], ['player', 'Player'], ['vice', 'Vice'], ['compact', 'Compact'], ['chronicle', 'Chronicle'], ['concept', 'Concept'], ['conspiracy', 'Conspiracy']];
-  var MERIT_N = 9, ASP_N = 3, COND_N = 5, TOUCH_N = 2, CODE_N = 3, ENDOW_N = 12, TAC_N = 8, WEAPON_N = 5, EQUIP_N = 6, SAFE_N = 4;
+  var SITE = '/hunter';
+  // Header labels that link to their lore pages, and the fixed chronicle link.
+  var HEADER_LINKS = { cell: '/lore/organizations/cells/cell/', compact: '/lore/organizations/compacts/compact/', conspiracy: '/lore/organizations/conspiracies/conspiracy/' };
+  var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
+  // Tactic pages offered by the Tactics dropdown (interim list, identified by their #tactics tag).
+  var TACTIC_PAGES = [
+    ['Teamwork', '/rules/tactics/teamwork/'],
+    ['Identification', '/rules/tactics/mental-tactics/identification/'],
+    ['Monster Lore', '/rules/tactics/mental-tactics/monster-lore/'],
+    ['Profiling', '/rules/tactics/mental-tactics/profiling/'],
+    ['Sweep', '/rules/tactics/mental-tactics/sweep/']];
+  var ENDOW_N = 12, WEAPON_N = 5, EQUIP_N = 6, SAFE_N = 4;
   var EXP_MERITS = ['Allies', 'Mentor', 'Alternate Identity', 'Resources', 'Contacts', 'Status', 'Fame', 'Other'];
   var DESC = [['age', 'Age'], ['dob', 'Date of Birth'], ['hair', 'Hair'], ['eyes', 'Eyes'], ['race', 'Race'], ['nationality', 'Nationality'], ['height', 'Height'], ['weight', 'Weight'], ['sex', 'Sex']];
 
   var state = {};
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
-      health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0,
+      health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
       endowments: [], tactics: [], weapons: [], armor: {}, expandedMerits: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
-    fill(s.merits, MERIT_N, function () { return { name: '', dots: 0 }; });
-    fill(s.aspirations, ASP_N, ''); fill(s.conditions, COND_N, ''); fill(s.touchstones, TOUCH_N, ''); fill(s.code, CODE_N, '');
-    fill(s.endowments, ENDOW_N, function () { return { name: '', dots: 0 }; });
-    fill(s.tactics, TAC_N, function () { return { name: '', pool: '', desc: '' }; });
-    fill(s.weapons, WEAPON_N, function () { return { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }; });
-    fill(s.equipment, EQUIP_N, function () { return { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }; });
-    fill(s.safehouse, SAFE_N, function () { return { location: '', desc: '' }; });
+    // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
+    s.merits = [{ name: 'Cover', dots: 5, desc: '', subs: [], kind: 'cover' }, { name: 'Network', dots: 5, desc: '', subs: [], kind: 'network' }];
+
     return s;
   }
   function fill(arr, n, v) { for (var i = 0; i < n; i++) arr.push(typeof v === 'function' ? v() : v); }
@@ -49,12 +56,62 @@
         else Object.keys(s[key][i]).forEach(function (f) { s[key][i][f] = typeof s[key][i][f] === 'number' ? num(x[f], 0, 5) : str(x[f]); });
       });
     }
-    ['merits', 'aspirations', 'conditions', 'touchstones', 'code', 'endowments', 'tactics', 'weapons', 'equipment', 'safehouse'].forEach(list);
+
+    // Cover and Network are kind-tagged pool rows. On load, pool rows are found by their
+    // kind; a missing one is inserted fresh at the top. Existing named rows are never
+    // reinterpreted: they stay ordinary trademarks and keep their order and content.
+    var inMerits = Array.isArray(d.merits) ? d.merits : [];
+    var pools = { cover: null, network: null }, ordinary = [];
+    inMerits.forEach(function (x) {
+      x = x || {};
+      if ((x.kind === 'cover' || x.kind === 'network') && !pools[x.kind]) pools[x.kind] = x;
+      else ordinary.push(x);
+    });
+    ['cover', 'network'].forEach(function (k, i) {
+      var x = pools[k] || {};
+      var xs = Array.isArray(x.subs) ? x.subs : [];
+      s.merits[i] = {
+        name: str(x.name) || (k === 'cover' ? 'Cover' : 'Network'),
+        dots: num(x.dots != null ? x.dots : 5, 0, 5),
+        desc: str(x.desc),
+        subs: xs.slice(0, 20).map(function (y) { return { name: str(y && y.name), desc: str(y && y.desc), dots: num(y && y.dots, 1, 5), assoc: str(y && y.assoc) }; }),
+        kind: k
+      };
+    });
+    // Ordinary trademark blocks exist when filled or added; empty placeholder rows from old fixed-row saves are dropped.
+    var ords = ordinary.slice(0, 30).map(function (x) { return { name: str(x.name), dots: num(x.dots, 0, 5), desc: str(x.desc) }; }).filter(function (o) { return o.name || o.desc || o.dots > 0; });
+    s.merits = s.merits.slice(0, 2).concat(ords);
+    // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
+    [['endowments', { name: '', dots: 0 }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+      var key = kv[0], shape = kv[1];
+      if (!Array.isArray(d[key])) return;
+      s[key] = d[key].slice(0, 50).map(function (x) {
+        var o = {}; x = x || {};
+        Object.keys(shape).forEach(function (f) { o[f] = typeof shape[f] === 'number' ? num(x[f], 0, 5) : str(x[f]); });
+        return o;
+      }).filter(function (o) { return Object.keys(o).some(function (f) { return o[f] !== '' && o[f] !== 0; }); });
+    });
+    // Tactics: variable length, empty placeholder rows from old fixed-row saves dropped.
+    if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
+      return { name: str(x && x.name), pool: str(x && x.pool), desc: str(x && x.desc) };
+    }).filter(function (t) { return t.name || t.pool || t.desc; });
+    // Aspirations and touchstones: one entry per line, any length, trailing blank lines dropped.
+    ['aspirations', 'touchstones'].forEach(function (key) {
+      if (!Array.isArray(d[key])) return;
+      s[key] = d[key].slice(0, 50).map(str);
+      while (s[key].length && s[key][s[key].length - 1] === '') s[key].pop();
+    });
+    // Conditions and precepts are row lists: blank rows are noise and are all dropped.
+    ['conditions', 'code'].forEach(function (key) {
+      if (!Array.isArray(d[key])) return;
+      s[key] = d[key].slice(0, 50).map(str).filter(function (v) { return v !== ''; });
+    });
     if (Array.isArray(d.health)) s.health = d.health.slice(0, 30).map(function (v) { return num(v, 0, 3); });
     s.willpowerSpent = num(d.willpowerSpent, 0, 20); s.willpowerRisked = !!d.willpowerRisked;
-    if (d.integrity) { s.integrity.value = num(d.integrity.value, 0, 10); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
+    if (d.integrity) { s.integrity.value = Math.max(1, num(d.integrity.value, 1, 10)); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
-    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5);
+    if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
+    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 9);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
     Object.keys(d.expandedMerits || {}).forEach(function (k) { s.expandedMerits[k] = str(d.expandedMerits[k]); });
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
@@ -74,6 +131,41 @@
   function sec(title, kids, cls) { var s = el('section', { class: 'sec ' + (cls || '') }, [el('h2', { text: title })]); kids.forEach(function (k) { s.appendChild(k); }); return s; }
   function text(get, set, attrs) { var i = el('input', Object.assign({ type: 'text', autocomplete: 'off' }, attrs || {})); i.value = get() || ''; i.addEventListener('input', function () { set(i.value); changed(); }); return i; }
   function area(get, set, attrs) { var i = el('textarea', attrs || {}); i.value = get() || ''; i.addEventListener('input', function () { set(i.value); changed(); }); return i; }
+  // A group of single-line rows merged into one multiline block; stored as one array entry per line.
+  function lines(get, set, attrs) {
+    var i = el('textarea', attrs || {});
+    var min = i.rows || 3;
+    function fit(n) { i.rows = Math.max(min, n); }
+    var init = get() || [];
+    i.value = init.join('\n');
+    fit(init.length);
+    i.addEventListener('input', function () {
+      var v = i.value.split('\n');
+      fit(v.length);
+      while (v.length && v[v.length - 1] === '') v.pop();
+      set(v); changed();
+    });
+    return i;
+  }
+  // NCO-style string rows: one text input per entry, x removes, + adds. Stored as a plain string array.
+  function strRows(list, addLabel, itemLabel) {
+    // blank entries never render as rows; adding one needs the + button
+    var entries = list.map(function (s) { return { s: s }; }).filter(function (e) { return e.s !== ''; });
+    function sync() { list.length = 0; entries.forEach(function (e) { list.push(e.s); }); }
+    sync();
+    var wrap = el('div');
+    function row(entry) {
+      var inp = text(function () { return entry.s; }, function (v) { entry.s = v; sync(); }, { 'aria-label': itemLabel });
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + itemLabel.toLowerCase() });
+      var r = el('div', { class: 'row' }, [inp, rm]);
+      rm.addEventListener('click', function () { var ix = entries.indexOf(entry); if (ix >= 0) entries.splice(ix, 1); sync(); r.remove(); changed(); });
+      return r;
+    }
+    entries.forEach(function (e) { wrap.appendChild(row(e)); });
+    var add = el('button', { type: 'button', class: 'btn small addrow', text: addLabel });
+    add.addEventListener('click', function () { var e = { s: '' }; entries.push(e); sync(); var r = row(e); wrap.appendChild(r); r.querySelector('input').focus(); changed(); });
+    return el('div', {}, [wrap, add]);
+  }
   function dots(max, get, set, label) {
     var wrap = el('span', { class: 'dots', role: 'group', 'aria-label': label });
     for (var i = 1; i <= max; i++) (function (n) {
@@ -135,46 +227,184 @@
   // ---------- build ----------
   function build() {
     var root = document.getElementById('sheet'); root.textContent = ''; refreshers = [];
-    // header
+    // Aspirations column: sits in the header's upper-right (annotated request).
+    var aspCol = el('div', { class: 'aspcol' });
+    aspCol.appendChild(el('h3', { text: 'Aspirations' }));
+    aspCol.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
+    aspCol.appendChild(el('h3', { text: 'Touchstones' }));
+    aspCol.appendChild(lines(function () { return state.touchstones; }, function (v) { state.touchstones = v; }, { rows: 2, placeholder: 'One per line', 'aria-label': 'Touchstones, one per line' }));
+    // Experience/Beats strip under the identity fields; each label sits directly beside its pips.
+    var xpstrip = el('div', { class: 'xpstrip' });
+    var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
+    xpstrip.appendChild(field('Experience', expInp));
+    [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
+      var bx = el('span', { class: 'boxes' });
+      function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
+      p(); refreshers.push(p);
+      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('span', { class: 'nm', text: b[1] }), bx]));
+    });
+    // header: all nine identity fields stay in their grid, narrowed to make room for the aspirations column on the right.
     var hdr = el('div', { class: 'grid hdr' });
-    HEADER.forEach(function (h) { hdr.appendChild(field(h[1], text(function () { return state.header[h[0]]; }, function (v) { state.header[h[0]] = v; }))); });
-    root.appendChild(sec('Hunter: The Vigil', [hdr]));
+    HEADER.forEach(function (h) {
+      if (h[0] === 'chronicle') {
+        state.header.chronicle = CHRONICLE.title;
+        hdr.appendChild(el('div', { class: 'f' }, [el('span', { text: h[1] }), el('a', { class: 'val', href: SITE + CHRONICLE.url, text: CHRONICLE.title })]));
+        return;
+      }
+      var inp = text(function () { return state.header[h[0]]; }, function (v) { state.header[h[0]] = v; });
+      if (HEADER_LINKS[h[0]]) { hdr.appendChild(el('div', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + HEADER_LINKS[h[0]], text: h[1] }), inp])); return; }
+      hdr.appendChild(field(h[1], inp));
+    });
+    root.appendChild(sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]));
 
-    // attributes
+    // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
-    for (var r = 0; r < 3; r++) ATTRS.forEach(function (g) {
-      var name = g[1][r];
-      attr.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: name }), dots(5, function () { return state.attributes[name]; }, function (v) { state.attributes[name] = Math.max(1, v); refresh(); }, name)]));
-    });
-    // dots() above passes a set that cannot repaint itself when clamped to 1; re-render attribute dots through refresh
-    root.appendChild(sec('Attributes', [el('div', { class: 'sub', text: 'Columns: Mental, Physical, Social. Attributes 5/4/3.' }), attr]));
-
-    // skills + other traits
-    var skills = el('section', { class: 'sec' }, [el('h2', { text: 'Skills' })]);
-    SKILLS.forEach(function (g) {
-      skills.appendChild(el('h3', { text: g[0] + ' (' + g[1] + ')' }));
-      g[2].forEach(function (k) {
-        var cb = el('input', { type: 'checkbox', class: 'spec', 'aria-label': k + ' specialty' }); cb.checked = state.skills[k].spec;
-        cb.addEventListener('change', function () { state.skills[k].spec = cb.checked; changed(); });
-        skills.appendChild(el('div', { class: 'row' }, [cb, el('span', { class: 'nm', text: k }), dots(5, function () { return state.skills[k].dots; }, function (v) { state.skills[k].dots = v; }, k)]));
+    for (var c = 0; c < 3; c++) (function (c) {
+      var col = el('div');
+      var ag = ATTRS[c], sg = SKILLS[c];
+      col.appendChild(el('h3', { text: ag[0] }));
+      ag[1].forEach(function (name) {
+        col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: name }), dots(5, function () { return state.attributes[name]; }, function (v) { state.attributes[name] = Math.max(1, v); refresh(); }, name)]));
       });
-    });
-    skills.appendChild(el('div', { class: 'hint', text: 'Checkbox marks a Specialty. Skills 11/7/4 (+3 Specialties).' }));
+      var unsk = el('h3', { text: sg[0] + ' Skills (' + sg[1] + ')' });
+      // unskilled penalty shown as crimson dots
+      var pen = parseInt(sg[1].match(/-(\d+)/)[1], 10);
+      var penDots = el('span', { class: 'dots unskilled', 'aria-label': 'Unskilled penalty ' + pen });
+      for (var u = 0; u < pen; u++) penDots.appendChild(el('span', { class: 'dot on crim' }));
+      unsk.appendChild(penDots);
+      col.appendChild(unsk);
+      sg[2].forEach(function (k) {
+        // untrained skills (0 dots) get faded-crimson empty dots so they stand out
+        var dd = dots(5, function () { return state.skills[k].dots; }, function (v) { state.skills[k].dots = v; paintUnt(); }, k);
+        function paintUnt() { dd.classList.toggle('untrained', state.skills[k].dots === 0); }
+        paintUnt();
+        col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: k }), dd]));
+      });
+      attr.appendChild(col);
+    })(c);
+    var asSec = sec('Attributes & Skills', [el('div', { class: 'sub', text: 'Columns: Mental, Physical, Social. Attributes 5/4/3. Skills 11/7/4 (+3 Specialties).' }), attr]);
+
 
     var other = el('section', { class: 'sec' }, [el('h2', { text: 'Other Traits' })]);
-    other.appendChild(el('h3', { text: 'Merits (7 at creation)' }));
-    state.merits.forEach(function (m, i) { other.appendChild(el('div', { class: 'row' }, [text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Merit ' + (i + 1) }), dots(5, function () { return m.dots; }, function (v) { m.dots = v; }, 'Merit ' + (i + 1)) ])); });
-    other.appendChild(el('h3', { text: 'Aspirations' }));
-    state.aspirations.forEach(function (_, i) { other.appendChild(text(function () { return state.aspirations[i]; }, function (v) { state.aspirations[i] = v; }, { 'aria-label': 'Aspiration ' + (i + 1) })); });
-    other.appendChild(el('h3', { text: 'Conditions' }));
-    state.conditions.forEach(function (_, i) { other.appendChild(text(function () { return state.conditions[i]; }, function (v) { state.conditions[i] = v; }, { 'aria-label': 'Condition ' + (i + 1) })); });
-    other.appendChild(el('h3', { text: 'Touchstones' }));
-    state.touchstones.forEach(function (_, i) { other.appendChild(text(function () { return state.touchstones[i]; }, function (v) { state.touchstones[i] = v; }, { 'aria-label': 'Touchstone ' + (i + 1) })); });
-
+    var tmCol = el('div');
+    tmCol.appendChild(el('h3', { text: 'Trademarks (7 at creation)' }));
+    var assocSels = [];
+    function paintAssoc() {
+      assocSels.forEach(function (r) {
+        var sel = r.sel, cur = r.sub.assoc || 'me';
+        sel.textContent = '';
+        sel.appendChild(el('option', { value: 'me', text: 'Me' }));
+        state.merits[0].subs.forEach(function (c, ci) { sel.appendChild(el('option', { value: String(ci), text: c.name || 'Cover ' + (ci + 1) })); });
+        sel.appendChild(el('option', { value: 'none', text: 'Unassigned' }));
+        // a contact whose cover is gone stays unassigned; it never falls back to Me
+        if (cur !== 'me' && cur !== 'none' && (+cur >= state.merits[0].subs.length || isNaN(+cur))) cur = 'none';
+        r.sub.assoc = cur; sel.value = cur;
+      });
+    }
+    function subBlock(m, sub, kind, container, det2) {
+      var nm = text(function () { return sub.name; }, function (v) { sub.name = v; paintAssoc(); }, { 'aria-label': kind + ' name', placeholder: kind + ' name' });
+      nm.addEventListener('click', function (e) { e.stopPropagation(); });
+      var dd = dots(5, function () { return sub.dots; }, function (v) {
+        v = Math.max(1, Math.min(5, v));
+        var delta = v - sub.dots;
+        if (delta > m.dots) v = sub.dots + m.dots;
+        delta = v - sub.dots;
+        m.dots -= delta; sub.dots = v; paintPool(); changed();
+      }, kind + ' dots');
+      dd.addEventListener('click', function (e) { e.stopPropagation(); });
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + kind });
+      var det = el('details', { class: 'xm tm sub' });
+      rm.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ix = m.subs.indexOf(sub); if (ix >= 0) m.subs.splice(ix, 1);
+        m.dots = Math.min(5, m.dots + sub.dots); det.remove();
+        if (kind === 'Cover' && ix >= 0) {
+          // contacts tied to the removed cover become unassigned; contacts on later covers shift down one index
+          state.merits.forEach(function (nm) {
+            if (nm.kind !== 'network') return;
+            nm.subs.forEach(function (c) {
+              if (c.assoc === '' || c.assoc === 'me' || c.assoc === 'none') return;
+              var ci = +c.assoc;
+              if (isNaN(ci) || ci === ix) c.assoc = 'none';
+              else if (ci > ix) c.assoc = String(ci - 1);
+            });
+          });
+        }
+        var ai = assocSels.findIndex(function (r) { return r.sub === sub; }); if (ai >= 0) assocSels.splice(ai, 1);
+        paintPool(); paintAssoc(); changed();
+      });
+      var sumKids = [dd, nm];
+      if (kind === 'Contact') {
+        var sel = el('select', { class: 'assoc', 'aria-label': 'Contact associated with' });
+        sel.addEventListener('click', function (e) { e.stopPropagation(); });
+        sel.addEventListener('change', function () { sub.assoc = sel.value; changed(); });
+        assocSels.push({ sel: sel, sub: sub });
+        sumKids.push(el('span', { class: 'with', text: 'with' }), sel);
+      }
+      det.appendChild(el('summary', {}, sumKids.concat([rm])));
+      det.appendChild(field('Description', area(function () { return sub.desc; }, function (v) { sub.desc = v; }, { rows: 3, 'aria-label': kind + ' description' })));
+      if (sub.name || sub.desc) det.open = true;
+      container.appendChild(det);
+      if (kind === 'Contact') paintAssoc();
+    }
+    var paintPool = function () {};
+    function specialTrademark(m, i, poolKind, subKind) {
+      var nm = text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) + ' name' });
+      nm.addEventListener('click', function (e) { e.stopPropagation(); });
+      var poolDots = dots(5, function () { return m.dots; }, function () {}, poolKind + ' points left');
+      poolDots.addEventListener('click', function (e) { e.stopPropagation(); });
+      var det = el('details', { class: 'xm tm' }, [el('summary', {}, [poolDots, nm])]);
+      det.appendChild(el('div', { class: 'hint', text: 'Points left; each ' + subKind.toLowerCase() + ' takes points from the pool.' }));
+      var subsC = el('div'); det.appendChild(subsC);
+      var prevPaint = paintPool;
+      paintPool = function () { prevPaint(); paintDots(poolDots, m.dots); addBtn.disabled = m.dots < 1; };
+      m.subs.forEach(function (sub) { subBlock(m, sub, subKind, subsC, det); });
+      var addBtn = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add ' + subKind });
+      addBtn.addEventListener('click', function () {
+        if (m.dots < 1) return;
+        m.dots -= 1;
+        var sub = { name: '', desc: '', dots: 1, assoc: subKind === 'Contact' ? 'me' : '' };
+        m.subs.push(sub); subBlock(m, sub, subKind, subsC, det); det.open = true; paintPool(); changed();
+      });
+      det.appendChild(addBtn);
+      if (m.subs.length) det.open = true;
+      return det;
+    }
+    // Ordinary trademarks: NCO-style blocks in a two-column grid; a block exists when added, x removes it.
+    var tmGrid = el('div', { class: 'tmgrid' });
+    function ordinaryBlock(m, i) {
+      var nm = text(function () { return m.name; }, function (v) { m.name = v; }, { 'aria-label': 'Trademark ' + (i + 1) + ' name', placeholder: 'Trademark name' });
+      nm.addEventListener('click', function (e) { e.stopPropagation(); });
+      var dd = dots(5, function () { return m.dots; }, function (v) { m.dots = Math.max(1, v); }, 'Trademark ' + (i + 1) + ' dots');
+      dd.addEventListener('click', function (e) { e.stopPropagation(); });
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove trademark' });
+      var det = el('details', { class: 'xm tm' });
+      rm.addEventListener('click', function (e) { e.stopPropagation(); var ix = state.merits.indexOf(m); if (ix >= 0) state.merits.splice(ix, 1); det.remove(); changed(); });
+      det.appendChild(el('summary', {}, [dd, nm, rm]));
+      det.appendChild(field('Description', area(function () { return m.desc; }, function (v) { m.desc = v; }, { rows: 3, 'aria-label': 'Trademark ' + (i + 1) + ' description' })));
+      if (m.name || m.desc) det.open = true;
+      tmGrid.appendChild(det);
+    }
+    state.merits.forEach(function (m, i) {
+      if (m.kind === 'cover') { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
+      if (m.kind === 'network') { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
+      ordinaryBlock(m, i);
+    });
+    tmCol.appendChild(tmGrid);
+    var addTm = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add Trademark' });
+    addTm.addEventListener('click', function () {
+      var m = { name: '', dots: 1, desc: '' };
+      state.merits.push(m); ordinaryBlock(m, state.merits.length - 1);
+      var det = tmGrid.lastChild; det.open = true; det.querySelector('input').focus(); changed();
+    });
+    tmCol.appendChild(addTm);
+    other.appendChild(tmCol);
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
+    // health and willpower stacked on the left, combat stats on their right (compressed layout)
+    var hwCol = el('div', { class: 'hwcol' });
     // health
-    right.appendChild(el('h3', { text: 'Health' }));
-    var hb = el('div', { class: 'boxes' }); right.appendChild(hb);
+    hwCol.appendChild(el('h3', { text: 'Health' }));
+    var hb = el('div', { class: 'boxes' }); hwCol.appendChild(hb);
     var GLYPH = ['', '/', 'X', '*'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
     function paintHealth() {
       var d = derived(); hb.textContent = '';
@@ -186,10 +416,11 @@
       })(i);
     }
     refreshers.push(paintHealth);
-    right.appendChild(el('div', { class: 'hint', text: 'Click a box: bashing /, lethal X, aggravated *.' }));
+    var hhint = el('div', { class: 'hint' }, [document.createTextNode('Click a box:'), el('br'), document.createTextNode('bashing /, lethal X, aggravated *.')]);
+    hwCol.appendChild(hhint);
     // willpower
-    right.appendChild(el('h3', { text: 'Willpower' }));
-    var wd = el('div', { class: 'boxes' }); right.appendChild(wd);
+    hwCol.appendChild(el('h3', { text: 'Willpower' }));
+    var wd = el('div', { class: 'boxes' }); hwCol.appendChild(wd);
     function paintWill() {
       var d = derived(); wd.textContent = ''; state.willpowerSpent = Math.min(state.willpowerSpent, d.willpower);
       for (var i = 0; i < d.willpower; i++) (function (i) {
@@ -201,71 +432,144 @@
     }
     refreshers.push(paintWill);
     var risk = el('input', { type: 'checkbox', class: 'spec', 'aria-label': 'Willpower risked' }); risk.checked = state.willpowerRisked; risk.addEventListener('change', function () { state.willpowerRisked = risk.checked; changed(); });
-    right.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: 'Risked' }), risk]));
+    hwCol.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: 'Risked' }), risk]));
+    // derived stats: Speed, Defense and Initiative Mod are shown as their auto values; Size, Armor stay fillable
+    var der = el('div', { class: 'derived' });
+    var autos = {};
+    function autoField(label, key) { var v = el('span', { class: 'autoval' }); der.appendChild(field(label, v)); autos[key] = v; }
+    var sizeLab = field('Size', text(function () { return state.stats.size; }, function (v) { state.stats.size = v; refresh(); }, {}));
+    var sizeAuto = el('span', { class: 'auto' }); sizeLab.appendChild(sizeAuto); der.appendChild(sizeLab);
+    der.appendChild(field('Armor', text(function () { return state.stats.armor; }, function (v) { state.stats.armor = v; }, {})));
+    autoField('Speed', 'speed');
+    autoField('Initiative Mod', 'init');
+    // Defense shows the auto value minus the times-attacked-this-round counter (0-9).
+    var defV = el('span', { class: 'autoval' });
+    var defLab = field('Defense', defV); defLab.classList.add('def'); autos.defense = defV;
+    var atkNum = el('input', { type: 'number', min: 0, max: 9, 'aria-label': 'Times attacked this round' });
+    atkNum.value = state.defenseAttacked;
+    function setAtk(v) { state.defenseAttacked = num(v, 0, 9); atkNum.value = state.defenseAttacked; refresh(); changed(); }
+    atkNum.addEventListener('input', function () { setAtk(atkNum.value); });
+    var atkMinus = el('button', { type: 'button', class: 'btn small', text: '\u2212', 'aria-label': 'One fewer attack' });
+    atkMinus.addEventListener('click', function () { setAtk(state.defenseAttacked - 1); });
+    var atkPlus = el('button', { type: 'button', class: 'btn small', text: '+', 'aria-label': 'One more attack' });
+    atkPlus.addEventListener('click', function () { setAtk(state.defenseAttacked + 1); });
+    defLab.appendChild(el('div', { class: 'atkrow' }, [el('span', { text: 'Attacked' }), atkMinus, atkNum, atkPlus, el('span', { text: 'this round' })]));
+    der.appendChild(defLab);
+    refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
+    right.appendChild(el('div', { class: 'condtop' }, [hwCol, der]));
+    right.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
+    // conditions
+    right.appendChild(el('h3', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]));
+    right.appendChild(strRows(state.conditions, '+ Add Condition', 'Condition'));
     // integrity
     right.appendChild(el('h3', { text: 'Integrity' }));
-    var integ = el('div', { class: 'integ' }); right.appendChild(integ);
+    // compact: a single 1-10 value with - / + and only the touchstone notes that are filled in; the full 10-level track is under "Edit levels"
+    var integVal = el('span', { class: 'integval', 'aria-live': 'polite' });
+    var integMinus = el('button', { type: 'button', class: 'btn small', text: '\u2212', 'aria-label': 'Lower Integrity' });
+    var integPlus = el('button', { type: 'button', class: 'btn small', text: '+', 'aria-label': 'Raise Integrity' });
+    var integNotes = el('ul', { class: 'integnotes' });
+    function setInteg(v) { state.integrity.value = Math.max(1, Math.min(10, v)); paintInteg(); changed(); }
+    integMinus.addEventListener('click', function () { setInteg(state.integrity.value - 1); });
+    integPlus.addEventListener('click', function () { setInteg(state.integrity.value + 1); });
+    right.appendChild(el('div', { class: 'integbar' }, [integMinus, integVal, el('span', { class: 'of', text: '/ 10' }), integPlus]));
+    right.appendChild(integNotes);
+    var integ = el('div', { class: 'integ' });
+    var integDet = el('details', { class: 'integedit' }, [el('summary', { text: 'Edit levels' }), integ]); right.appendChild(integDet);
     for (var n = 10; n >= 1; n--) (function (n) {
       var d = el('button', { type: 'button', class: 'dot', 'aria-label': 'Integrity ' + n });
-      d.addEventListener('click', function () { state.integrity.value = state.integrity.value === n ? n - 1 : n; paintInteg(); changed(); });
+      d.addEventListener('click', function () { setInteg(n); });
       d.dataset.n = n;
-      integ.appendChild(el('div', { class: 'row' }, [el('span', { class: 'n', text: n }), el('span', { class: 'dots' }, [d]), text(function () { return state.integrity.notes[n]; }, function (v) { state.integrity.notes[n] = v; }, { 'aria-label': 'Integrity ' + n + ' note' })]));
+      var noteInp = text(function () { return state.integrity.notes[n]; }, function (v) { state.integrity.notes[n] = v; paintInteg(); }, { 'aria-label': 'Integrity ' + n + ' note' });
+      integ.appendChild(el('div', { class: 'row' }, [el('span', { class: 'n', text: n }), el('span', { class: 'dots' }, [d]), noteInp]));
     })(n);
-    function paintInteg() { Array.prototype.forEach.call(integ.querySelectorAll('.dot'), function (d) { var on = +d.dataset.n <= state.integrity.value; d.classList.toggle('on', on); d.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+    function paintInteg() {
+      Array.prototype.forEach.call(integ.querySelectorAll('.dot'), function (d) { var on = +d.dataset.n <= state.integrity.value; d.classList.toggle('on', on); d.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      integVal.textContent = state.integrity.value;
+      integNotes.textContent = '';
+      for (var k = 10; k >= 1; k--) if (state.integrity.notes[k]) integNotes.appendChild(el('li', { text: k + ': ' + state.integrity.notes[k] }));
+    }
     paintInteg();
-    // derived stats
-    var der = el('div', { class: 'derived' }); right.appendChild(der);
-    var STATS = [['size', 'Size', 'size'], ['speed', 'Speed', 'speed'], ['defense', 'Defense', 'defense'], ['armor', 'Armor', null], ['initiative', 'Initiative Mod', 'init'], ['experience', 'Experience', null]];
-    var autos = {};
-    STATS.forEach(function (s) {
-      var inp = text(function () { return state.stats[s[0]]; }, function (v) { state.stats[s[0]] = v; if (s[0] === 'size') refresh(); }, {});
-      var lab = field(s[1], inp);
-      if (s[2]) { var a = el('span', { class: 'auto' }); lab.appendChild(a); autos[s[2]] = a; }
-      der.appendChild(lab);
-    });
-    refreshers.push(function () { var d = derived(); autos.size.textContent = 'adult human: 5'; autos.speed.textContent = 'auto: ' + d.speed; autos.defense.textContent = 'auto: ' + d.defense; autos.init.textContent = 'auto: ' + d.init; });
-    [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
-      var wrap = el('div', { class: 'row' }, [el('span', { class: 'nm', text: b[1] })]);
-      var bx = el('span', { class: 'boxes' }); wrap.appendChild(bx);
-      function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
-      p(); refreshers.push(p); right.appendChild(wrap);
-    });
+    // The Code sits directly under Integrity: individual Precepts added with + Add Precept
     right.appendChild(el('h3', { text: 'The Code' }));
-    state.code.forEach(function (_, i) { right.appendChild(text(function () { return state.code[i]; }, function (v) { state.code[i] = v; }, { 'aria-label': 'Code line ' + (i + 1) })); });
+    right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
 
-    var cols = el('div', { class: 'cols' }, [skills, other, right]); root.appendChild(cols);
-    root.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
+    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec, other]), right]));
 
-    // endowments
+    // endowments: start empty, + adds a row, x removes it
     var endow = el('div', { class: 'grid g3' });
-    state.endowments.forEach(function (e, i) { endow.appendChild(el('div', { class: 'row' }, [text(function () { return e.name; }, function (v) { e.name = v; }, { 'aria-label': 'Endowment ' + (i + 1) }), dots(5, function () { return e.dots; }, function (v) { e.dots = v; }, 'Endowment ' + (i + 1))])); });
-    root.appendChild(sec('Endowments', [endow]));
+    function endowRow(e) {
+      var row = el('div', { class: 'row' });
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove endowment' });
+      rm.addEventListener('click', function () { var i = state.endowments.indexOf(e); if (i >= 0) state.endowments.splice(i, 1); row.remove(); changed(); });
+      row.appendChild(text(function () { return e.name; }, function (v) { e.name = v; }, { 'aria-label': 'Endowment name' }));
+      row.appendChild(dots(5, function () { return e.dots; }, function (v) { e.dots = v; }, 'Endowment dots'));
+      row.appendChild(rm); return row;
+    }
+    state.endowments.forEach(function (e) { endow.appendChild(endowRow(e)); });
+    var endowAdd = el('button', { type: 'button', class: 'btn small addrow', text: '+ Endowment' });
+    endowAdd.addEventListener('click', function () { var e = { name: '', dots: 0 }; state.endowments.push(e); endow.appendChild(endowRow(e)); changed(); });
+    root.appendChild(sec('Endowments', [endow, endowAdd]));
 
-    // tactics
-    var tac = el('div', { class: 'grid g2' });
-    state.tactics.forEach(function (t, i) {
-      tac.appendChild(el('div', { class: 'tac' }, [field('Name', text(function () { return t.name; }, function (v) { t.name = v; })), field('Dice Pool', text(function () { return t.pool; }, function (v) { t.pool = v; })), field('Description', area(function () { return t.desc; }, function (v) { t.desc = v; }))]));
+    // tactics: collapsible cards, added from the wiki's tactic pages or custom
+    var tacSec = sec('Tactics', []);
+    var tacList = el('div');
+    function tacticCard(t, open) {
+      var sum = el('summary', { text: t.name || 'New tactic' });
+      var desc = area(function () { return t.desc; }, function (v) { t.desc = v; });
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: 'Remove' });
+      var det = el('details', { class: 'tac' }, [sum,
+        field('Name', text(function () { return t.name; }, function (v) { t.name = v; sum.textContent = v || 'New tactic'; })),
+        field('Dice Pool', text(function () { return t.pool; }, function (v) { t.pool = v; })),
+        field('Description', desc), rm]);
+      if (open) det.open = true;
+      rm.addEventListener('click', function () { var i = state.tactics.indexOf(t); if (i >= 0) state.tactics.splice(i, 1); det.remove(); changed(); });
+      return det;
+    }
+    state.tactics.forEach(function (t) { tacList.appendChild(tacticCard(t, false)); });
+    var sel = el('select', { class: 'tacadd', 'aria-label': 'Add a tactic' });
+    sel.appendChild(el('option', { value: '', text: 'Add a tactic\u2026' }));
+    TACTIC_PAGES.forEach(function (p, i) { sel.appendChild(el('option', { value: String(i), text: p[0] })); });
+    sel.appendChild(el('option', { value: 'custom', text: 'Custom tactic' }));
+    sel.addEventListener('change', function () {
+      var v = sel.value; sel.value = '';
+      if (!v) return;
+      var t = { name: '', pool: '', desc: '' };
+      if (v !== 'custom') t.name = TACTIC_PAGES[+v][0];
+      state.tactics.push(t);
+      var det = tacticCard(t, true); tacList.appendChild(det); changed();
+      // Description stays empty until the rule for which block of a tactic page to copy is defined.
     });
-    root.appendChild(sec('Tactics', [tac]));
+    tacSec.appendChild(tacList); tacSec.appendChild(sel);
+    root.appendChild(tacSec);
 
     // combat
-    function table(cols, rows, keys) {
-      var t = el('table', { class: 't' }); t.appendChild(el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c }); }))]));
-      var tb = el('tbody'); rows.forEach(function (r, ri) { tb.appendChild(el('tr', {}, keys.map(function (k, ci) { return el('td', {}, [text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] + ' row ' + (ri + 1) })]); }))); });
-      t.appendChild(tb); return el('div', { class: 'tbl-wrap' }, [t]);
+    function table(cols, rows, keys, label) {
+      var t = el('table', { class: 't' }); t.appendChild(el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c }); }).concat([el('th', {})]))]));
+      var tb = el('tbody');
+      function addTr(r) {
+        var tr = el('tr', {}, keys.map(function (k, ci) { return el('td', {}, [text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] }) ]); }));
+        var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + label + ' row' });
+        rm.addEventListener('click', function () { var i = rows.indexOf(r); if (i >= 0) rows.splice(i, 1); tr.remove(); changed(); });
+        tr.appendChild(el('td', {}, [rm])); tb.appendChild(tr);
+      }
+      rows.forEach(addTr);
+      t.appendChild(tb);
+      var add = el('button', { type: 'button', class: 'btn small addrow', text: '+ ' + label });
+      add.addEventListener('click', function () { var r = {}; keys.forEach(function (k) { r[k] = ''; }); rows.push(r); addTr(r); changed(); });
+      return el('div', { class: 'tbl-wrap' }, [t, add]);
     }
     var armor = el('div', { class: 'grid g2' });
     ['rating', 'strength', 'defense', 'speed'].forEach(function (k) { armor.appendChild(field(k.charAt(0).toUpperCase() + k.slice(1), text(function () { return state.armor[k]; }, function (v) { state.armor[k] = v; }))); });
     var armorWrap = el('div', {}, [el('h3', { text: 'Armor' }), armor, field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }))]);
-    root.appendChild(sec('Combat', [table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost']), armorWrap]));
+    root.appendChild(sec('Combat', [table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost'], 'Weapon'), armorWrap]));
 
     // expanded merits
     var em = el('div', { class: 'grid g2' });
-    EXP_MERITS.forEach(function (m) { em.appendChild(field(m, area(function () { return state.expandedMerits[m]; }, function (v) { state.expandedMerits[m] = v; }))); });
-    root.appendChild(sec('Expanded Merits', [em]));
+    EXP_MERITS.forEach(function (m) { var dt = el('details', { class: 'xm' }, [el('summary', { text: m.replace(/Merit/g, 'Trademark') }), area(function () { return state.expandedMerits[m]; }, function (v) { state.expandedMerits[m] = v; })]); if (state.expandedMerits[m]) dt.open = true; em.appendChild(dt); });
+    root.appendChild(sec('Expanded Trademarks', [em]));
 
-    root.appendChild(sec('Equipment', [table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'])]));
-    root.appendChild(sec('Safehouse', [table(['Location', 'Description'], state.safehouse, ['location', 'desc'])]));
+    root.appendChild(sec('Equipment', [table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item')]));
+    root.appendChild(sec('Safehouse', [table(['Location', 'Description'], state.safehouse, ['location', 'desc'], 'Location')]));
     root.appendChild(sec('History', [area(function () { return state.history; }, function (v) { state.history = v; }, { rows: 8 })]));
     root.appendChild(sec('Goals', [area(function () { return state.goals; }, function (v) { state.goals = v; }, { rows: 4 })]));
     var desc = el('div', { class: 'grid g3' });
@@ -274,6 +578,21 @@
     root.appendChild(sec('Description', [desc]));
     root.appendChild(sec('Visuals', [el('div', { class: 'grid g2' }, [pad('cellChart', 'Cell Chart'), pad('sketch', 'Character Sketch')])]));
     root.appendChild(sec('Notes', [area(function () { return state.notes; }, function (v) { state.notes = v; }, { rows: 6 })]));
+    // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, history, description
+    // page 1 ends after the page1top block (the stat formula line lives inside the Condition section now)
+    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(root.querySelector('.page1top')) + 1;
+    var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut));
+    var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
+    [['Page 1', pg1], ['Page 2', pg2]].forEach(function (t, i) {
+      var b = el('button', { type: 'button', class: 'btn pagetab', role: 'tab', text: t[0] });
+      b.addEventListener('click', function () { showPage(i); });
+      tabs.appendChild(b);
+    });
+    function showPage(i) {
+      pg1.hidden = i !== 0; pg2.hidden = i !== 1;
+      Array.prototype.forEach.call(tabs.children, function (b, j) { b.classList.toggle('primary', j === i); b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    }
+    root.textContent = ''; root.appendChild(tabs); root.appendChild(pg1); root.appendChild(pg2); showPage(0);
     refresh();
   }
 
