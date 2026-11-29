@@ -7,6 +7,7 @@
 // exported; replace romePins.json with the exported file to publish.
 (function () {
   var map = L.map("map", { center: [41.9028, 12.4964], zoom: 13, minZoom: 9, maxZoom: 18 });
+  window.ROME_LEAFLET_MAP = map;
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: '<a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 18
@@ -265,3 +266,4 @@
   };
   render();
 })();
+
