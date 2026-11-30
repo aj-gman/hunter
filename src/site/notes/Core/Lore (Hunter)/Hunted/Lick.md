@@ -5,9 +5,9 @@
 *a.k.a. Vampire, Leech, Blankbody, Type 5, Rot, Nightfolk*
 
 ## [[Core/Lore (Hunter)/Organizations/Conspiracies/Cheiron Group\|Cheiron Group]]
+### Notes on physiology
 ![info-cheiron-vamp.png\|anatomical rendition based on Case Study 56125-C1\|400](/img/user/Pictures/info-cheiron-vamp.png)
 
-### Notes on physiology
 The modern-day Hemophage traces its origins back to prehistoric times. Cannibalism seems to have been developed not just as a cultural tradition, but as a biological adaptation in some mammals, including some precursors to the human race. This enabled the Hemophage to exist within human communities while leeching off of the hunter-gatherers. At some point, the Hemophage was identified by humans and excluded, leading to other evolutionary adaptations like the ability to camouflage itself or the "unnatural" fear of light and fire.
 
 Despite the claim they are "undead", some of their organs still function in a distorted manner that transform ingested **blood** into **"Blood"**, sometimes referred to as "Vitae". 
@@ -18,9 +18,9 @@ The Hemophage's fangs have microfissures that allow the ingestion of blood via s
 The "lick" nickname most likely refers to the vampire's ability to lick the wound, which transfers a bit of their **"Vitae"** into the victim, making them forget the encounter altogether.
 
 ## [[Core/Lore (Hunter)/Organizations/Conspiracies/Malleus Maleficarum\|Malleus Maleficarum]]
+### Notes on unnaturalness
 ![pic-vatican-vamp.png\|Franciscan notes originating from 1447\|400](/img/user/Pictures/pic-vatican-vamp.png)
 
-### Notes on unnaturalness
 The demon's eyes are sunk, their pupils are dark and their irises without color.
 At the slightest sight of smell of blood they arise, they stiffen their back as if a cold gust had hit them unexpectedly. Their teeth are always cleaner than ours, nearly white until their fangs come out. Then, it is crimson all over.
 
@@ -31,9 +31,9 @@ The demon controls the weak, susceptible mind, for it entices it with worldly pl
 The demon fears us, for we are of God, for we carry the Holy Spirit within, for we recognize Jesus as our Savior. Where they are of the dark, we are of the light. [[Core/Lore (Hunter)/Organizations/Conspiracies/Cainite Heresy\|The Heresy]] - a vampiric cult of freed thralls - will claim that some of the demons regard themselves as part of God's plan. But God is not dual in nature. The Trinity is of Light, not of Darkness.
 
 ## [[Core/Lore (Hunter)/Organizations/Conspiracies/VALKYRIE\|VALKYRIE]]
+### Notes on combat
 ![pic-valkyrie-vamp.png\|Apprehension of suspect by one of our divisions\|400](/img/user/Pictures/pic-valkyrie-vamp.png)
 
-### Notes on combat
 Blankbodies are deadly creatures even when they don't pick up guns. With modern technology in hand, they are able to handle large weaponry with ease while avoiding the bullets of a dozen trained soldiers. The Blank, in our time, is a danger to society at large, since it can very reliably be associated with terrorism (and some of their groups actively promote it).
 
 Since they are so powerful, we have had to retrofit our weaponry into more efficient blank-clearers. As such, all [[Core/Lore (Hunter)/Organizations/Conspiracies/VALKYRIE\|VALKYRIE]]-designated guns have a built-in UV flashlight which has a 1 year battery cycle. Furthermore, carbon-tipped bullets are used by snipers in order to "stake" them, while ground troops prefer silver for the lower-calibre Blank.
@@ -43,9 +43,9 @@ Unfortunately, not all Blanks react in the same manner to the same things. We've
 From data we've *recovered* from [[Core/Lore (Hunter)/Organizations/Conspiracies/Malleus Maleficarum\|St. Peter]], we have been able to corroborate a loose confederation of undead specificities. Two commonalities are certain: the Blanks hate sunlight and fire. As such, UV lights and incendiary rounds are standard issue.
 
 ## [[Core/Lore (Hunter)/Organizations/Conspiracies/Enigmatics\|Enigmatics]]
+### Notes on sociopolitics
 ![pic-enigmatics-vamp.png\|recovered from Istanbul\|400](/img/user/pic-enigmatics-vamp.png)
 
-### Notes on sociopolitics
 Vampires are quite accustomed to human society, as they've probably grown alongside it for many millennia. The intercultural mingling is obvious, as they borrow from our institutions (and, possibly, give back through subtle noise).
 
 Interestingly, probably due to their prolonged existence, they use mixed elements from Antiquity and Medieval times, from Enlightenment and Renaissance, from the Modern and the Contemporary. (I'd be intrigued to see their fashion styles!)
