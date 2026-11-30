@@ -118,7 +118,7 @@
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
     function img(v) { return typeof v === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]*$/.test(v) && v.length <= 250000 ? v : ''; }
     s.cellChart = img(d.cellChart); s.sketch = img(d.sketch);
-    s.portrait = typeof d.portrait === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 150000 ? d.portrait : '';
+    s.portrait = typeof d.portrait === 'string' && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 666000 ? d.portrait : '';
     s.history = str(d.history); s.goals = str(d.goals); s.notes = str(d.notes);
     return s;
   }
@@ -278,6 +278,9 @@
 
   // Freehand drawing pad stored as a PNG data URL (replaces the PDF's blank Cell Chart and Character Sketch boxes).
   var W = 600, H = 420, MAXPAD = 240000;
+  // The cloud save rejects a character over 700,000 bytes of JSON; stay under with margin.
+  var SAVE_MAX = 690000, PORTRAIT_MAX = 666000; // portrait cap: about 500 KB of JPEG once base64-encoded
+  function jsonSize(st) { return new Blob([JSON.stringify(st)]).size; }
   function pad(key, title) {
     var cv = el('canvas', { class: 'pad', width: W, height: H, 'aria-label': title + ' drawing area' });
     var ctx = cv.getContext('2d'); var color = '#e8e0d0', size = 3, erase = false, drawing = false, last = null, undo = [];
@@ -285,7 +288,8 @@
     function load(url, cb) { bg(); if (!url) { if (cb) cb(); return; } var im = new Image(); im.onload = function () { ctx.drawImage(im, 0, 0, W, H); if (cb) cb(); }; im.src = url; }
     function commit() {
       var url = blankPad() ? '' : cv.toDataURL('image/png');
-      if (url.length > MAXPAD) { var u = undo.pop(); setStatus('That drawing is too detailed to save. Last stroke undone.', true); if (u) load(u); return; }
+      var keep = state[key]; state[key] = url; var over = jsonSize(state) > SAVE_MAX; state[key] = keep;
+      if (url.length > MAXPAD || over) { var u = undo.pop(); setStatus('That drawing is too detailed to save. Last stroke undone.', true); if (u) load(u); return; }
       state[key] = url; changed();
     }
     var empty = null;
@@ -351,15 +355,20 @@
       if (!/^image\//.test(f.type)) { msg.textContent = 'That file is not an image.'; return; }
       var url = URL.createObjectURL(f), im = new Image();
       im.onload = function () {
-        // centre-crop to 1:1, scale to 400 px, store as JPEG (lowering quality until it is small enough to save)
-        var side = Math.min(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'), N = Math.min(400, side);
+        // centre-crop to 1:1, scale to at most 1200 px, store as JPEG (lowering quality until it is small enough to save)
+        var side = Math.min(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'), N = Math.min(1200, side);
         cv.width = cv.height = N;
         var ctx = cv.getContext('2d'); ctx.fillStyle = '#121615'; ctx.fillRect(0, 0, N, N);
         ctx.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, N, N);
         URL.revokeObjectURL(url);
-        var q = 0.88, out = cv.toDataURL('image/jpeg', q);
-        while (out.length > 120000 && q > 0.35) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
-        if (out.length > 120000) { msg.textContent = 'That picture is too detailed to save. Try another.'; return; }
+        // fit: at most ~500 KB of JPEG, and the whole character must stay under the cloud-save limit
+        var rest = jsonSize(Object.assign({}, state, { portrait: '' })), cap = Math.min(PORTRAIT_MAX, SAVE_MAX - rest);
+        var q = 0.9, out = f.type === 'image/png' ? cv.toDataURL('image/png') : '';
+        // a PNG that already fits is kept lossless; anything else, or anything over the cap, becomes JPEG
+        if (!out || out.length > cap) out = cv.toDataURL('image/jpeg', q);
+        while (out.length > cap && q > 0.3) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        while (out.length > cap && N > 200) { N = Math.floor(N * 0.8); cv.width = cv.height = N; ctx.fillRect(0, 0, N, N); ctx.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, N, N); out = cv.toDataURL('image/jpeg', 0.7); }
+        if (out.length > cap) { msg.textContent = 'That picture is too detailed to save. Try another.'; return; }
         state.portrait = out; msg.textContent = ''; paint(); changed();
       };
       im.onerror = function () { URL.revokeObjectURL(url); msg.textContent = 'Could not read that image.'; };
