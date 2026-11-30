@@ -111,7 +111,7 @@
     if (d.integrity) { s.integrity.value = Math.max(1, num(d.integrity.value, 1, 10)); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
     if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
-    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 9);
+    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
     Object.keys(d.expandedMerits || {}).forEach(function (k) { s.expandedMerits[k] = str(d.expandedMerits[k]); });
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
@@ -266,28 +266,27 @@
       ag[1].forEach(function (name) {
         col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: name }), dots(5, function () { return state.attributes[name]; }, function (v) { state.attributes[name] = Math.max(1, v); refresh(); }, name)]));
       });
-      var unsk = el('h3', { text: sg[0] + ' Skills (' + sg[1] + ')' });
-      // unskilled penalty shown as crimson dots
+      var unsk = el('h3', { text: sg[0] + ' Skills' });
+      // unskilled penalty (3 mental, 1 physical, 1 social): shown per skill, only while the skill has no dots
       var pen = parseInt(sg[1].match(/-(\d+)/)[1], 10);
-      var penDots = el('span', { class: 'dots unskilled', 'aria-label': 'Unskilled penalty ' + pen });
-      for (var u = 0; u < pen; u++) penDots.appendChild(el('span', { class: 'dot on crim' }));
-      unsk.appendChild(penDots);
       col.appendChild(unsk);
       sg[2].forEach(function (k) {
         // untrained skills (0 dots) get faded-crimson empty dots so they stand out
         var dd = dots(5, function () { return state.skills[k].dots; }, function (v) { state.skills[k].dots = v; paintUnt(); }, k);
         function paintUnt() { dd.classList.toggle('untrained', state.skills[k].dots === 0); }
+        Array.prototype.forEach.call(dd.children, function (b, bi) { if (bi < pen) b.classList.add('pen'); });
         paintUnt();
         col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: k }), dd]));
       });
       attr.appendChild(col);
     })(c);
-    var asSec = sec('Attributes & Skills', [el('div', { class: 'sub', text: 'Columns: Mental, Physical, Social. Attributes 5/4/3. Skills 11/7/4 (+3 Specialties).' }), attr]);
+    var asSec = sec('Attributes & Skills', [attr]);
 
 
-    var other = el('section', { class: 'sec' }, [el('h2', { text: 'Other Traits' })]);
-    var tmCol = el('div');
-    tmCol.appendChild(el('h3', { text: 'Trademarks (7 at creation)' }));
+    var other = el('section', { class: 'sec' }, [el('h2', { text: 'Trademarks' })]);
+    var tmCol = el('div', { class: 'tmcols' });
+    var tmLeft = el('div', { class: 'tmleft' }), tmRight = el('div', { class: 'tmright' });
+    tmCol.appendChild(tmLeft); tmCol.appendChild(tmRight);
     var assocSels = [];
     function paintAssoc() {
       assocSels.forEach(function (r) {
@@ -386,18 +385,18 @@
       tmGrid.appendChild(det);
     }
     state.merits.forEach(function (m, i) {
-      if (m.kind === 'cover') { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
-      if (m.kind === 'network') { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
+      if (m.kind === 'cover') { tmLeft.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
+      if (m.kind === 'network') { tmLeft.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
       ordinaryBlock(m, i);
     });
-    tmCol.appendChild(tmGrid);
+    tmRight.appendChild(tmGrid);
     var addTm = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add Trademark' });
     addTm.addEventListener('click', function () {
       var m = { name: '', dots: 1, desc: '' };
       state.merits.push(m); ordinaryBlock(m, state.merits.length - 1);
       var det = tmGrid.lastChild; det.open = true; det.querySelector('input').focus(); changed();
     });
-    tmCol.appendChild(addTm);
+    tmRight.appendChild(addTm);
     other.appendChild(tmCol);
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
@@ -442,22 +441,16 @@
     der.appendChild(field('Armor', text(function () { return state.stats.armor; }, function (v) { state.stats.armor = v; }, {})));
     autoField('Speed', 'speed');
     autoField('Initiative Mod', 'init');
-    // Defense shows the auto value minus the times-attacked-this-round counter (0-9).
-    var defV = el('span', { class: 'autoval' });
-    var defLab = field('Defense', defV); defLab.classList.add('def'); autos.defense = defV;
-    var atkNum = el('input', { type: 'number', min: 0, max: 9, 'aria-label': 'Times attacked this round' });
-    atkNum.value = state.defenseAttacked;
-    function setAtk(v) { state.defenseAttacked = num(v, 0, 9); atkNum.value = state.defenseAttacked; refresh(); changed(); }
-    atkNum.addEventListener('input', function () { setAtk(atkNum.value); });
-    var atkMinus = el('button', { type: 'button', class: 'btn small', text: '\u2212', 'aria-label': 'One fewer attack' });
-    atkMinus.addEventListener('click', function () { setAtk(state.defenseAttacked - 1); });
-    var atkPlus = el('button', { type: 'button', class: 'btn small', text: '+', 'aria-label': 'One more attack' });
-    atkPlus.addEventListener('click', function () { setAtk(state.defenseAttacked + 1); });
-    defLab.appendChild(el('div', { class: 'atkrow' }, [el('span', { text: 'Attacked' }), atkMinus, atkNum, atkPlus, el('span', { text: 'this round' })]));
+    // Defense: X / Y. Y is the auto value; X is the current defense after being attacked (typeable, never above Y).
+    var defMax = el('span', { class: 'autoval' });
+    var defNow = el('input', { type: 'number', min: 0, max: 99, 'aria-label': 'Current defense after being attacked' });
+    var defLab = field('Defense', el('span', { class: 'defpair' }, [defNow, el('span', { class: 'slash', text: '/' }), defMax])); defLab.classList.add('def'); autos.defense = defMax;
+    function setDef(v) { var d = derived(); state.defenseAttacked = num(d.defense - num(v, 0, d.defense), 0, 99); refresh(); changed(); }
+    defNow.addEventListener('change', function () { setDef(defNow.value); });
+    defLab.appendChild(el('div', { class: 'defnote', text: 'current defense after being attacked' }));
     der.appendChild(defLab);
-    refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
+    refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = d.defense; defNow.value = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
     right.appendChild(el('div', { class: 'condtop' }, [hwCol, der]));
-    right.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
     // conditions
     right.appendChild(el('h3', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]));
     right.appendChild(strRows(state.conditions, '+ Add Condition', 'Condition'));
@@ -493,7 +486,8 @@
     right.appendChild(el('h3', { text: 'The Code' }));
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
 
-    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec, other]), right]));
+    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec]), right]));
+    root.appendChild(other);
 
     // endowments: start empty, + adds a row, x removes it
     var endow = el('div', { class: 'grid g3' });
@@ -579,8 +573,8 @@
     root.appendChild(sec('Visuals', [el('div', { class: 'grid g2' }, [pad('cellChart', 'Cell Chart'), pad('sketch', 'Character Sketch')])]));
     root.appendChild(sec('Notes', [area(function () { return state.notes; }, function (v) { state.notes = v; }, { rows: 6 })]));
     // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, history, description
-    // page 1 ends after the page1top block (the stat formula line lives inside the Condition section now)
-    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(root.querySelector('.page1top')) + 1;
+    // page 1 ends after the Trademarks block (the stat formula line lives inside the Condition section now)
+    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(other) + 1;
     var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut));
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
     [['Page 1', pg1], ['Page 2', pg2]].forEach(function (t, i) {
