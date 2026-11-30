@@ -838,7 +838,7 @@
     var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(other) + 1;
     var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut)), pg3 = el('div', { class: 'page', id: 'page-3' }, [p3]), pg4 = el('div', { class: 'page', id: 'page-4' }, [p4]);
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
-    [['Page 1', pg1], ['Page 2', pg2], ['Page 3', pg3], ['Page 4', pg4]].forEach(function (t, i) {
+    [['Substance', pg1], ['Tactics & Gear', pg2], ['Identity', pg3], ['Exterior', pg4]].forEach(function (t, i) {
       var b = el('button', { type: 'button', class: 'btn pagetab', role: 'tab', text: t[0] });
       b.addEventListener('click', function () { showPage(i); });
       tabs.appendChild(b);
