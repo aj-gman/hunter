@@ -630,8 +630,10 @@ body.theme-dark.css-settings-manager { --accent-h: 163.6; --accent-s: 18.2%; --a
 /* Board page: #evidence-board is position:fixed z-index 9999, so the strip needs its own layer */
 body:has(#evidence-board) .site-footer {
     position: fixed;
-    right: 18px;
-    bottom: 148px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 14px;
     z-index: 10000;
     margin: 0;
     padding: 8px 16px;
@@ -645,6 +647,15 @@ body:has(#evidence-board) .site-footer {
 }
 body:has(#evidence-board) .site-footer a {
     color: #e8ddc6 !important;
+}
+/* Narrow windows: a centered notice would overlap the bottom-left buttons */
+@media (max-width: 1100px) {
+    body:has(#evidence-board) .site-footer {
+        left: auto;
+        right: 18px;
+        transform: none;
+        bottom: 148px;
+    }
 }
 @media (max-width: 700px) {
     body:has(#evidence-board) .site-footer {
@@ -680,3 +691,13 @@ body:has(#evidence-board) #globalsearch {
   color: #2b2a33; text-align: center; padding-top: 10px; min-height: 34px;
 }
 .polaroid-photo:not(:has(figcaption)) { padding-bottom: 44px; }
+
+/* Board: collapse toggles for the info panel (down/up arrow) and the bottom-left buttons (left/right arrow) */
+#evidence-board #legend { padding-right: 34px; }
+#evidence-board #legend .legend-toggle { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; background: transparent; border: 1px solid #4a3d2c; color: #e8ddc6; cursor: pointer; font-size: 12px; line-height: 1; }
+#evidence-board #legend .legend-toggle:hover { background: #241c15; }
+#evidence-board #legend.collapsed { padding: 0; width: 32px; height: 32px; min-width: 0; }
+#evidence-board #legend.collapsed > :not(.legend-toggle) { display: none; }
+#evidence-board #legend.collapsed .legend-toggle { top: 3px; right: 3px; }
+#evidence-board #controls .ctl-toggle { order: -1; cursor: pointer; }
+#evidence-board #controls.collapsed > :not(.ctl-toggle) { display: none; }
