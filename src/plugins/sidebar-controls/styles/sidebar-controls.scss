@@ -20,6 +20,12 @@ $filetree-width-wide: calc(
     ) - var(--dg-filetree-gap)
 );
 
+// Shared ease-in/out for the panels and the reading mode button: a fade with
+// a short slide. Visibility flips at the end of the hide so a hidden panel
+// stays out of the tab order and hit-testing, and at the start of the show.
+$sc-panel-in: opacity 0.35s ease-in-out, transform 0.35s ease-in-out, visibility 0s linear 0s;
+$sc-panel-out: opacity 0.35s ease-in-out, transform 0.35s ease-in-out, visibility 0s linear 0.35s;
+
 .sc-toggle {
     display: none;
     align-items: center;
@@ -95,13 +101,21 @@ $filetree-width-wide: calc(
         left: calc(var(--dg-filetree-width) + 12px);
     }
 
+    .filetree-wrapper {
+        transition: $sc-panel-in;
+    }
+
     html.sc-files-collapsed {
         .sc-corners .sc-toggle-files {
             left: 16px;
         }
 
         .filetree-wrapper {
-            display: none !important;
+            opacity: 0;
+            transform: translateX(-32px);
+            visibility: hidden;
+            pointer-events: none;
+            transition: $sc-panel-out;
         }
 
         .content:not(.canvas-page) {
@@ -113,6 +127,13 @@ $filetree-width-wide: calc(
         .content.canvas-page {
             margin-left: 20px;
         }
+    }
+
+    // The script adds sc-animating for the duration of a toggle, so the
+    // content glides to its new place instead of jumping. Gated on the class
+    // so plain window resizes never rubber-band.
+    html.sc-animating .content {
+        transition: margin-left 0.4s ease-in-out;
     }
 }
 
@@ -157,8 +178,16 @@ $filetree-width-wide: calc(
         left: calc(var(--sc-content-left) + var(--dg-content-max-width) + var(--dg-sidebar-gap));
     }
 
+    .sidebar {
+        transition: $sc-panel-in;
+    }
+
     html.sc-sidebar-collapsed .sidebar {
-        display: none !important;
+        opacity: 0;
+        transform: translateX(32px);
+        visibility: hidden;
+        pointer-events: none;
+        transition: $sc-panel-out;
     }
 
     body:has(#page-panel) .sc-toggle-sidebar {
@@ -188,13 +217,16 @@ $filetree-width-wide: calc(
     }
 }
 
-// Reading mode button: top centre, shown only while at the top of the page
+// Reading mode button: top centre, shown only while at the top of the page.
+// Fades and slides in/out instead of popping.
 .sc-reading {
     display: none;
     position: fixed;
     top: 16px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, -8px);
+    opacity: 0;
+    visibility: hidden;
     z-index: 12;
     padding: 6px 16px;
     border-radius: var(--dg-search-btn-radius, 8px);
@@ -205,6 +237,7 @@ $filetree-width-wide: calc(
     font-size: 0.85rem;
     cursor: pointer;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out, visibility 0s linear 0.25s;
 
     &:hover {
         color: var(--text-normal);
@@ -231,7 +264,24 @@ $filetree-width-wide: calc(
 }
 
 @media (min-width: 1001px) {
-    .sc-reading.sc-reading-show {
+    .sc-reading {
         display: block;
+    }
+
+    .sc-reading.sc-reading-show {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0);
+        transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out, visibility 0s linear 0s;
+    }
+}
+
+// Reduced motion: everything switches instantly.
+@media (prefers-reduced-motion: reduce) {
+    .filetree-wrapper,
+    .sidebar,
+    .content,
+    .sc-reading {
+        transition: none !important;
     }
 }
