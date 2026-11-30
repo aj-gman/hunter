@@ -42,6 +42,58 @@
     });
 
     sync();
+
+    // Reading mode: a button at the top of the page that closes both sidebars.
+    // Spacebar or scrolling back to the top exits and restores the previous state.
+    (function () {
+      if (!document.querySelector(".sc-toggle")) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sc-reading";
+      btn.setAttribute("data-note", "Reading mode closes both sidebars. To exit reading mode, press Spacebar or scroll back up to the top of the page");
+      btn.textContent = "Reading mode";
+      document.body.appendChild(btn);
+
+      var active = false, scrolled = false, before = null;
+
+      function atTop() { return (window.scrollY || document.documentElement.scrollTop) < 40; }
+      function update() { btn.classList.toggle("sc-reading-show", !active && atTop()); }
+      function reflow() { sync(); window.dispatchEvent(new Event("resize")); }
+
+      function enter() {
+        before = { files: root.classList.contains(classes.files), sidebar: root.classList.contains(classes.sidebar) };
+        active = true; scrolled = false;
+        root.classList.add(classes.files, classes.sidebar);
+        if (document.activeElement) document.activeElement.blur();
+        reflow(); update();
+      }
+      function exit() {
+        if (!active) return;
+        active = false;
+        root.classList.toggle(classes.files, before.files);
+        root.classList.toggle(classes.sidebar, before.sidebar);
+        reflow(); update();
+      }
+
+      btn.addEventListener("click", enter);
+      window.addEventListener("scroll", function () {
+        var y = window.scrollY || document.documentElement.scrollTop;
+        if (active) {
+          if (y > 80) scrolled = true;
+          else if (scrolled && y <= 2) exit();
+        }
+        update();
+      }, { passive: true });
+      document.addEventListener("keydown", function (evt) {
+        if (!active || (evt.key !== " " && evt.code !== "Space")) return;
+        if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
+        var t = evt.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        evt.preventDefault();
+        exit();
+      });
+      update();
+    })();
   })();
 </script>
 {% endif %}
