@@ -30,6 +30,8 @@
       if (!btn) return;
       root.classList.toggle(classes[btn.dataset.scPanel]);
       sync();
+      // resizable-panes only re-measures on resize, so nudge it to reflow the content
+      window.dispatchEvent(new Event("resize"));
       if (!remember) return;
       try {
         localStorage.setItem("sidebar-controls", JSON.stringify({
