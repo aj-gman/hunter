@@ -27,7 +27,7 @@
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
-      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], history: '', personality: '', descText: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '', portrait: '' };
+      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
@@ -116,8 +116,6 @@
     s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
-    function img(v) { return typeof v === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]*$/.test(v) && v.length <= 250000 ? v : ''; }
-    s.cellChart = img(d.cellChart); s.sketch = img(d.sketch);
     s.portrait = typeof d.portrait === 'string' && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 666000 ? d.portrait : '';
     s.descText = str(d.descText); s.personality = str(d.personality);
     // older saves kept Description as separate fields on page 2: fold them into the Page 3 Description box so nothing is lost
@@ -127,7 +125,7 @@
       if (lines.length) s.descText = lines.join('\n');
     }
     s.description = {};
-    s.history = str(d.history); s.goals = str(d.goals); s.notes = str(d.notes);
+    s.history = str(d.history); s.notes = str(d.notes);
     return s;
   }
 
@@ -284,43 +282,9 @@
   }
 
 
-  // Freehand drawing pad stored as a PNG data URL (replaces the PDF's blank Cell Chart and Character Sketch boxes).
-  var W = 600, H = 420, MAXPAD = 240000;
   // The cloud save rejects a character over 700,000 bytes of JSON; stay under with margin.
   var SAVE_MAX = 690000, PORTRAIT_MAX = 666000; // portrait cap: about 500 KB of JPEG once base64-encoded
   function jsonSize(st) { return new Blob([JSON.stringify(st)]).size; }
-  function pad(key, title) {
-    var cv = el('canvas', { class: 'pad', width: W, height: H, 'aria-label': title + ' drawing area' });
-    var ctx = cv.getContext('2d'); var color = '#e8e0d0', size = 3, erase = false, drawing = false, last = null, undo = [];
-    function bg() { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#121615'; ctx.fillRect(0, 0, W, H); }
-    function load(url, cb) { bg(); if (!url) { if (cb) cb(); return; } var im = new Image(); im.onload = function () { ctx.drawImage(im, 0, 0, W, H); if (cb) cb(); }; im.src = url; }
-    function commit() {
-      var url = blankPad() ? '' : cv.toDataURL('image/png');
-      var keep = state[key]; state[key] = url; var over = jsonSize(state) > SAVE_MAX; state[key] = keep;
-      if (url.length > MAXPAD || over) { var u = undo.pop(); setStatus('That drawing is too detailed to save. Last stroke undone.', true); if (u) load(u); return; }
-      state[key] = url; changed();
-    }
-    var empty = null;
-    function blankPad() { var d = ctx.getImageData(0, 0, W, H).data; for (var i = 0; i < d.length; i += 4) if (d[i] !== 0x12 || d[i + 1] !== 0x16 || d[i + 2] !== 0x15) return false; return true; }
-    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
-    cv.addEventListener('pointerdown', function (e) { drawing = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} undo.push(cv.toDataURL()); if (undo.length > 20) undo.shift(); last = pos(e); stroke(last, last); e.preventDefault(); });
-    cv.addEventListener('pointermove', function (e) { if (!drawing) return; var p = pos(e); stroke(last, p); last = p; });
-    function end() { if (!drawing) return; drawing = false; commit(); }
-    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-    function stroke(a, b) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = erase ? size * 4 : size; ctx.strokeStyle = erase ? '#121615' : color; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] + 0.01, b[1]); ctx.stroke(); }
-    var tools = el('div', { class: 'padtools' });
-    [['#e8e0d0', 'Chalk'], ['#7fa89b', 'Green'], ['#e08b83', 'Red'], ['#e8c36a', 'Yellow']].forEach(function (c) {
-      var b = el('button', { type: 'button', class: 'swatch', 'aria-label': c[1] + ' pen', title: c[1] }); b.style.background = c[0];
-      b.addEventListener('click', function () { color = c[0]; erase = false; }); tools.appendChild(b);
-    });
-    var er = el('button', { type: 'button', class: 'btn small', text: 'Eraser' }); er.addEventListener('click', function () { erase = true; }); tools.appendChild(er);
-    var sz = el('input', { type: 'range', min: 1, max: 12, value: 3, 'aria-label': 'Pen size' }); sz.addEventListener('input', function () { size = +sz.value; }); tools.appendChild(sz);
-    var un = el('button', { type: 'button', class: 'btn small', text: 'Undo' }); un.addEventListener('click', function () { var u = undo.pop(); if (u) load(u, commit); }); tools.appendChild(un);
-    var cl = el('button', { type: 'button', class: 'btn small danger', text: 'Clear' }); cl.addEventListener('click', function () { if (!blankPad() && !window.confirm('Clear the ' + title.toLowerCase() + '?')) return; undo.push(cv.toDataURL()); load('', commit); }); tools.appendChild(cl);
-    load(state[key]);
-    return el('div', {}, [el('h3', { text: title }), tools, cv]);
-  }
-
   // Paperclip + note: a small note flips open over the header card and holds one square profile picture.
   var CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>';
   function portraitNote(host) {
