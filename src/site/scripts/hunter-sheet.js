@@ -27,7 +27,7 @@
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
-      endowments: [], tactics: [], weapons: [], armor: {}, expandedMerits: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '' };
+      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
@@ -80,6 +80,8 @@
     });
     // Ordinary trademark blocks exist when filled or added; empty placeholder rows from old fixed-row saves are dropped.
     var ords = ordinary.slice(0, 30).map(function (x) { return { name: str(x.name), dots: num(x.dots, 0, 5), desc: str(x.desc) }; }).filter(function (o) { return o.name || o.desc || o.dots > 0; });
+    // The Expanded Trademarks section is gone: text from older saves becomes an ordinary trademark with that title, so nothing is lost.
+    Object.keys(d.expandedMerits || {}).forEach(function (k) { var t = str(d.expandedMerits[k]); if (t) ords.push({ name: k.replace(/Merit/g, 'Trademark'), dots: 1, desc: t }); });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
     [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
@@ -113,7 +115,6 @@
     if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
     s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
-    Object.keys(d.expandedMerits || {}).forEach(function (k) { s.expandedMerits[k] = str(d.expandedMerits[k]); });
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
     function img(v) { return typeof v === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]*$/.test(v) && v.length <= 250000 ? v : ''; }
     s.cellChart = img(d.cellChart); s.sketch = img(d.sketch);
@@ -473,13 +474,24 @@
       ordinaryBlock(m, i);
     });
     tmRight.appendChild(tmGrid);
-    var addTm = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add Trademark' });
-    addTm.addEventListener('click', function () {
-      var m = { name: '', dots: 1, desc: '' };
+    // + Add Trademark opens a short list of title suggestions (the former Expanded Trademarks titles) plus a blank one.
+    var addTm = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add Trademark', 'aria-haspopup': 'true', 'aria-expanded': 'false' });
+    var tmMenu = el('div', { class: 'tmmenu', role: 'menu' }); tmMenu.hidden = true;
+    function addTrademark(name) {
+      var m = { name: name, dots: 1, desc: '' };
       state.merits.push(m); ordinaryBlock(m, state.merits.length - 1);
       var det = tmGrid.lastChild; det.open = true; det.querySelector('input').focus(); changed();
+    }
+    function closeTmMenu() { tmMenu.hidden = true; addTm.setAttribute('aria-expanded', 'false'); }
+    EXP_MERITS.map(function (m) { return m.replace(/Merit/g, 'Trademark'); }).concat(['']).forEach(function (n) {
+      var b = el('button', { type: 'button', class: 'btn small', role: 'menuitem', text: n || 'Blank trademark' });
+      b.addEventListener('click', function () { closeTmMenu(); addTrademark(n); });
+      tmMenu.appendChild(b);
     });
-    tmRight.appendChild(addTm);
+    addTm.addEventListener('click', function () { tmMenu.hidden = !tmMenu.hidden; addTm.setAttribute('aria-expanded', String(!tmMenu.hidden)); });
+    document.addEventListener('mousedown', function (e) { if (!tmMenu.hidden && !tmMenu.contains(e.target) && e.target !== addTm) closeTmMenu(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeTmMenu(); });
+    tmRight.appendChild(el('div', { class: 'tmadd' }, [addTm, tmMenu]));
     other.appendChild(tmCol);
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
@@ -632,11 +644,6 @@
     ['rating', 'strength', 'defense', 'speed'].forEach(function (k) { armor.appendChild(field(k.charAt(0).toUpperCase() + k.slice(1), text(function () { return state.armor[k]; }, function (v) { state.armor[k] = v; }))); });
     var armorWrap = el('div', {}, [el('h3', { text: 'Armor' }), armor, field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }))]);
     root.appendChild(sec('Combat', [table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost'], 'Weapon'), armorWrap]));
-
-    // expanded merits
-    var em = el('div', { class: 'grid g2' });
-    EXP_MERITS.forEach(function (m) { var dt = el('details', { class: 'xm' }, [el('summary', { text: m.replace(/Merit/g, 'Trademark') }), area(function () { return state.expandedMerits[m]; }, function (v) { state.expandedMerits[m] = v; })]); if (state.expandedMerits[m]) dt.open = true; em.appendChild(dt); });
-    root.appendChild(sec('Expanded Trademarks', [em]));
 
     root.appendChild(sec('Equipment', [table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item')]));
     root.appendChild(sec('Safehouse', [table(['Location', 'Description'], state.safehouse, ['location', 'desc'], 'Location')]));
