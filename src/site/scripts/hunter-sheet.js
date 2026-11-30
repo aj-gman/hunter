@@ -27,7 +27,7 @@
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
-      endowments: [], tactics: [], weapons: [], armor: {}, expandedMerits: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '' };
+      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
@@ -80,9 +80,11 @@
     });
     // Ordinary trademark blocks exist when filled or added; empty placeholder rows from old fixed-row saves are dropped.
     var ords = ordinary.slice(0, 30).map(function (x) { return { name: str(x.name), dots: num(x.dots, 0, 5), desc: str(x.desc) }; }).filter(function (o) { return o.name || o.desc || o.dots > 0; });
+    // The Expanded Trademarks section is gone: text from older saves becomes an ordinary trademark with that title, so nothing is lost.
+    Object.keys(d.expandedMerits || {}).forEach(function (k) { var t = str(d.expandedMerits[k]); if (t) ords.push({ name: k.replace(/Merit/g, 'Trademark'), dots: 1, desc: t }); });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
-    [['endowments', { name: '', dots: 0 }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(function (x) {
@@ -111,13 +113,34 @@
     if (d.integrity) { s.integrity.value = Math.max(1, num(d.integrity.value, 1, 10)); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
     if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
-    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 9);
+    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
-    Object.keys(d.expandedMerits || {}).forEach(function (k) { s.expandedMerits[k] = str(d.expandedMerits[k]); });
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
-    function img(v) { return typeof v === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]*$/.test(v) && v.length <= 250000 ? v : ''; }
-    s.cellChart = img(d.cellChart); s.sketch = img(d.sketch);
-    s.history = str(d.history); s.goals = str(d.goals); s.notes = str(d.notes);
+    s.portrait = typeof d.portrait === 'string' && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 666000 ? d.portrait : '';
+    s.descText = str(d.descText); s.personality = str(d.personality);
+    // older saves kept Description as separate fields on page 2: fold them into the Page 3 Description box so nothing is lost
+    if (!s.descText) {
+      var lines = DESC.map(function (x) { return s.description[x[0]] ? x[1] + ': ' + s.description[x[0]] : ''; }).filter(Boolean);
+      if (s.description.distinguishing) lines.push('Distinguishing Characteristics: ' + s.description.distinguishing);
+      if (lines.length) s.descText = lines.join('\n');
+    }
+    s.description = {};
+    // older saves kept the Safehouse as Location/Description rows on page 2: fold them into the Page 4 text box
+    s.safehouseText = str(d.safehouseText);
+    if (!s.safehouseText && s.safehouse.length) s.safehouseText = s.safehouse.map(function (r) { return [r.location, r.desc].filter(Boolean).join(': '); }).filter(Boolean).join('\n');
+    s.safehouse = [];
+    s.diagram = { nodes: [], links: [] };
+    var dg = d.diagram && typeof d.diagram === 'object' ? d.diagram : {}, ids = {};
+    (Array.isArray(dg.nodes) ? dg.nodes.slice(0, 60) : []).forEach(function (n) {
+      n = n || {}; var id = typeof n.id === 'string' ? n.id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) : '';
+      if (!id || ids[id]) return; ids[id] = 1;
+      s.diagram.nodes.push({ id: id, name: str(n.name).slice(0, 24), shape: DG_SHAPES.indexOf(n.shape) >= 0 ? n.shape : 'circle', color: /^#[0-9a-fA-F]{6}$/.test(n.color) ? n.color : '#4a7c78', x: num(n.x, 50, DG_W - 50), y: num(n.y, 50, DG_H - 50) });
+    });
+    (Array.isArray(dg.links) ? dg.links.slice(0, 150) : []).forEach(function (l) {
+      l = l || {}; if (!ids[l.a] || !ids[l.b] || l.a === l.b) return;
+      s.diagram.links.push({ a: l.a, b: l.b, color: DG_LINE[l.color] ? l.color : 'white', style: ['solid', 'dashed', 'dotted'].indexOf(l.style) >= 0 ? l.style : 'solid' });
+    });
+    s.history = str(d.history); s.notes = str(d.notes);
     return s;
   }
 
@@ -190,38 +213,287 @@
   var refreshers = [];
   function refresh() { refreshers.forEach(function (f) { f(); }); }
 
-
-  // Freehand drawing pad stored as a PNG data URL (replaces the PDF's blank Cell Chart and Character Sketch boxes).
-  var W = 600, H = 420, MAXPAD = 240000;
-  function pad(key, title) {
-    var cv = el('canvas', { class: 'pad', width: W, height: H, 'aria-label': title + ' drawing area' });
-    var ctx = cv.getContext('2d'); var color = '#e8e0d0', size = 3, erase = false, drawing = false, last = null, undo = [];
-    function bg() { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#121615'; ctx.fillRect(0, 0, W, H); }
-    function load(url, cb) { bg(); if (!url) { if (cb) cb(); return; } var im = new Image(); im.onload = function () { ctx.drawImage(im, 0, 0, W, H); if (cb) cb(); }; im.src = url; }
-    function commit() {
-      var url = blankPad() ? '' : cv.toDataURL('image/png');
-      if (url.length > MAXPAD) { var u = undo.pop(); setStatus('That drawing is too detailed to save. Last stroke undone.', true); if (u) load(u); return; }
-      state[key] = url; changed();
+  // Dice pool text -> value. Understands attribute, skill and derived-stat names, whole numbers, + and - (also "plus", "minus", "and").
+  // A skill with no dots takes its unskilled penalty (-3 Mental, -1 Physical or Social). Anything else makes the result unknown.
+  function poolValue(txt) {
+    var t = String(txt || '').toLowerCase().replace(/\bplus\b|\band\b/g, '+').replace(/\bminus\b/g, '-').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    var vals = {}, d = derived();
+    Object.keys(state.attributes).forEach(function (k) { vals[k.toLowerCase()] = state.attributes[k]; });
+    SKILLS.forEach(function (g) { var pen = parseInt(g[1].match(/-(\d+)/)[1], 10); g[2].forEach(function (k) { var n = state.skills[k] ? state.skills[k].dots : 0; vals[k.toLowerCase()] = n > 0 ? n : -pen; }); });
+    vals.willpower = d.willpower; vals.defense = d.defense; vals.initiative = d.init; vals['initiative mod'] = d.init; vals.speed = d.speed; vals.size = d.size; vals.health = d.health; vals.integrity = state.integrity.value;
+    var parts = t.split(/([+-])/), sign = 1, total = 0, seen = false, expectTerm = true;
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i].trim();
+      if (w === '+' || w === '-') { if (expectTerm && seen) return NaN; if (w === '-') sign = -sign; expectTerm = true; continue; }
+      if (w === '') { if (i === 0) continue; return NaN; }
+      var v = /^\d+$/.test(w) ? +w : vals[w];
+      if (v === undefined) return NaN;
+      total += sign * v; sign = 1; seen = true; expectTerm = false;
     }
-    var empty = null;
-    function blankPad() { var d = ctx.getImageData(0, 0, W, H).data; for (var i = 0; i < d.length; i += 4) if (d[i] !== 0x12 || d[i + 1] !== 0x16 || d[i + 2] !== 0x15) return false; return true; }
-    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
-    cv.addEventListener('pointerdown', function (e) { drawing = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} undo.push(cv.toDataURL()); if (undo.length > 20) undo.shift(); last = pos(e); stroke(last, last); e.preventDefault(); });
-    cv.addEventListener('pointermove', function (e) { if (!drawing) return; var p = pos(e); stroke(last, p); last = p; });
-    function end() { if (!drawing) return; drawing = false; commit(); }
-    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-    function stroke(a, b) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = erase ? size * 4 : size; ctx.strokeStyle = erase ? '#121615' : color; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] + 0.01, b[1]); ctx.stroke(); }
-    var tools = el('div', { class: 'padtools' });
-    [['#e8e0d0', 'Chalk'], ['#7fa89b', 'Green'], ['#e08b83', 'Red'], ['#e8c36a', 'Yellow']].forEach(function (c) {
-      var b = el('button', { type: 'button', class: 'swatch', 'aria-label': c[1] + ' pen', title: c[1] }); b.style.background = c[0];
-      b.addEventListener('click', function () { color = c[0]; erase = false; }); tools.appendChild(b);
+    return seen && !expectTerm ? Math.max(0, total) : NaN;
+  }
+  function poolLabel(txt) { var v = poolValue(txt); return v === null ? '' : String(txt).trim() + ' (' + (isNaN(v) ? '?' : v) + ')'; }
+
+  // One floating note for hover details; it shows after 0.5 s over an item and hides on leave.
+  var tip = null, tipTimer = 0;
+  function hoverNote(target, getParts) {
+    target.addEventListener('mouseenter', function () {
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(function () {
+        var parts = getParts(); if (!parts.length) return;
+        if (!tip) { tip = el('div', { class: 'itemtip', role: 'tooltip' }); document.body.appendChild(tip); }
+        tip.textContent = '';
+        parts.forEach(function (x) { tip.appendChild(el('div', { class: x[0], text: x[1] })); });
+        var r = target.getBoundingClientRect();
+        tip.style.display = 'block';
+        tip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+        tip.style.top = (r.bottom + 6 + tip.offsetHeight > window.innerHeight ? Math.max(8, r.top - tip.offsetHeight - 6) : r.bottom + 6) + 'px';
+      }, 500);
     });
-    var er = el('button', { type: 'button', class: 'btn small', text: 'Eraser' }); er.addEventListener('click', function () { erase = true; }); tools.appendChild(er);
-    var sz = el('input', { type: 'range', min: 1, max: 12, value: 3, 'aria-label': 'Pen size' }); sz.addEventListener('input', function () { size = +sz.value; }); tools.appendChild(sz);
-    var un = el('button', { type: 'button', class: 'btn small', text: 'Undo' }); un.addEventListener('click', function () { var u = undo.pop(); if (u) load(u, commit); }); tools.appendChild(un);
-    var cl = el('button', { type: 'button', class: 'btn small danger', text: 'Clear' }); cl.addEventListener('click', function () { if (!blankPad() && !window.confirm('Clear the ' + title.toLowerCase() + '?')) return; undo.push(cv.toDataURL()); load('', commit); }); tools.appendChild(cl);
-    load(state[key]);
-    return el('div', {}, [el('h3', { text: title }), tools, cv]);
+    target.addEventListener('mouseleave', function () { clearTimeout(tipTimer); if (tip) tip.style.display = 'none'; });
+  }
+  var PENCIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
+  var openEditor = null;
+  document.addEventListener('mousedown', function (e) { if (openEditor && !openEditor.item.contains(e.target)) openEditor.close(); });
+  // Name row with a pencil that opens its Dice Pool and Description boxes; used by endowments and tactics.
+  function itemRow(e, kind, nameInput, extra, onRemove) {
+    var item = el('div', { class: 'item' });
+    var row = el('div', { class: 'row' });
+    var pen = el('button', { type: 'button', class: 'btn small pencil', 'aria-label': 'Edit ' + kind + ' dice pool and description', 'aria-expanded': 'false' });
+    pen.innerHTML = PENCIL;
+    var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + kind });
+    rm.addEventListener('click', function () { if (openEditor && openEditor.item === item) openEditor = null; onRemove(); });
+    row.appendChild(nameInput); (extra || []).forEach(function (x) { row.appendChild(x); }); row.appendChild(pen); row.appendChild(rm);
+    var ed = el('div', { class: 'itemed' }); ed.hidden = true;
+    var pool = text(function () { return e.pool; }, function (v) { e.pool = v; paint(); }, { 'aria-label': kind + ' dice pool', placeholder: 'e.g. Strength + Brawl' });
+    var calc = el('div', { class: 'poolcalc' });
+    var desc = area(function () { return e.desc; }, function (v) { e.desc = v; paint(); }, { rows: 3, 'aria-label': kind + ' description' });
+    ed.appendChild(field('Dice Pool', pool)); ed.appendChild(calc); ed.appendChild(field('Description', desc));
+    function paint() { var l = poolLabel(e.pool); calc.textContent = l ? '= ' + l.replace(/^.*\(/, '(') : ''; pen.classList.toggle('has', !!(e.pool || e.desc)); }
+    paint();
+    function close() { ed.hidden = true; pen.setAttribute('aria-expanded', 'false'); if (openEditor && openEditor.item === item) openEditor = null; }
+    function open() { if (openEditor && openEditor.item !== item) openEditor.close(); ed.hidden = false; pen.setAttribute('aria-expanded', 'true'); openEditor = { item: item, close: close }; pool.focus(); }
+    pen.addEventListener('click', function () { if (ed.hidden) open(); else close(); });
+    hoverNote(item, function () {
+      if (!ed.hidden) return [];
+      var parts = [], l = poolLabel(e.pool);
+      if (l) parts.push(['tt-pool', 'Dice Pool: ' + l]);
+      if (e.desc) parts.push(['tt-desc', e.desc]);
+      return parts;
+    });
+    refreshers.push(paint);
+    item.appendChild(row); item.appendChild(ed);
+    return item;
+  }
+  // Collapsible module: clicking the heading folds the section; open by default, not saved with the sheet.
+  function collapsible(section) {
+    var h = section.querySelector('h2');
+    h.classList.add('fold'); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', 'true');
+    function toggle() { var c = section.classList.toggle('collapsed'); h.setAttribute('aria-expanded', c ? 'false' : 'true'); }
+    h.addEventListener('click', toggle);
+    h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    return section;
+  }
+
+
+  // The cloud save rejects a character over 700,000 bytes of JSON; stay under with margin.
+  var SAVE_MAX = 690000, PORTRAIT_MAX = 666000; // portrait cap: about 500 KB of JPEG once base64-encoded
+  function jsonSize(st) { return new Blob([JSON.stringify(st)]).size; }
+  // Paperclip + note: a small note flips open over the header card and holds one square profile picture.
+  var CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>';
+  function portraitNote(host) {
+    var clip = el('button', { type: 'button', class: 'clip', 'aria-label': 'Profile picture note', 'aria-expanded': 'false', title: 'Profile picture' });
+    clip.innerHTML = CLIP;
+    var note = el('div', { class: 'pnote flipped', role: 'dialog', 'aria-label': 'Profile picture' }); note.hidden = true;
+    var frame = el('div', { class: 'pframe' });
+    var picture = el('img', { class: 'pimg', alt: 'Character profile picture' });
+    var empty = el('div', { class: 'pempty', text: 'No picture yet' });
+    frame.appendChild(picture); frame.appendChild(empty);
+    var file = el('input', { type: 'file', accept: 'image/*', hidden: 'hidden', 'aria-label': 'Choose profile picture' });
+    var pick = el('button', { type: 'button', class: 'btn small', text: 'Add picture' });
+    var drop = el('button', { type: 'button', class: 'btn small danger', text: 'Remove' });
+    var msg = el('div', { class: 'pmsg', role: 'status' });
+    note.appendChild(frame); note.appendChild(el('div', { class: 'pbar' }, [pick, drop])); note.appendChild(msg); note.appendChild(file);
+    function paint() {
+      var has = !!state.portrait;
+      if (has) picture.src = state.portrait; else picture.removeAttribute('src');
+      picture.style.display = has ? 'block' : 'none'; empty.style.display = has ? 'none' : 'flex';
+      pick.textContent = has ? 'Replace picture' : 'Add picture'; drop.hidden = !has; clip.classList.toggle('has', has);
+    }
+    refreshers.push(paint); paint();
+    var timer = 0;
+    function show() {
+      clearTimeout(timer); note.hidden = false; void note.offsetWidth; note.classList.remove('flipped'); clip.setAttribute('aria-expanded', 'true');
+    }
+    function hide() {
+      note.classList.add('flipped'); clip.setAttribute('aria-expanded', 'false');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      timer = setTimeout(function () { if (note.classList.contains('flipped')) note.hidden = true; }, reduce ? 0 : 450);
+    }
+    clip.addEventListener('click', function () { if (note.hidden || note.classList.contains('flipped')) show(); else hide(); });
+    document.addEventListener('mousedown', function (e) { if (!note.hidden && !note.classList.contains('flipped') && !note.contains(e.target) && !clip.contains(e.target)) hide(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !note.hidden && !note.classList.contains('flipped')) hide(); });
+    pick.addEventListener('click', function () { file.click(); });
+    drop.addEventListener('click', function () { state.portrait = ''; msg.textContent = ''; paint(); changed(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0]; file.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { msg.textContent = 'That file is not an image.'; return; }
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        // centre-crop to 1:1, scale to at most 1200 px, store as JPEG (lowering quality until it is small enough to save)
+        var side = Math.min(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'), N = Math.min(1200, side);
+        cv.width = cv.height = N;
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#121615'; ctx.fillRect(0, 0, N, N);
+        ctx.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, N, N);
+        URL.revokeObjectURL(url);
+        // fit: at most ~500 KB of JPEG, and the whole character must stay under the cloud-save limit
+        var rest = jsonSize(Object.assign({}, state, { portrait: '' })), cap = Math.min(PORTRAIT_MAX, SAVE_MAX - rest);
+        var q = 0.9, out = f.type === 'image/png' ? cv.toDataURL('image/png') : '';
+        // a PNG that already fits is kept lossless; anything else, or anything over the cap, becomes JPEG
+        if (!out || out.length > cap) out = cv.toDataURL('image/jpeg', q);
+        while (out.length > cap && q > 0.3) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        while (out.length > cap && N > 200) { N = Math.floor(N * 0.8); cv.width = cv.height = N; ctx.fillRect(0, 0, N, N); ctx.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, N, N); out = cv.toDataURL('image/jpeg', 0.7); }
+        if (out.length > cap) { msg.textContent = 'That picture is too detailed to save. Try another.'; return; }
+        state.portrait = out; msg.textContent = ''; paint(); changed();
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); msg.textContent = 'Could not read that image.'; };
+      im.src = url;
+    });
+    host.appendChild(clip); host.appendChild(note);
+  }
+
+  // ---------- relationship diagram (Page 4): named shapes joined by straight lines; plain SVG, no outside library ----------
+  var SAFEHOUSE_MAP_PIN = ''; // name of the safehouse pin on /map/ (empty = no safehouse yet, so the map button is inactive)
+  var DG_W = 800, DG_H = 560, DG_SHAPES = ['triangle', 'circle', 'square', 'pentagon', 'hexagon'];
+  var DG_LINE = { red: '#e05555', blue: '#4f8ff0', green: '#4caf6a', white: '#f2f2f2' };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+  function dgPoints(shape, x, y) {
+    var n = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 }[shape], R = shape === 'triangle' ? 58 : 48, a0 = shape === 'square' ? -45 : -90, pts = [];
+    for (var i = 0; i < n; i++) { var a = (a0 + 360 / n * i) * Math.PI / 180; pts.push((x + R * Math.cos(a)).toFixed(1) + ',' + (y + R * Math.sin(a)).toFixed(1)); }
+    return pts.join(' ');
+  }
+  function dgInk(hex) { var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16); return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? '#111' : '#fff'; }
+  function diagramSec() {
+    var D = state.diagram, sel = null, connect = null, drag = null, uid = 0, fresh = false, ptr = { x: 0, y: 0 }, tap = null, prev = null, lastLine = { color: 'white', style: 'solid' };
+    var svg = sv('svg', { viewBox: '0 0 ' + DG_W + ' ' + DG_H, class: 'dgsvg', role: 'img', 'aria-label': 'Relationship map' });
+    var wrap = el('div', { class: 'dgwrap' }), pop = el('div', { class: 'dgpop' }), hint = el('div', { class: 'dghint' });
+    pop.hidden = true; wrap.appendChild(svg); wrap.appendChild(pop);
+    function nid() { uid++; return 'n' + Date.now().toString(36) + uid + Math.floor(Math.random() * 1000).toString(36); }
+    function byId(id) { for (var i = 0; i < D.nodes.length; i++) if (D.nodes[i].id === id) return D.nodes[i]; return null; }
+    function dash(st) { return st === 'dashed' ? '10 7' : st === 'dotted' ? '2 6' : ''; }
+    function pt(e) { var r = svg.getBoundingClientRect(); return { x: Math.max(0, Math.min(DG_W, (e.clientX - r.left) * DG_W / r.width)), y: Math.max(0, Math.min(DG_H, (e.clientY - r.top) * DG_H / r.height)) }; }
+    function opt(sel, list, cur) { list.forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === cur) op.selected = true; sel.appendChild(op); }); return sel; }
+    var SHAPE_OPTS = DG_SHAPES.map(function (s) { return [s, s.charAt(0).toUpperCase() + s.slice(1)]; });
+    var COLOR_OPTS = Object.keys(DG_LINE).map(function (k) { return [k, k.charAt(0).toUpperCase() + k.slice(1)]; });
+    var STYLE_OPTS = [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']];
+    function lab(t, c) { var l = el('label', { class: 'dgf' }); l.appendChild(el('span', { text: t })); l.appendChild(c); return l; }
+    function closePop() { pop.hidden = true; fresh = false; }
+    function cancelNew() { if (fresh && sel && sel.type === 'n') { D.nodes = D.nodes.filter(function (x) { return x.id !== sel.id; }); D.links = D.links.filter(function (l) { return l.a !== sel.id && l.b !== sel.id; }); changed(); } sel = null; closePop(); draw(); }
+    function place(x, y) {
+      var r = svg.getBoundingClientRect(), px = x * r.width / DG_W, py = y * r.height / DG_H, w = pop.offsetWidth || 220, h = pop.offsetHeight || 190;
+      var lx = px + 56 + w > r.width ? px - 56 - w : px + 56; pop.style.left = Math.max(4, Math.min(r.width - w - 4, lx)) + 'px'; pop.style.top = Math.max(4, Math.min(r.height - h - 4, py - h / 2)) + 'px';
+    }
+    function openPop() {
+      pop.textContent = ''; pop.hidden = false;
+      var x, y, done = el('button', { type: 'button', class: 'btn small primary', text: 'Done' }), del = el('button', { type: 'button', class: 'btn small danger', text: fresh ? 'Cancel' : 'Delete' }), row = el('div', { class: 'dgrow' }, [done, del]);
+      if (sel.type === 'n') {
+        var n = byId(sel.id); if (!n) return closePop(); x = n.x; y = n.y;
+        var nn = el('input', { type: 'text', maxlength: '24', value: n.name, placeholder: 'Person or group', 'aria-label': 'Name', autocomplete: 'off' });
+        nn.addEventListener('input', function () { n.name = nn.value.slice(0, 24); draw(); changed(); });
+        nn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); finish(); } });
+        var ss = opt(el('select', { 'aria-label': 'Shape' }), SHAPE_OPTS, n.shape); ss.addEventListener('change', function () { n.shape = ss.value; draw(); changed(); });
+        var cc = el('input', { type: 'color', value: n.color, 'aria-label': 'Colour' }); cc.addEventListener('input', function () { n.color = cc.value; draw(); changed(); });
+        pop.appendChild(lab('Name', nn)); pop.appendChild(lab('Shape', ss)); pop.appendChild(lab('Colour', cc)); pop.appendChild(row);
+        del.addEventListener('click', function () { if (fresh) cancelNew(); else { D.nodes = D.nodes.filter(function (q) { return q.id !== n.id; }); D.links = D.links.filter(function (l) { return l.a !== n.id && l.b !== n.id; }); sel = null; closePop(); changed(); draw(); } });
+        place(x, y); setTimeout(function () { nn.focus(); nn.select(); }, 0);
+      } else {
+        var l = D.links[sel.i]; if (!l) return closePop(); var a = byId(l.a), b = byId(l.b); x = (a.x + b.x) / 2; y = (a.y + b.y) / 2;
+        var c2 = opt(el('select', { 'aria-label': 'Line colour' }), COLOR_OPTS, l.color); c2.addEventListener('change', function () { l.color = c2.value; lastLine.color = l.color; draw(); changed(); });
+        var s2 = opt(el('select', { 'aria-label': 'Line style' }), STYLE_OPTS, l.style); s2.addEventListener('change', function () { l.style = s2.value; lastLine.style = l.style; draw(); changed(); });
+        pop.appendChild(lab('Line colour', c2)); pop.appendChild(lab('Line style', s2)); pop.appendChild(el('div', { class: 'dgrow' }, [done, del]));
+        del.textContent = 'Delete line';
+        del.addEventListener('click', function () { D.links.splice(sel.i, 1); sel = null; closePop(); changed(); draw(); });
+        place(x, y);
+      }
+      done.addEventListener('click', finish);
+    }
+    function finish() {
+      if (sel && sel.type === 'n' && fresh) { var n = byId(sel.id); if (n && !n.name.trim()) { n.name = 'Unnamed'; changed(); } }
+      sel = null; closePop(); draw();
+    }
+    function stopConnect() { connect = null; prev = null; hint.textContent = ''; draw(); }
+    function draw() {
+      svg.textContent = ''; prev = null;
+      svg.appendChild(sv('rect', { x: 0, y: 0, width: DG_W, height: DG_H, class: 'dgbg' }));
+      D.links.forEach(function (l, i) {
+        var a = byId(l.a), b = byId(l.b); if (!a || !b) return;
+        var on = sel && sel.type === 'l' && sel.i === i, g = sv('g', { class: 'dglink' });
+        g.appendChild(sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 18 }));
+        g.appendChild(sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: DG_LINE[l.color], 'stroke-width': on ? 5 : 3, 'stroke-dasharray': dash(l.style), 'stroke-linecap': 'round' }));
+        g.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (connect) stopConnect(); sel = { type: 'l', i: i }; fresh = false; draw(); openPop(); });
+        svg.appendChild(g);
+      });
+      if (connect) { var f = byId(connect); if (f) { prev = sv('line', { x1: f.x, y1: f.y, x2: ptr.x, y2: ptr.y, stroke: '#f2f2f2', 'stroke-width': 3, opacity: 0.35, 'stroke-linecap': 'round', 'pointer-events': 'none' }); svg.appendChild(prev); } }
+      D.nodes.forEach(function (n) {
+        var on = sel && sel.type === 'n' && sel.id === n.id, g = sv('g', { class: 'dgnode' + (connect === n.id ? ' from' : ''), 'data-id': n.id });
+        var shape = n.shape === 'circle' ? sv('circle', { cx: n.x, cy: n.y, r: 48 }) : sv('polygon', { points: dgPoints(n.shape, n.x, n.y) });
+        shape.setAttribute('fill', n.color); shape.setAttribute('stroke', on ? '#fff' : 'rgba(0,0,0,.55)'); shape.setAttribute('stroke-width', on ? 4 : 2);
+        var t = sv('text', { x: n.x, y: n.y + (n.shape === 'triangle' ? 14 : 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: dgInk(n.color), 'font-size': n.name.length > 14 ? 11 : n.name.length > 8 ? 13 : 15 });
+        t.textContent = n.name;
+        g.appendChild(shape); g.appendChild(t);
+        g.addEventListener('pointerdown', function (e) {
+          e.stopPropagation(); e.preventDefault(); var p = pt(e), now = Date.now();
+          if (connect) {
+            if (connect === n.id) return;
+            var a = connect, dup = D.links.filter(function (l) { return (l.a === a && l.b === n.id) || (l.a === n.id && l.b === a); })[0];
+            if (!dup && (D.links.length >= 150 || jsonSize(state) > SAVE_MAX - 1000)) { hint.textContent = 'No room for more lines (the character is at the cloud-save size limit or 150 lines).'; connect = null; draw(); return; }
+            if (!dup) { dup = { a: a, b: n.id, color: lastLine.color, style: lastLine.style }; D.links.push(dup); changed(); }
+            connect = null; hint.textContent = ''; sel = { type: 'l', i: D.links.indexOf(dup) }; fresh = false; draw(); openPop(); return;
+          }
+          if (tap && tap.id === n.id && now - tap.t < 400) { // double click / double tap on a shape: start a line from it
+            tap = null; closePop(); sel = null; connect = n.id; ptr = p; hint.textContent = 'Click another shape to connect. Esc or click empty space to cancel.'; draw(); return;
+          }
+          tap = { id: n.id, t: now };
+          sel = { type: 'n', id: n.id }; fresh = false; closePop(); drag = { id: n.id, dx: n.x - p.x, dy: n.y - p.y, moved: false };
+          try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+          draw();
+        });
+        svg.appendChild(g);
+      });
+    }
+    svg.addEventListener('pointermove', function (e) {
+      var p = pt(e);
+      if (connect) { ptr = p; if (prev) { prev.setAttribute('x2', p.x); prev.setAttribute('y2', p.y); } return; }
+      if (!drag) return; var n = byId(drag.id); if (!n) return;
+      n.x = Math.round(Math.max(50, Math.min(DG_W - 50, p.x + drag.dx))); n.y = Math.round(Math.max(50, Math.min(DG_H - 50, p.y + drag.dy))); drag.moved = true; draw();
+    });
+    function endDrag() { if (drag) { if (drag.moved) changed(); else if (sel && sel.type === 'n') { var d0 = drag; setTimeout(function () { if (tap && tap.id === d0.id && !connect && sel && sel.id === d0.id) openPop(); }, 0); } } drag = null; }
+    svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+    svg.addEventListener('pointerdown', function (e) {
+      var p = pt(e), now = Date.now();
+      if (connect) { stopConnect(); return; }
+      if (fresh) { finish(); }
+      var dbl = tap && tap.id === null && now - tap.t < 400 && Math.abs(tap.x - p.x) < 30 && Math.abs(tap.y - p.y) < 30;
+      sel = null; closePop();
+      if (dbl) { // double click on empty space: new grey shape with a popup for its details
+        tap = null;
+        if (D.nodes.length >= 60) { hint.textContent = 'At most 60 shapes.'; draw(); return; }
+        if (jsonSize(state) > SAVE_MAX - 1000) { hint.textContent = 'The character is at the cloud-save size limit (the portrait takes most of it). Use a smaller picture to add more.'; draw(); return; }
+        var n = { id: nid(), name: '', shape: 'circle', color: '#808080', x: Math.round(Math.max(50, Math.min(DG_W - 50, p.x))), y: Math.round(Math.max(50, Math.min(DG_H - 50, p.y))) };
+        D.nodes.push(n); sel = { type: 'n', id: n.id }; fresh = true; changed(); draw(); openPop(); return;
+      }
+      tap = { id: null, t: now, x: p.x, y: p.y }; hint.textContent = ''; draw();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !svg.isConnected) return;
+      if (connect) stopConnect(); else if (fresh) cancelNew(); else if (!pop.hidden) { sel = null; closePop(); draw(); }
+    });
+    draw();
+    hint.textContent = '';
+    return sec('Relationship map', [wrap, el('div', { class: 'dgfoot' }, [el('span', { class: 'dgmuted', text: 'Double-click empty space to add a shape. Double-click a shape, then click another, to draw a line. Click a shape or line to edit it. Drag shapes to move them.' }), hint])], 'dgsec');
   }
 
   // ---------- build ----------
@@ -255,7 +527,8 @@
       if (HEADER_LINKS[h[0]]) { hdr.appendChild(el('div', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + HEADER_LINKS[h[0]], text: h[1] }), inp])); return; }
       hdr.appendChild(field(h[1], inp));
     });
-    root.appendChild(sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]));
+    var hdrSec = sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]);
+    hdrSec.classList.add('hdrsec'); root.appendChild(hdrSec); portraitNote(hdrSec);
 
     // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
@@ -266,28 +539,27 @@
       ag[1].forEach(function (name) {
         col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: name }), dots(5, function () { return state.attributes[name]; }, function (v) { state.attributes[name] = Math.max(1, v); refresh(); }, name)]));
       });
-      var unsk = el('h3', { text: sg[0] + ' Skills (' + sg[1] + ')' });
-      // unskilled penalty shown as crimson dots
+      var unsk = el('h3', { text: sg[0] + ' Skills' });
+      // unskilled penalty (3 mental, 1 physical, 1 social): shown per skill, only while the skill has no dots
       var pen = parseInt(sg[1].match(/-(\d+)/)[1], 10);
-      var penDots = el('span', { class: 'dots unskilled', 'aria-label': 'Unskilled penalty ' + pen });
-      for (var u = 0; u < pen; u++) penDots.appendChild(el('span', { class: 'dot on crim' }));
-      unsk.appendChild(penDots);
       col.appendChild(unsk);
       sg[2].forEach(function (k) {
         // untrained skills (0 dots) get faded-crimson empty dots so they stand out
         var dd = dots(5, function () { return state.skills[k].dots; }, function (v) { state.skills[k].dots = v; paintUnt(); }, k);
         function paintUnt() { dd.classList.toggle('untrained', state.skills[k].dots === 0); }
+        Array.prototype.forEach.call(dd.children, function (b, bi) { if (bi < pen) b.classList.add('pen'); });
         paintUnt();
         col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: k }), dd]));
       });
       attr.appendChild(col);
     })(c);
-    var asSec = sec('Attributes & Skills', [el('div', { class: 'sub', text: 'Columns: Mental, Physical, Social. Attributes 5/4/3. Skills 11/7/4 (+3 Specialties).' }), attr]);
+    var asSec = sec('Attributes & Skills', [attr]);
 
 
-    var other = el('section', { class: 'sec' }, [el('h2', { text: 'Other Traits' })]);
-    var tmCol = el('div');
-    tmCol.appendChild(el('h3', { text: 'Trademarks (7 at creation)' }));
+    var other = el('section', { class: 'sec' }, [el('h2', { text: 'Trademarks' })]);
+    var tmCol = el('div', { class: 'tmcols' });
+    var tmLeft = el('div', { class: 'tmleft' }), tmRight = el('div', { class: 'tmright' });
+    tmCol.appendChild(tmLeft); tmCol.appendChild(tmRight);
     var assocSels = [];
     function paintAssoc() {
       assocSels.forEach(function (r) {
@@ -386,18 +658,29 @@
       tmGrid.appendChild(det);
     }
     state.merits.forEach(function (m, i) {
-      if (m.kind === 'cover') { tmCol.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
-      if (m.kind === 'network') { tmCol.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
+      if (m.kind === 'cover') { tmLeft.appendChild(specialTrademark(m, i, 'Cover', 'Cover')); return; }
+      if (m.kind === 'network') { tmLeft.appendChild(specialTrademark(m, i, 'Network', 'Contact')); return; }
       ordinaryBlock(m, i);
     });
-    tmCol.appendChild(tmGrid);
-    var addTm = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add Trademark' });
-    addTm.addEventListener('click', function () {
-      var m = { name: '', dots: 1, desc: '' };
+    tmRight.appendChild(tmGrid);
+    // + Add Trademark opens a short list of title suggestions (the former Expanded Trademarks titles) plus a blank one.
+    var addTm = el('button', { type: 'button', class: 'btn small addrow', text: '+ Add Trademark', 'aria-haspopup': 'true', 'aria-expanded': 'false' });
+    var tmMenu = el('div', { class: 'tmmenu', role: 'menu' }); tmMenu.hidden = true;
+    function addTrademark(name) {
+      var m = { name: name, dots: 1, desc: '' };
       state.merits.push(m); ordinaryBlock(m, state.merits.length - 1);
       var det = tmGrid.lastChild; det.open = true; det.querySelector('input').focus(); changed();
+    }
+    function closeTmMenu() { tmMenu.hidden = true; addTm.setAttribute('aria-expanded', 'false'); }
+    EXP_MERITS.map(function (m) { return m.replace(/Merit/g, 'Trademark'); }).concat(['']).forEach(function (n) {
+      var b = el('button', { type: 'button', class: 'btn small', role: 'menuitem', text: n || 'Blank trademark' });
+      b.addEventListener('click', function () { closeTmMenu(); addTrademark(n); });
+      tmMenu.appendChild(b);
     });
-    tmCol.appendChild(addTm);
+    addTm.addEventListener('click', function () { tmMenu.hidden = !tmMenu.hidden; addTm.setAttribute('aria-expanded', String(!tmMenu.hidden)); });
+    document.addEventListener('mousedown', function (e) { if (!tmMenu.hidden && !tmMenu.contains(e.target) && e.target !== addTm) closeTmMenu(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeTmMenu(); });
+    tmRight.appendChild(el('div', { class: 'tmadd' }, [addTm, tmMenu]));
     other.appendChild(tmCol);
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
@@ -442,22 +725,16 @@
     der.appendChild(field('Armor', text(function () { return state.stats.armor; }, function (v) { state.stats.armor = v; }, {})));
     autoField('Speed', 'speed');
     autoField('Initiative Mod', 'init');
-    // Defense shows the auto value minus the times-attacked-this-round counter (0-9).
-    var defV = el('span', { class: 'autoval' });
-    var defLab = field('Defense', defV); defLab.classList.add('def'); autos.defense = defV;
-    var atkNum = el('input', { type: 'number', min: 0, max: 9, 'aria-label': 'Times attacked this round' });
-    atkNum.value = state.defenseAttacked;
-    function setAtk(v) { state.defenseAttacked = num(v, 0, 9); atkNum.value = state.defenseAttacked; refresh(); changed(); }
-    atkNum.addEventListener('input', function () { setAtk(atkNum.value); });
-    var atkMinus = el('button', { type: 'button', class: 'btn small', text: '\u2212', 'aria-label': 'One fewer attack' });
-    atkMinus.addEventListener('click', function () { setAtk(state.defenseAttacked - 1); });
-    var atkPlus = el('button', { type: 'button', class: 'btn small', text: '+', 'aria-label': 'One more attack' });
-    atkPlus.addEventListener('click', function () { setAtk(state.defenseAttacked + 1); });
-    defLab.appendChild(el('div', { class: 'atkrow' }, [el('span', { text: 'Attacked' }), atkMinus, atkNum, atkPlus, el('span', { text: 'this round' })]));
+    // Defense: X / Y. Y is the auto value; X is the current defense after being attacked (typeable, never above Y).
+    var defMax = el('span', { class: 'autoval' });
+    var defNow = el('input', { type: 'number', min: 0, max: 99, 'aria-label': 'Current defense after being attacked' });
+    var defLab = field('Defense', el('span', { class: 'defpair' }, [defNow, el('span', { class: 'slash', text: '/' }), defMax])); defLab.classList.add('def'); autos.defense = defMax;
+    function setDef(v) { var d = derived(); state.defenseAttacked = num(d.defense - num(v, 0, d.defense), 0, 99); refresh(); changed(); }
+    defNow.addEventListener('change', function () { setDef(defNow.value); });
+    defLab.appendChild(el('div', { class: 'defnote', text: 'current defense after being attacked' }));
     der.appendChild(defLab);
-    refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
+    refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = d.defense; defNow.value = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
     right.appendChild(el('div', { class: 'condtop' }, [hwCol, der]));
-    right.appendChild(el('div', { class: 'derivnote', text: 'Health = Stamina + Size | Willpower = Resolve + Composure | Defense = lower of Dexterity or Wits + Athletics | Initiative Mod = Dexterity + Composure | Speed = Strength + Dexterity + 5 | Starting Integrity 7' }));
     // conditions
     right.appendChild(el('h3', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]));
     right.appendChild(strRows(state.conditions, '+ Add Condition', 'Condition'));
@@ -493,37 +770,31 @@
     right.appendChild(el('h3', { text: 'The Code' }));
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
 
-    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec, other]), right]));
+    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec]), right]));
+    root.appendChild(other);
 
     // endowments: start empty, + adds a row, x removes it
-    var endow = el('div', { class: 'grid g3' });
+    var endow = el('div', { class: 'grid g1' });
     function endowRow(e) {
-      var row = el('div', { class: 'row' });
-      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove endowment' });
-      rm.addEventListener('click', function () { var i = state.endowments.indexOf(e); if (i >= 0) state.endowments.splice(i, 1); row.remove(); changed(); });
-      row.appendChild(text(function () { return e.name; }, function (v) { e.name = v; }, { 'aria-label': 'Endowment name' }));
-      row.appendChild(dots(5, function () { return e.dots; }, function (v) { e.dots = v; }, 'Endowment dots'));
-      row.appendChild(rm); return row;
+      var item;
+      item = itemRow(e, 'endowment', text(function () { return e.name; }, function (v) { e.name = v; }, { 'aria-label': 'Endowment name' }),
+        [dots(5, function () { return e.dots; }, function (v) { e.dots = v; }, 'Endowment dots')],
+        function () { var i = state.endowments.indexOf(e); if (i >= 0) state.endowments.splice(i, 1); item.remove(); changed(); });
+      return item;
     }
     state.endowments.forEach(function (e) { endow.appendChild(endowRow(e)); });
     var endowAdd = el('button', { type: 'button', class: 'btn small addrow', text: '+ Endowment' });
-    endowAdd.addEventListener('click', function () { var e = { name: '', dots: 0 }; state.endowments.push(e); endow.appendChild(endowRow(e)); changed(); });
-    root.appendChild(sec('Endowments', [endow, endowAdd]));
+    endowAdd.addEventListener('click', function () { var e = { name: '', dots: 0, pool: '', desc: '' }; state.endowments.push(e); endow.appendChild(endowRow(e)); changed(); });
+    var endowSec = collapsible(sec('Endowments', [endow, endowAdd]));
 
     // tactics: collapsible cards, added from the wiki's tactic pages or custom
     var tacSec = sec('Tactics', []);
-    var tacList = el('div');
+    var tacList = el('div', { class: 'grid g1' });
     function tacticCard(t, open) {
-      var sum = el('summary', { text: t.name || 'New tactic' });
-      var desc = area(function () { return t.desc; }, function (v) { t.desc = v; });
-      var rm = el('button', { type: 'button', class: 'btn small danger', text: 'Remove' });
-      var det = el('details', { class: 'tac' }, [sum,
-        field('Name', text(function () { return t.name; }, function (v) { t.name = v; sum.textContent = v || 'New tactic'; })),
-        field('Dice Pool', text(function () { return t.pool; }, function (v) { t.pool = v; })),
-        field('Description', desc), rm]);
-      if (open) det.open = true;
-      rm.addEventListener('click', function () { var i = state.tactics.indexOf(t); if (i >= 0) state.tactics.splice(i, 1); det.remove(); changed(); });
-      return det;
+      var item;
+      item = itemRow(t, 'tactic', text(function () { return t.name; }, function (v) { t.name = v; }, { 'aria-label': 'Tactic name', placeholder: 'Tactic name' }), [],
+        function () { var i = state.tactics.indexOf(t); if (i >= 0) state.tactics.splice(i, 1); item.remove(); changed(); });
+      return item;
     }
     state.tactics.forEach(function (t) { tacList.appendChild(tacticCard(t, false)); });
     var sel = el('select', { class: 'tacadd', 'aria-label': 'Add a tactic' });
@@ -536,18 +807,19 @@
       var t = { name: '', pool: '', desc: '' };
       if (v !== 'custom') t.name = TACTIC_PAGES[+v][0];
       state.tactics.push(t);
-      var det = tacticCard(t, true); tacList.appendChild(det); changed();
+      var det = tacticCard(t, true); tacList.appendChild(det); det.querySelector('input').focus(); changed();
       // Description stays empty until the rule for which block of a tactic page to copy is defined.
     });
     tacSec.appendChild(tacList); tacSec.appendChild(sel);
-    root.appendChild(tacSec);
+    // Endowments and Tactics sit side by side (stacked on narrow screens)
+    root.appendChild(el('div', { class: 'twocol et' }, [endowSec, collapsible(tacSec)]));
 
     // combat
-    function table(cols, rows, keys, label) {
-      var t = el('table', { class: 't' }); t.appendChild(el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c }); }).concat([el('th', {})]))]));
+    function table(cols, rows, keys, label, cls) {
+      var t = el('table', { class: 't' + (cls ? ' ' + cls : '') }); t.appendChild(el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c }); }).concat([el('th', {})]))]));
       var tb = el('tbody');
       function addTr(r) {
-        var tr = el('tr', {}, keys.map(function (k, ci) { return el('td', {}, [text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] }) ]); }));
+        var tr = el('tr', {}, keys.map(function (k, ci) { return el('td', { 'data-label': cols[ci] }, [text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] }) ]); }));
         var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + label + ' row' });
         rm.addEventListener('click', function () { var i = rows.indexOf(r); if (i >= 0) rows.splice(i, 1); tr.remove(); changed(); });
         tr.appendChild(el('td', {}, [rm])); tb.appendChild(tr);
@@ -561,38 +833,40 @@
     var armor = el('div', { class: 'grid g2' });
     ['rating', 'strength', 'defense', 'speed'].forEach(function (k) { armor.appendChild(field(k.charAt(0).toUpperCase() + k.slice(1), text(function () { return state.armor[k]; }, function (v) { state.armor[k] = v; }))); });
     var armorWrap = el('div', {}, [el('h3', { text: 'Armor' }), armor, field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }))]);
-    root.appendChild(sec('Combat', [table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost'], 'Weapon'), armorWrap]));
-
-    // expanded merits
-    var em = el('div', { class: 'grid g2' });
-    EXP_MERITS.forEach(function (m) { var dt = el('details', { class: 'xm' }, [el('summary', { text: m.replace(/Merit/g, 'Trademark') }), area(function () { return state.expandedMerits[m]; }, function (v) { state.expandedMerits[m] = v; })]); if (state.expandedMerits[m]) dt.open = true; em.appendChild(dt); });
-    root.appendChild(sec('Expanded Trademarks', [em]));
-
-    root.appendChild(sec('Equipment', [table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item')]));
-    root.appendChild(sec('Safehouse', [table(['Location', 'Description'], state.safehouse, ['location', 'desc'], 'Location')]));
-    root.appendChild(sec('History', [area(function () { return state.history; }, function (v) { state.history = v; }, { rows: 8 })]));
-    root.appendChild(sec('Goals', [area(function () { return state.goals; }, function (v) { state.goals = v; }, { rows: 4 })]));
-    var desc = el('div', { class: 'grid g3' });
-    DESC.forEach(function (d) { desc.appendChild(field(d[1], text(function () { return state.description[d[0]]; }, function (v) { state.description[d[0]] = v; }))); });
-    desc.appendChild(field('Distinguishing Characteristics', area(function () { return state.description.distinguishing; }, function (v) { state.description.distinguishing = v; })));
-    root.appendChild(sec('Description', [desc]));
-    root.appendChild(sec('Visuals', [el('div', { class: 'grid g2' }, [pad('cellChart', 'Cell Chart'), pad('sketch', 'Character Sketch')])]));
+    // Gear: Weapon, Armor and Equipment as three side-by-side columns (rows become small cards so every column is kept)
+    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost'], 'Weapon', 'cards')]);
+    armorWrap.className = 'gcol';
+    var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item', 'cards')]);
+    root.appendChild(sec('Gear', [el('div', { class: 'gear3' }, [wcol, armorWrap, ecol])]));
     root.appendChild(sec('Notes', [area(function () { return state.notes; }, function (v) { state.notes = v; }, { rows: 6 })]));
-    // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, history, description
-    // page 1 ends after the page1top block (the stat formula line lives inside the Condition section now)
-    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(root.querySelector('.page1top')) + 1;
-    var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut));
+    // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, notes; page 3 = description, personality, history; page 4 = safehouse
+    // page 1 ends after the Trademarks block (the stat formula line lives inside the Condition section now)
+    var p3 = el('div', { class: 'cols3' }, [
+      sec('Description', [area(function () { return state.descText; }, function (v) { state.descText = v; }, { rows: 30, 'aria-label': 'Description' })]),
+      sec('Personality', [area(function () { return state.personality; }, function (v) { state.personality = v; }, { rows: 30, 'aria-label': 'Personality' })]),
+      sec('History', [area(function () { return state.history; }, function (v) { state.history = v; }, { rows: 30, 'aria-label': 'History' })])
+    ]);
+    // Page 4: Safehouse (link to its pin on the Rome map, plus a description)
+    // The map link stays inactive until a safehouse pin exists on the Rome map: set SAFEHOUSE_MAP_PIN to the pin's name to turn it on.
+    var mapBase = location.pathname.replace(/[^\/]*\/?$/, '');
+    var mapLink = SAFEHOUSE_MAP_PIN
+      ? el('a', { class: 'btn maplink', href: mapBase + 'map/?pin=' + encodeURIComponent(SAFEHOUSE_MAP_PIN), text: 'Open the safehouse on the map' })
+      : el('button', { type: 'button', class: 'btn maplink', disabled: 'disabled', title: 'No safehouse on the map yet', text: 'Open the safehouse on the map' });
+    var shSec = sec('Safehouse', [el('div', { class: 'maprow' }, [mapLink, SAFEHOUSE_MAP_PIN ? el('span') : el('span', { class: 'mapnote', text: 'No safehouse yet' })]), area(function () { return state.safehouseText; }, function (v) { state.safehouseText = v; }, { rows: 16, 'aria-label': 'Safehouse description' })]);
+    var p4 = el('div', { class: 'p4grid' }, [shSec, diagramSec()]);
+    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(other) + 1;
+    var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut)), pg3 = el('div', { class: 'page', id: 'page-3' }, [p3]), pg4 = el('div', { class: 'page', id: 'page-4' }, [p4]);
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
-    [['Page 1', pg1], ['Page 2', pg2]].forEach(function (t, i) {
+    [['Substance', pg1], ['Tactics & Gear', pg2], ['Identity', pg3], ['Exterior', pg4]].forEach(function (t, i) {
       var b = el('button', { type: 'button', class: 'btn pagetab', role: 'tab', text: t[0] });
       b.addEventListener('click', function () { showPage(i); });
       tabs.appendChild(b);
     });
     function showPage(i) {
-      pg1.hidden = i !== 0; pg2.hidden = i !== 1;
+      pg1.hidden = i !== 0; pg2.hidden = i !== 1; pg3.hidden = i !== 2; pg4.hidden = i !== 3;
       Array.prototype.forEach.call(tabs.children, function (b, j) { b.classList.toggle('primary', j === i); b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
     }
-    root.textContent = ''; root.appendChild(tabs); root.appendChild(pg1); root.appendChild(pg2); showPage(0);
+    root.textContent = ''; root.appendChild(tabs); root.appendChild(pg1); root.appendChild(pg2); root.appendChild(pg3); root.appendChild(pg4); showPage(0);
     refresh();
   }
 

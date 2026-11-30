@@ -109,3 +109,112 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .dots.unskilled{margin-left:8px}.dot.crim{border-color:#a86672}.dot.on.crim{background:#a86672}.dots.untrained .dot{border-color:#a86672}span.dot{cursor:default;display:inline-block}
 .aidisc{font-size:12px;color:var(--dim);margin-bottom:10px}
 .aidisc a{color:var(--acc2)}
+
+.derived .f{display:flex;align-items:center;gap:8px;font-size:11px}
+.derived .f input[type=text],.derived .f input[type=number],.derived .autoval{display:inline-block;margin:0;width:3.2em;padding:1px 4px;font:15px/1.35 "EB Garamond",Georgia,serif;color:var(--ink);letter-spacing:0;text-align:left}
+.derived .autoval{padding:2px 5px;width:auto;min-width:1.2em}
+.derived .f.def{flex-wrap:wrap}
+.defpair{display:inline-flex;align-items:center;gap:4px}
+.derived .defpair input[type=number]{width:3.6em}
+.defnote{flex-basis:100%;font-size:10px;color:var(--dim);font-style:italic;text-transform:none;letter-spacing:0}
+.tmcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.tmcols .tmgrid{grid-template-columns:1fr;margin-top:0}
+@media (max-width:900px){.tmcols{grid-template-columns:1fr}}
+
+.condtop .derived{grid-template-columns:1fr;gap:6px}
+.derived .f{justify-content:space-between}
+.derived .f.def{display:grid;grid-template-columns:auto 1fr;row-gap:2px}
+.derived .f.def .defpair{justify-self:end}
+.derived .f.def .defnote{grid-column:1/-1;text-align:right}
+
+.dots.untrained .dot.pen{background:rgba(168,102,114,.5);border-color:#a86672}
+
+.sec>h2.fold{cursor:pointer;user-select:none}
+.sec>h2.fold::before{content:'\25BE';display:inline-block;margin-right:8px;font-size:12px;transition:transform .15s}
+.sec.collapsed>h2.fold::before{transform:rotate(-90deg)}
+.sec.collapsed>*:not(h2){display:none}
+.sec.collapsed>h2{margin-bottom:0;border-bottom:0;padding-bottom:0}
+.item{min-width:0}
+.item .row{margin:0}
+.item .row input[type=text]{min-width:0}
+.btn.pencil{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;color:var(--dim)}
+.btn.pencil.has{color:var(--acc2)}
+.btn.pencil[aria-expanded=true]{border-color:var(--acc2);color:var(--ink)}
+.itemed{margin:4px 0 6px;padding:8px;background:var(--panel2);border:1px solid var(--line)}
+.itemed[hidden]{display:none}
+.itemed .f+.f,.itemed .poolcalc+.f{margin-top:6px}
+.poolcalc{font-size:13px;color:var(--acc2);min-height:1em;margin-top:2px}
+.itemtip{position:fixed;z-index:60;display:none;max-width:320px;padding:8px 10px;background:#101413;border:1px solid var(--acc);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none}
+.itemtip .tt-pool{color:var(--acc2)}
+.itemtip .tt-desc{margin-top:4px;white-space:pre-wrap}
+
+.tmadd{position:relative;display:inline-block}
+.tmmenu{position:absolute;z-index:30;top:100%;left:0;margin-top:4px;display:flex;flex-direction:column;gap:2px;min-width:200px;padding:4px;background:#101413;border:1px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.tmmenu[hidden]{display:none}
+.tmmenu .btn{text-align:left;border-color:transparent;background:transparent}
+.tmmenu .btn:hover{background:var(--panel2);border-color:var(--line)}
+
+.hdrsec{position:relative}
+.clip{position:absolute;top:6px;left:10px;z-index:5;display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;background:transparent;border:0;color:var(--dim);cursor:pointer;transform:rotate(-12deg);transition:color .15s,transform .2s}
+.clip:hover,.clip[aria-expanded=true]{color:var(--ink);transform:rotate(-4deg)}
+.clip.has{color:var(--acc2)}
+.clip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pnote{position:absolute;z-index:8;top:30px;left:18px;width:min(350px,calc(100% - 36px));aspect-ratio:1/1;padding:14px;display:flex;flex-direction:column;gap:8px;background:#d9d2bf;color:#1b211f;border:1px solid #8a8472;box-shadow:0 10px 26px rgba(0,0,0,.55);transform:rotate(-3deg) perspective(1000px) rotateY(0);transform-origin:12px 0;transition:transform .45s cubic-bezier(.45,0,.25,1),opacity .45s ease}
+.pnote[hidden]{display:none}
+.pnote.flipped{transform:rotate(-3deg) perspective(1000px) rotateY(-100deg);opacity:0}
+.pframe{position:relative;flex:1;min-height:0;aspect-ratio:1/1;align-self:center;background:#121615;border:1px solid #6f6a5a;overflow:hidden}
+.pimg{width:100%;height:100%;object-fit:cover;display:block}
+.pempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-style:italic}
+.pbar{display:flex;gap:8px;justify-content:center}
+.pbar .btn{color:var(--ink)}
+.pmsg{font-size:12px;color:#7a2d27;text-align:center;min-height:0}
+@media (prefers-reduced-motion:reduce){.pnote{transition:none}}
+@media print{.clip,.pnote{display:none}}
+
+.twocol.et{align-items:start}
+.grid.g1{grid-template-columns:minmax(0,1fr);gap:6px}
+
+/* Page 3: Description, Personality and History as three parallel columns */
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.cols3 .sec{display:flex;flex-direction:column}
+.cols3 textarea{flex:1;min-height:60vh}
+@media (max-width:900px){.cols3{grid-template-columns:1fr}.cols3 textarea{min-height:280px}}
+
+/* Gear: Weapon, Armor and Equipment side by side; table rows become cards so no column is dropped */
+.gear3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.gcol{min-width:0}.gcol>h3{margin-top:0}
+table.t.cards,table.t.cards tbody{display:block}table.t.cards thead{display:none}
+table.t.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;border:1px solid var(--line);padding:6px;margin-bottom:6px}
+table.t.cards td{display:block;padding:0;min-width:0}
+table.t.cards td::before{content:attr(data-label);display:block;font:400 10px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+table.t.cards td:first-child,table.t.cards td[data-label="Notes"],table.t.cards td:last-child{grid-column:1/-1}
+table.t.cards td:last-child{justify-self:end}
+@media (max-width:900px){.gear3{grid-template-columns:1fr}}
+
+/* Page 4: Safehouse */
+.maprow{margin-bottom:10px}.maplink{display:inline-block;text-decoration:none}
+.mapnote{margin-left:10px;color:var(--dim);font-size:13px}
+.maplink[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Page 4: Safehouse next to the relationship map */
+.p4grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+.dgbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.dgbar input[type=text]{width:9em;flex:1 1 7em}.dgbar select{background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px;font:inherit;border-radius:2px}
+.dgbar input[type=color],.dginsp input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);background:#121615;cursor:pointer}
+.dgsep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.dgsvg{width:100%;height:auto;display:block;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.dgbg{fill:#121615}.dgnode{cursor:grab}.dgnode.from polygon,.dgnode.from circle{stroke:#f2f2f2;stroke-dasharray:6 4}.dglink{cursor:pointer}
+.dgsvg text{pointer-events:none;font-family:inherit}
+.dgfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;min-height:32px}
+.dginsp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dginsp select,.dginsp input[type=text]{background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px;font:inherit;border-radius:2px}
+.dgmuted,.dghint{color:var(--dim);font-size:13px}
+@media (max-width:900px){.p4grid{grid-template-columns:1fr}}
+@media print{.dgbar,.dgfoot{display:none}.dgbg{fill:#fff}}
+.dgwrap{position:relative}
+.dgpop{position:absolute;z-index:6;min-width:210px;padding:10px;background:var(--panel2);border:1px solid var(--acc);box-shadow:0 4px 16px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+.dgpop[hidden]{display:none}
+.dgf{display:flex;flex-direction:column;gap:2px;font:400 11px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+.dgf input[type=text],.dgf select{background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:14px inherit;border-radius:2px;width:100%}
+.dgf input[type=color]{width:100%;height:28px;padding:0;border:1px solid var(--line);background:#121615;cursor:pointer}
+.dgrow{display:flex;gap:6px}
+@media print{.dgpop,.dgfoot{display:none}}
