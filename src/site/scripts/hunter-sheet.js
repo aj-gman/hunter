@@ -27,7 +27,7 @@
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
-      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
+      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
@@ -129,6 +129,17 @@
     s.safehouseText = str(d.safehouseText);
     if (!s.safehouseText && s.safehouse.length) s.safehouseText = s.safehouse.map(function (r) { return [r.location, r.desc].filter(Boolean).join(': '); }).filter(Boolean).join('\n');
     s.safehouse = [];
+    s.diagram = { nodes: [], links: [] };
+    var dg = d.diagram && typeof d.diagram === 'object' ? d.diagram : {}, ids = {};
+    (Array.isArray(dg.nodes) ? dg.nodes.slice(0, 60) : []).forEach(function (n) {
+      n = n || {}; var id = typeof n.id === 'string' ? n.id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) : '';
+      if (!id || ids[id]) return; ids[id] = 1;
+      s.diagram.nodes.push({ id: id, name: str(n.name).slice(0, 24), shape: DG_SHAPES.indexOf(n.shape) >= 0 ? n.shape : 'circle', color: /^#[0-9a-fA-F]{6}$/.test(n.color) ? n.color : '#4a7c78', x: num(n.x, 50, DG_W - 50), y: num(n.y, 50, DG_H - 50) });
+    });
+    (Array.isArray(dg.links) ? dg.links.slice(0, 150) : []).forEach(function (l) {
+      l = l || {}; if (!ids[l.a] || !ids[l.b] || l.a === l.b) return;
+      s.diagram.links.push({ a: l.a, b: l.b, color: DG_LINE[l.color] ? l.color : 'white', style: ['solid', 'dashed', 'dotted'].indexOf(l.style) >= 0 ? l.style : 'solid' });
+    });
     s.history = str(d.history); s.notes = str(d.notes);
     return s;
   }
@@ -351,6 +362,119 @@
       im.src = url;
     });
     host.appendChild(clip); host.appendChild(note);
+  }
+
+  // ---------- relationship diagram (Page 4): named shapes joined by straight lines; plain SVG, no outside library ----------
+  var SAFEHOUSE_MAP_PIN = ''; // name of the safehouse pin on /map/ (empty = no safehouse yet, so the map button is inactive)
+  var DG_W = 800, DG_H = 560, DG_SHAPES = ['triangle', 'circle', 'square', 'pentagon', 'hexagon'];
+  var DG_LINE = { red: '#e05555', blue: '#4f8ff0', green: '#4caf6a', white: '#f2f2f2' };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+  function dgPoints(shape, x, y) {
+    var n = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 }[shape], R = shape === 'triangle' ? 58 : 48, a0 = shape === 'square' ? -45 : -90, pts = [];
+    for (var i = 0; i < n; i++) { var a = (a0 + 360 / n * i) * Math.PI / 180; pts.push((x + R * Math.cos(a)).toFixed(1) + ',' + (y + R * Math.sin(a)).toFixed(1)); }
+    return pts.join(' ');
+  }
+  function dgInk(hex) { var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16); return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? '#111' : '#fff'; }
+  function diagramSec() {
+    var D = state.diagram, sel = null, connect = null, drag = null, uid = 0;
+    var svg = sv('svg', { viewBox: '0 0 ' + DG_W + ' ' + DG_H, class: 'dgsvg', role: 'img', 'aria-label': 'Relationship map' });
+    var bar = el('div', { class: 'dgbar' }), insp = el('div', { class: 'dginsp' }), hint = el('div', { class: 'dghint' });
+    var nm = el('input', { type: 'text', maxlength: '24', placeholder: 'Person or group', 'aria-label': 'New shape name', autocomplete: 'off' });
+    var shSel = el('select', { 'aria-label': 'Shape' }); DG_SHAPES.forEach(function (s) { shSel.appendChild(el('option', { value: s, text: s.charAt(0).toUpperCase() + s.slice(1) })); });
+    var col = el('input', { type: 'color', value: '#4a7c78', 'aria-label': 'Shape colour' });
+    var add = el('button', { type: 'button', class: 'btn small primary', text: '+ Add' });
+    var lnColor = el('select', { 'aria-label': 'Line colour' }); Object.keys(DG_LINE).forEach(function (k) { lnColor.appendChild(el('option', { value: k, text: k.charAt(0).toUpperCase() + k.slice(1) })); });
+    var lnStyle = el('select', { 'aria-label': 'Line style' }); [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']].forEach(function (o) { lnStyle.appendChild(el('option', { value: o[0], text: o[1] })); });
+    var lnBtn = el('button', { type: 'button', class: 'btn small', text: 'Draw line' });
+    bar.appendChild(nm); bar.appendChild(shSel); bar.appendChild(col); bar.appendChild(add);
+    bar.appendChild(el('span', { class: 'dgsep' })); bar.appendChild(lnColor); bar.appendChild(lnStyle); bar.appendChild(lnBtn);
+    function nid() { uid++; return 'n' + Date.now().toString(36) + uid + Math.floor(Math.random() * 1000).toString(36); }
+    function byId(id) { for (var i = 0; i < D.nodes.length; i++) if (D.nodes[i].id === id) return D.nodes[i]; return null; }
+    function dash(st) { return st === 'dashed' ? '10 7' : st === 'dotted' ? '2 6' : ''; }
+    function pt(e) { var r = svg.getBoundingClientRect(); return { x: Math.max(0, Math.min(DG_W, (e.clientX - r.left) * DG_W / r.width)), y: Math.max(0, Math.min(DG_H, (e.clientY - r.top) * DG_H / r.height)) }; }
+    function draw() {
+      svg.textContent = '';
+      svg.appendChild(sv('rect', { x: 0, y: 0, width: DG_W, height: DG_H, class: 'dgbg' }));
+      D.links.forEach(function (l, i) {
+        var a = byId(l.a), b = byId(l.b); if (!a || !b) return;
+        var on = sel && sel.type === 'l' && sel.i === i, g = sv('g', { class: 'dglink' });
+        var hit = sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 18 });
+        var ln = sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: DG_LINE[l.color], 'stroke-width': on ? 5 : 3, 'stroke-dasharray': dash(l.style), 'stroke-linecap': 'round' });
+        g.appendChild(hit); g.appendChild(ln);
+        g.addEventListener('pointerdown', function (e) { e.stopPropagation(); connect = null; sel = { type: 'l', i: i }; refresh(); });
+        svg.appendChild(g);
+      });
+      D.nodes.forEach(function (n) {
+        var on = sel && sel.type === 'n' && sel.id === n.id, g = sv('g', { class: 'dgnode' + (connect === n.id ? ' from' : ''), 'data-id': n.id });
+        var shape = n.shape === 'circle' ? sv('circle', { cx: n.x, cy: n.y, r: 48 }) : sv('polygon', { points: dgPoints(n.shape, n.x, n.y) });
+        shape.setAttribute('fill', n.color); shape.setAttribute('stroke', on ? '#fff' : 'rgba(0,0,0,.55)'); shape.setAttribute('stroke-width', on ? 4 : 2);
+        var t = sv('text', { x: n.x, y: n.y + (n.shape === 'triangle' ? 14 : 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: dgInk(n.color), 'font-size': n.name.length > 14 ? 11 : n.name.length > 8 ? 13 : 15 });
+        t.textContent = n.name;
+        g.appendChild(shape); g.appendChild(t);
+        g.addEventListener('pointerdown', function (e) {
+          e.stopPropagation(); e.preventDefault();
+          if (connect && connect !== n.id) {
+            var a = connect; connect = null; lnBtn.classList.remove('primary');
+            var dup = D.links.filter(function (l) { return (l.a === a && l.b === n.id) || (l.a === n.id && l.b === a); })[0];
+            if (dup) { dup.color = lnColor.value; dup.style = lnStyle.value; sel = { type: 'l', i: D.links.indexOf(dup) }; }
+            else if (D.links.length < 150 && jsonSize(state) < SAVE_MAX - 1000) { D.links.push({ a: a, b: n.id, color: lnColor.value, style: lnStyle.value }); sel = { type: 'l', i: D.links.length - 1 }; }
+            changed(); refresh(); return;
+          }
+          if (connect === n.id) { connect = null; lnBtn.classList.remove('primary'); refresh(); return; }
+          sel = { type: 'n', id: n.id }; var p = pt(e); drag = { id: n.id, dx: n.x - p.x, dy: n.y - p.y, moved: false };
+          try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+          refresh();
+        });
+        svg.appendChild(g);
+      });
+    }
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag) return; var n = byId(drag.id); if (!n) return; var p = pt(e);
+      n.x = Math.round(Math.max(50, Math.min(DG_W - 50, p.x + drag.dx))); n.y = Math.round(Math.max(50, Math.min(DG_H - 50, p.y + drag.dy))); drag.moved = true; draw();
+    });
+    function endDrag() { if (drag && drag.moved) changed(); drag = null; }
+    svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+    svg.addEventListener('pointerdown', function () { sel = null; connect = null; lnBtn.classList.remove('primary'); refresh(); });
+    function inspector() {
+      insp.textContent = '';
+      if (!sel) { insp.appendChild(el('span', { class: 'dgmuted', text: 'Select a shape or a line to edit it. Drag shapes to move them.' })); return; }
+      if (sel.type === 'n') {
+        var n = byId(sel.id); if (!n) { sel = null; return inspector(); }
+        var nn = el('input', { type: 'text', maxlength: '24', value: n.name, 'aria-label': 'Shape name', autocomplete: 'off' }); nn.addEventListener('input', function () { n.name = nn.value.slice(0, 24); draw(); changed(); });
+        var ss = el('select', { 'aria-label': 'Shape' }); DG_SHAPES.forEach(function (s) { var o = el('option', { value: s, text: s.charAt(0).toUpperCase() + s.slice(1) }); if (s === n.shape) o.selected = true; ss.appendChild(o); });
+        ss.addEventListener('change', function () { n.shape = ss.value; draw(); changed(); });
+        var cc = el('input', { type: 'color', value: n.color, 'aria-label': 'Shape colour' }); cc.addEventListener('input', function () { n.color = cc.value; draw(); changed(); });
+        var del = el('button', { type: 'button', class: 'btn small danger', text: 'Delete shape' });
+        del.addEventListener('click', function () { D.nodes = D.nodes.filter(function (x) { return x.id !== n.id; }); D.links = D.links.filter(function (l) { return l.a !== n.id && l.b !== n.id; }); sel = null; changed(); refresh(); });
+        [nn, ss, cc, del].forEach(function (x) { insp.appendChild(x); });
+      } else {
+        var l = D.links[sel.i]; if (!l) { sel = null; return inspector(); }
+        var c2 = el('select', { 'aria-label': 'Line colour' }); Object.keys(DG_LINE).forEach(function (k) { var o = el('option', { value: k, text: k.charAt(0).toUpperCase() + k.slice(1) }); if (k === l.color) o.selected = true; c2.appendChild(o); });
+        c2.addEventListener('change', function () { l.color = c2.value; draw(); changed(); });
+        var s2 = el('select', { 'aria-label': 'Line style' }); [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === l.style) op.selected = true; s2.appendChild(op); });
+        s2.addEventListener('change', function () { l.style = s2.value; draw(); changed(); });
+        var d2 = el('button', { type: 'button', class: 'btn small danger', text: 'Delete line' });
+        d2.addEventListener('click', function () { D.links.splice(sel.i, 1); sel = null; changed(); refresh(); });
+        [c2, s2, d2].forEach(function (x) { insp.appendChild(x); });
+      }
+    }
+    function refresh() { draw(); inspector(); hint.textContent = connect ? 'Click a second shape to finish the line.' : ''; }
+    function addNode() {
+      var name = nm.value.trim(); if (!name || D.nodes.length >= 60) return;
+      if (jsonSize(state) > SAVE_MAX - 1000) { hint.textContent = 'The character is at the cloud-save size limit (the portrait takes most of it). Use a smaller picture to add more.'; return; }
+      var k = D.nodes.length, n = { id: nid(), name: name.slice(0, 24), shape: shSel.value, color: col.value, x: 110 + (k % 6) * 120, y: 100 + (Math.floor(k / 6) % 4) * 130 + (k % 2) * 25 };
+      D.nodes.push(n); nm.value = ''; sel = { type: 'n', id: n.id }; changed(); refresh(); nm.focus();
+    }
+    add.addEventListener('click', addNode);
+    nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addNode(); } });
+    lnBtn.addEventListener('click', function () {
+      if (connect) { connect = null; lnBtn.classList.remove('primary'); refresh(); return; }
+      if (sel && sel.type === 'n') { connect = sel.id; lnBtn.classList.add('primary'); refresh(); }
+      else { hint.textContent = 'Select a shape first, then press Draw line and click the shape to connect to.'; }
+    });
+    refresh();
+    return sec('Relationship map', [bar, svg, el('div', { class: 'dgfoot' }, [insp, hint])], 'dgsec');
   }
 
   // ---------- build ----------
@@ -704,9 +828,13 @@
       sec('History', [area(function () { return state.history; }, function (v) { state.history = v; }, { rows: 30, 'aria-label': 'History' })])
     ]);
     // Page 4: Safehouse (link to its pin on the Rome map, plus a description)
+    // The map link stays inactive until a safehouse pin exists on the Rome map: set SAFEHOUSE_MAP_PIN to the pin's name to turn it on.
     var mapBase = location.pathname.replace(/[^\/]*\/?$/, '');
-    var mapLink = el('a', { class: 'btn maplink', href: mapBase + 'map/?pin=' + encodeURIComponent('Our Hunters Safehouse'), text: 'Open the safehouse on the map' });
-    var p4 = sec('Safehouse', [el('div', { class: 'maprow' }, [mapLink]), area(function () { return state.safehouseText; }, function (v) { state.safehouseText = v; }, { rows: 16, 'aria-label': 'Safehouse description' })]);
+    var mapLink = SAFEHOUSE_MAP_PIN
+      ? el('a', { class: 'btn maplink', href: mapBase + 'map/?pin=' + encodeURIComponent(SAFEHOUSE_MAP_PIN), text: 'Open the safehouse on the map' })
+      : el('button', { type: 'button', class: 'btn maplink', disabled: 'disabled', title: 'No safehouse on the map yet', text: 'Open the safehouse on the map' });
+    var shSec = sec('Safehouse', [el('div', { class: 'maprow' }, [mapLink, SAFEHOUSE_MAP_PIN ? el('span') : el('span', { class: 'mapnote', text: 'No safehouse yet' })]), area(function () { return state.safehouseText; }, function (v) { state.safehouseText = v; }, { rows: 16, 'aria-label': 'Safehouse description' })]);
+    var p4 = el('div', { class: 'p4grid' }, [shSec, diagramSec()]);
     var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(other) + 1;
     var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut)), pg3 = el('div', { class: 'page', id: 'page-3' }, [p3]), pg4 = el('div', { class: 'page', id: 'page-4' }, [p4]);
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
