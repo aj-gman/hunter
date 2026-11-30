@@ -24,10 +24,14 @@
     // re-measure once the panels have settled.
     var glideTimer = null;
     function glide() {
+      root.classList.remove("sc-settled");
       root.classList.add("sc-animating");
       if (glideTimer) clearTimeout(glideTimer);
       glideTimer = setTimeout(function () {
         root.classList.remove("sc-animating");
+        // Once a collapsed panel has faded out it is removed from the layout,
+        // so resizable-panes stops reserving room for it and the content expands.
+        root.classList.add("sc-settled");
         window.dispatchEvent(new Event("resize"));
       }, 450);
     }
@@ -56,6 +60,7 @@
     });
 
     sync();
+    root.classList.add("sc-settled");
 
     // Reading mode: a button at the top of the page that closes both sidebars.
     // Spacebar or scrolling back to the top exits and restores the previous state.
