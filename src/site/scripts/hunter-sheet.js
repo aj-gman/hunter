@@ -704,11 +704,11 @@
     root.appendChild(el('div', { class: 'twocol et' }, [endowSec, collapsible(tacSec)]));
 
     // combat
-    function table(cols, rows, keys, label) {
-      var t = el('table', { class: 't' }); t.appendChild(el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c }); }).concat([el('th', {})]))]));
+    function table(cols, rows, keys, label, cls) {
+      var t = el('table', { class: 't' + (cls ? ' ' + cls : '') }); t.appendChild(el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c }); }).concat([el('th', {})]))]));
       var tb = el('tbody');
       function addTr(r) {
-        var tr = el('tr', {}, keys.map(function (k, ci) { return el('td', {}, [text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] }) ]); }));
+        var tr = el('tr', {}, keys.map(function (k, ci) { return el('td', { 'data-label': cols[ci] }, [text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] }) ]); }));
         var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + label + ' row' });
         rm.addEventListener('click', function () { var i = rows.indexOf(r); if (i >= 0) rows.splice(i, 1); tr.remove(); changed(); });
         tr.appendChild(el('td', {}, [rm])); tb.appendChild(tr);
@@ -722,9 +722,11 @@
     var armor = el('div', { class: 'grid g2' });
     ['rating', 'strength', 'defense', 'speed'].forEach(function (k) { armor.appendChild(field(k.charAt(0).toUpperCase() + k.slice(1), text(function () { return state.armor[k]; }, function (v) { state.armor[k] = v; }))); });
     var armorWrap = el('div', {}, [el('h3', { text: 'Armor' }), armor, field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }))]);
-    root.appendChild(sec('Combat', [table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost'], 'Weapon'), armorWrap]));
-
-    root.appendChild(sec('Equipment', [table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item')]));
+    // Gear: Weapon, Armor and Equipment as three side-by-side columns (rows become small cards so every column is kept)
+    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost'], 'Weapon', 'cards')]);
+    armorWrap.className = 'gcol';
+    var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item', 'cards')]);
+    root.appendChild(sec('Gear', [el('div', { class: 'gear3' }, [wcol, armorWrap, ecol])]));
     root.appendChild(sec('Safehouse', [table(['Location', 'Description'], state.safehouse, ['location', 'desc'], 'Location')]));
     root.appendChild(sec('Notes', [area(function () { return state.notes; }, function (v) { state.notes = v; }, { rows: 6 })]));
     // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, notes; page 3 = description, personality, history
