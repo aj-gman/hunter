@@ -210,3 +210,11 @@ table.t.cards td:last-child{justify-self:end}
 .dgmuted,.dghint{color:var(--dim);font-size:13px}
 @media (max-width:900px){.p4grid{grid-template-columns:1fr}}
 @media print{.dgbar,.dgfoot{display:none}.dgbg{fill:#fff}}
+.dgwrap{position:relative}
+.dgpop{position:absolute;z-index:6;min-width:210px;padding:10px;background:var(--panel2);border:1px solid var(--acc);box-shadow:0 4px 16px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+.dgpop[hidden]{display:none}
+.dgf{display:flex;flex-direction:column;gap:2px;font:400 11px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+.dgf input[type=text],.dgf select{background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:14px inherit;border-radius:2px;width:100%}
+.dgf input[type=color]{width:100%;height:28px;padding:0;border:1px solid var(--line);background:#121615;cursor:pointer}
+.dgrow{display:flex;gap:6px}
+@media print{.dgpop,.dgfoot{display:none}}
