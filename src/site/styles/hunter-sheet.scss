@@ -193,3 +193,20 @@ table.t.cards td:last-child{justify-self:end}
 
 /* Page 4: Safehouse */
 .maprow{margin-bottom:10px}.maplink{display:inline-block;text-decoration:none}
+.mapnote{margin-left:10px;color:var(--dim);font-size:13px}
+.maplink[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Page 4: Safehouse next to the relationship map */
+.p4grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+.dgbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.dgbar input[type=text]{width:9em;flex:1 1 7em}.dgbar select{background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px;font:inherit;border-radius:2px}
+.dgbar input[type=color],.dginsp input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);background:#121615;cursor:pointer}
+.dgsep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.dgsvg{width:100%;height:auto;display:block;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.dgbg{fill:#121615}.dgnode{cursor:grab}.dgnode.from polygon,.dgnode.from circle{stroke:#f2f2f2;stroke-dasharray:6 4}.dglink{cursor:pointer}
+.dgsvg text{pointer-events:none;font-family:inherit}
+.dgfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;min-height:32px}
+.dginsp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dginsp select,.dginsp input[type=text]{background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px;font:inherit;border-radius:2px}
+.dgmuted,.dghint{color:var(--dim);font-size:13px}
+@media (max-width:900px){.p4grid{grid-template-columns:1fr}}
+@media print{.dgbar,.dgfoot{display:none}.dgbg{fill:#fff}}
