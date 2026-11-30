@@ -658,3 +658,23 @@ body:has(#evidence-board) > * {
 body:has(#evidence-board) #globalsearch {
   z-index: 10001;
 }
+
+/* Images added to any media template display as tilted polaroids
+   (wrapped by components/user/polaroidScript.njk; tilt set per image). */
+.polaroid-photo {
+  display: block;
+  width: fit-content;
+  max-width: min(78%, 360px);
+  margin: 22px auto 30px;
+  padding: 12px 12px 14px;
+  background: #f4f0e6;
+  box-shadow: 0 1px 2px rgba(0,0,0,.45), 0 8px 18px rgba(0,0,0,.4);
+  transform: rotate(var(--tilt, -3deg));
+  break-inside: avoid;
+}
+.polaroid-photo img { display: block; width: 100%; height: auto; margin: 0; }
+.polaroid-photo figcaption {
+  font-family: 'Caveat', cursive; font-weight: 700; font-size: 22px; line-height: 1.1;
+  color: #2b2a33; text-align: center; padding-top: 10px; min-height: 34px;
+}
+.polaroid-photo:not(:has(figcaption)) { padding-bottom: 44px; }
