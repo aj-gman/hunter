@@ -82,7 +82,7 @@
     var ords = ordinary.slice(0, 30).map(function (x) { return { name: str(x.name), dots: num(x.dots, 0, 5), desc: str(x.desc) }; }).filter(function (o) { return o.name || o.desc || o.dots > 0; });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
-    [['endowments', { name: '', dots: 0 }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(function (x) {
@@ -189,6 +189,89 @@
   }
   var refreshers = [];
   function refresh() { refreshers.forEach(function (f) { f(); }); }
+
+  // Dice pool text -> value. Understands attribute, skill and derived-stat names, whole numbers, + and - (also "plus", "minus", "and").
+  // A skill with no dots takes its unskilled penalty (-3 Mental, -1 Physical or Social). Anything else makes the result unknown.
+  function poolValue(txt) {
+    var t = String(txt || '').toLowerCase().replace(/\bplus\b|\band\b/g, '+').replace(/\bminus\b/g, '-').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    var vals = {}, d = derived();
+    Object.keys(state.attributes).forEach(function (k) { vals[k.toLowerCase()] = state.attributes[k]; });
+    SKILLS.forEach(function (g) { var pen = parseInt(g[1].match(/-(\d+)/)[1], 10); g[2].forEach(function (k) { var n = state.skills[k] ? state.skills[k].dots : 0; vals[k.toLowerCase()] = n > 0 ? n : -pen; }); });
+    vals.willpower = d.willpower; vals.defense = d.defense; vals.initiative = d.init; vals['initiative mod'] = d.init; vals.speed = d.speed; vals.size = d.size; vals.health = d.health; vals.integrity = state.integrity.value;
+    var parts = t.split(/([+-])/), sign = 1, total = 0, seen = false, expectTerm = true;
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i].trim();
+      if (w === '+' || w === '-') { if (expectTerm && seen) return NaN; if (w === '-') sign = -sign; expectTerm = true; continue; }
+      if (w === '') { if (i === 0) continue; return NaN; }
+      var v = /^\d+$/.test(w) ? +w : vals[w];
+      if (v === undefined) return NaN;
+      total += sign * v; sign = 1; seen = true; expectTerm = false;
+    }
+    return seen && !expectTerm ? Math.max(0, total) : NaN;
+  }
+  function poolLabel(txt) { var v = poolValue(txt); return v === null ? '' : String(txt).trim() + ' (' + (isNaN(v) ? '?' : v) + ')'; }
+
+  // One floating note for hover details; it shows after 0.5 s over an item and hides on leave.
+  var tip = null, tipTimer = 0;
+  function hoverNote(target, getParts) {
+    target.addEventListener('mouseenter', function () {
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(function () {
+        var parts = getParts(); if (!parts.length) return;
+        if (!tip) { tip = el('div', { class: 'itemtip', role: 'tooltip' }); document.body.appendChild(tip); }
+        tip.textContent = '';
+        parts.forEach(function (x) { tip.appendChild(el('div', { class: x[0], text: x[1] })); });
+        var r = target.getBoundingClientRect();
+        tip.style.display = 'block';
+        tip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+        tip.style.top = (r.bottom + 6 + tip.offsetHeight > window.innerHeight ? Math.max(8, r.top - tip.offsetHeight - 6) : r.bottom + 6) + 'px';
+      }, 500);
+    });
+    target.addEventListener('mouseleave', function () { clearTimeout(tipTimer); if (tip) tip.style.display = 'none'; });
+  }
+  var PENCIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
+  var openEditor = null;
+  document.addEventListener('mousedown', function (e) { if (openEditor && !openEditor.item.contains(e.target)) openEditor.close(); });
+  // Name row with a pencil that opens its Dice Pool and Description boxes; used by endowments and tactics.
+  function itemRow(e, kind, nameInput, extra, onRemove) {
+    var item = el('div', { class: 'item' });
+    var row = el('div', { class: 'row' });
+    var pen = el('button', { type: 'button', class: 'btn small pencil', 'aria-label': 'Edit ' + kind + ' dice pool and description', 'aria-expanded': 'false' });
+    pen.innerHTML = PENCIL;
+    var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + kind });
+    rm.addEventListener('click', function () { if (openEditor && openEditor.item === item) openEditor = null; onRemove(); });
+    row.appendChild(nameInput); (extra || []).forEach(function (x) { row.appendChild(x); }); row.appendChild(pen); row.appendChild(rm);
+    var ed = el('div', { class: 'itemed' }); ed.hidden = true;
+    var pool = text(function () { return e.pool; }, function (v) { e.pool = v; paint(); }, { 'aria-label': kind + ' dice pool', placeholder: 'e.g. Strength + Brawl' });
+    var calc = el('div', { class: 'poolcalc' });
+    var desc = area(function () { return e.desc; }, function (v) { e.desc = v; paint(); }, { rows: 3, 'aria-label': kind + ' description' });
+    ed.appendChild(field('Dice Pool', pool)); ed.appendChild(calc); ed.appendChild(field('Description', desc));
+    function paint() { var l = poolLabel(e.pool); calc.textContent = l ? '= ' + l.replace(/^.*\(/, '(') : ''; pen.classList.toggle('has', !!(e.pool || e.desc)); }
+    paint();
+    function close() { ed.hidden = true; pen.setAttribute('aria-expanded', 'false'); if (openEditor && openEditor.item === item) openEditor = null; }
+    function open() { if (openEditor && openEditor.item !== item) openEditor.close(); ed.hidden = false; pen.setAttribute('aria-expanded', 'true'); openEditor = { item: item, close: close }; pool.focus(); }
+    pen.addEventListener('click', function () { if (ed.hidden) open(); else close(); });
+    hoverNote(item, function () {
+      if (!ed.hidden) return [];
+      var parts = [], l = poolLabel(e.pool);
+      if (l) parts.push(['tt-pool', 'Dice Pool: ' + l]);
+      if (e.desc) parts.push(['tt-desc', e.desc]);
+      return parts;
+    });
+    refreshers.push(paint);
+    item.appendChild(row); item.appendChild(ed);
+    return item;
+  }
+  // Collapsible module: clicking the heading folds the section; open by default, not saved with the sheet.
+  function collapsible(section) {
+    var h = section.querySelector('h2');
+    h.classList.add('fold'); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', 'true');
+    function toggle() { var c = section.classList.toggle('collapsed'); h.setAttribute('aria-expanded', c ? 'false' : 'true'); }
+    h.addEventListener('click', toggle);
+    h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    return section;
+  }
 
 
   // Freehand drawing pad stored as a PNG data URL (replaces the PDF's blank Cell Chart and Character Sketch boxes).
@@ -492,32 +575,25 @@
     // endowments: start empty, + adds a row, x removes it
     var endow = el('div', { class: 'grid g3' });
     function endowRow(e) {
-      var row = el('div', { class: 'row' });
-      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove endowment' });
-      rm.addEventListener('click', function () { var i = state.endowments.indexOf(e); if (i >= 0) state.endowments.splice(i, 1); row.remove(); changed(); });
-      row.appendChild(text(function () { return e.name; }, function (v) { e.name = v; }, { 'aria-label': 'Endowment name' }));
-      row.appendChild(dots(5, function () { return e.dots; }, function (v) { e.dots = v; }, 'Endowment dots'));
-      row.appendChild(rm); return row;
+      var item;
+      item = itemRow(e, 'endowment', text(function () { return e.name; }, function (v) { e.name = v; }, { 'aria-label': 'Endowment name' }),
+        [dots(5, function () { return e.dots; }, function (v) { e.dots = v; }, 'Endowment dots')],
+        function () { var i = state.endowments.indexOf(e); if (i >= 0) state.endowments.splice(i, 1); item.remove(); changed(); });
+      return item;
     }
     state.endowments.forEach(function (e) { endow.appendChild(endowRow(e)); });
     var endowAdd = el('button', { type: 'button', class: 'btn small addrow', text: '+ Endowment' });
-    endowAdd.addEventListener('click', function () { var e = { name: '', dots: 0 }; state.endowments.push(e); endow.appendChild(endowRow(e)); changed(); });
-    root.appendChild(sec('Endowments', [endow, endowAdd]));
+    endowAdd.addEventListener('click', function () { var e = { name: '', dots: 0, pool: '', desc: '' }; state.endowments.push(e); endow.appendChild(endowRow(e)); changed(); });
+    root.appendChild(collapsible(sec('Endowments', [endow, endowAdd])));
 
     // tactics: collapsible cards, added from the wiki's tactic pages or custom
     var tacSec = sec('Tactics', []);
-    var tacList = el('div');
+    var tacList = el('div', { class: 'grid g3' });
     function tacticCard(t, open) {
-      var sum = el('summary', { text: t.name || 'New tactic' });
-      var desc = area(function () { return t.desc; }, function (v) { t.desc = v; });
-      var rm = el('button', { type: 'button', class: 'btn small danger', text: 'Remove' });
-      var det = el('details', { class: 'tac' }, [sum,
-        field('Name', text(function () { return t.name; }, function (v) { t.name = v; sum.textContent = v || 'New tactic'; })),
-        field('Dice Pool', text(function () { return t.pool; }, function (v) { t.pool = v; })),
-        field('Description', desc), rm]);
-      if (open) det.open = true;
-      rm.addEventListener('click', function () { var i = state.tactics.indexOf(t); if (i >= 0) state.tactics.splice(i, 1); det.remove(); changed(); });
-      return det;
+      var item;
+      item = itemRow(t, 'tactic', text(function () { return t.name; }, function (v) { t.name = v; }, { 'aria-label': 'Tactic name', placeholder: 'Tactic name' }), [],
+        function () { var i = state.tactics.indexOf(t); if (i >= 0) state.tactics.splice(i, 1); item.remove(); changed(); });
+      return item;
     }
     state.tactics.forEach(function (t) { tacList.appendChild(tacticCard(t, false)); });
     var sel = el('select', { class: 'tacadd', 'aria-label': 'Add a tactic' });
@@ -530,11 +606,11 @@
       var t = { name: '', pool: '', desc: '' };
       if (v !== 'custom') t.name = TACTIC_PAGES[+v][0];
       state.tactics.push(t);
-      var det = tacticCard(t, true); tacList.appendChild(det); changed();
+      var det = tacticCard(t, true); tacList.appendChild(det); det.querySelector('input').focus(); changed();
       // Description stays empty until the rule for which block of a tactic page to copy is defined.
     });
     tacSec.appendChild(tacList); tacSec.appendChild(sel);
-    root.appendChild(tacSec);
+    root.appendChild(collapsible(tacSec));
 
     // combat
     function table(cols, rows, keys, label) {
