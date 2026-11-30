@@ -646,7 +646,7 @@
     root.appendChild(other);
 
     // endowments: start empty, + adds a row, x removes it
-    var endow = el('div', { class: 'grid g3' });
+    var endow = el('div', { class: 'grid g1' });
     function endowRow(e) {
       var item;
       item = itemRow(e, 'endowment', text(function () { return e.name; }, function (v) { e.name = v; }, { 'aria-label': 'Endowment name' }),
@@ -657,11 +657,11 @@
     state.endowments.forEach(function (e) { endow.appendChild(endowRow(e)); });
     var endowAdd = el('button', { type: 'button', class: 'btn small addrow', text: '+ Endowment' });
     endowAdd.addEventListener('click', function () { var e = { name: '', dots: 0, pool: '', desc: '' }; state.endowments.push(e); endow.appendChild(endowRow(e)); changed(); });
-    root.appendChild(collapsible(sec('Endowments', [endow, endowAdd])));
+    var endowSec = collapsible(sec('Endowments', [endow, endowAdd]));
 
     // tactics: collapsible cards, added from the wiki's tactic pages or custom
     var tacSec = sec('Tactics', []);
-    var tacList = el('div', { class: 'grid g3' });
+    var tacList = el('div', { class: 'grid g1' });
     function tacticCard(t, open) {
       var item;
       item = itemRow(t, 'tactic', text(function () { return t.name; }, function (v) { t.name = v; }, { 'aria-label': 'Tactic name', placeholder: 'Tactic name' }), [],
@@ -683,7 +683,8 @@
       // Description stays empty until the rule for which block of a tactic page to copy is defined.
     });
     tacSec.appendChild(tacList); tacSec.appendChild(sel);
-    root.appendChild(collapsible(tacSec));
+    // Endowments and Tactics sit side by side (stacked on narrow screens)
+    root.appendChild(el('div', { class: 'twocol et' }, [endowSec, collapsible(tacSec)]));
 
     // combat
     function table(cols, rows, keys, label) {
