@@ -173,3 +173,9 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 
 .twocol.et{align-items:start}
 .grid.g1{grid-template-columns:minmax(0,1fr);gap:6px}
+
+/* Page 3: Description, Personality and History as three parallel columns */
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.cols3 .sec{display:flex;flex-direction:column}
+.cols3 textarea{flex:1;min-height:60vh}
+@media (max-width:900px){.cols3{grid-template-columns:1fr}.cols3 textarea{min-height:280px}}
