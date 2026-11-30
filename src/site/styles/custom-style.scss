@@ -677,6 +677,7 @@ body:has(#evidence-board) #globalsearch {
 .polaroid-photo {
   display: block;
   width: fit-content;
+  min-width: 170px;
   max-width: min(78%, 360px);
   margin: 22px auto 30px;
   padding: 12px 12px 14px;
@@ -687,8 +688,9 @@ body:has(#evidence-board) #globalsearch {
 }
 .polaroid-photo img { display: block; width: 100%; height: auto; margin: 0; }
 .polaroid-photo figcaption {
-  font-family: 'Caveat', cursive; font-weight: 700; font-size: 22px; line-height: 1.1;
-  color: #2b2a33; text-align: center; padding-top: 10px; min-height: 34px;
+  font-family: 'Caveat', cursive; font-weight: 700; font-size: 22px; line-height: 1.15;
+  color: #2b2a33; text-align: center; padding-top: 8px; min-height: 34px;
+  text-wrap: balance; overflow-wrap: break-word;
 }
 .polaroid-photo:not(:has(figcaption)) { padding-bottom: 44px; }
 
