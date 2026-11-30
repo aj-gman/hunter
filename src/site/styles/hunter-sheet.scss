@@ -128,3 +128,28 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .derived .f.def .defnote{grid-column:1/-1;text-align:right}
 
 .dots.untrained .dot.pen{background:rgba(168,102,114,.5);border-color:#a86672}
+
+.sec>h2.fold{cursor:pointer;user-select:none}
+.sec>h2.fold::before{content:'\25BE';display:inline-block;margin-right:8px;font-size:12px;transition:transform .15s}
+.sec.collapsed>h2.fold::before{transform:rotate(-90deg)}
+.sec.collapsed>*:not(h2){display:none}
+.sec.collapsed>h2{margin-bottom:0;border-bottom:0;padding-bottom:0}
+.item{min-width:0}
+.item .row{margin:0}
+.item .row input[type=text]{min-width:0}
+.btn.pencil{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;color:var(--dim)}
+.btn.pencil.has{color:var(--acc2)}
+.btn.pencil[aria-expanded=true]{border-color:var(--acc2);color:var(--ink)}
+.itemed{margin:4px 0 6px;padding:8px;background:var(--panel2);border:1px solid var(--line)}
+.itemed[hidden]{display:none}
+.itemed .f+.f,.itemed .poolcalc+.f{margin-top:6px}
+.poolcalc{font-size:13px;color:var(--acc2);min-height:1em;margin-top:2px}
+.itemtip{position:fixed;z-index:60;display:none;max-width:320px;padding:8px 10px;background:#101413;border:1px solid var(--acc);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none}
+.itemtip .tt-pool{color:var(--acc2)}
+.itemtip .tt-desc{margin-top:4px;white-space:pre-wrap}
+
+.tmadd{position:relative;display:inline-block}
+.tmmenu{position:absolute;z-index:30;top:100%;left:0;margin-top:4px;display:flex;flex-direction:column;gap:2px;min-width:200px;padding:4px;background:#101413;border:1px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.tmmenu[hidden]{display:none}
+.tmmenu .btn{text-align:left;border-color:transparent;background:transparent}
+.tmmenu .btn:hover{background:var(--panel2);border-color:var(--line)}
