@@ -3,7 +3,7 @@
 (function () {
   var cs = document.currentScript;
   var base = (cs && cs.src ? cs.src.replace(/scripts\/noise\.js.*$/, '') : '/') + 'img/noise/';
-  var COUNT = 23, ACCENT_TINT = true;
+  var COUNT = 30, ACCENT_TINT = true;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-data: reduce)').matches) return;
   function seeded(str) {
     var h = 1779033703 ^ str.length;
@@ -37,7 +37,7 @@
     layer.className = 'noise-layer on-board'; layer.setAttribute('aria-hidden', 'true');
     board.insertBefore(layer, board.firstChild);
     var rnd = seeded('board:' + location.pathname);
-    fill(layer, 12, rnd, function (img, r) {
+    fill(layer, 15, rnd, function (img, r) {
       var w = 260 + r() * 300, flip = r() < 0.5 ? -1 : 1;
       img.style.width = w + 'px'; img.style.left = (r() * 100) + '%'; img.style.top = (r() * 100) + '%';
       img.style.opacity = (0.1 + r() * 0.12).toFixed(2);
@@ -52,7 +52,7 @@
     var rnd = seeded('page:' + location.pathname);
     var H = Math.max(document.documentElement.scrollHeight, 800);
     layer.style.height = H + 'px';
-    var n = Math.max(4, Math.min(14, Math.round(H / 650)));
+    var n = Math.max(5, Math.min(18, Math.round(H / 520)));
     fill(layer, n, rnd, function (img, r) {
       var w = 220 + r() * 360, flip = r() < 0.5 ? -1 : 1;
       img.style.width = w + 'px'; img.style.left = (r() * 100 - 8) + '%'; img.style.top = (r() * (H - 200)) + 'px';
@@ -70,3 +70,4 @@
   function go() { if (document.getElementById('board') && document.getElementById('evidence-board')) onBoard(); else if (document.body) onPage(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
