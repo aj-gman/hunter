@@ -19,6 +19,19 @@
     var remember = {{ "true" if pluginSettings.remember else "false" }};
     var classes = { files: "sc-files-collapsed", sidebar: "sc-sidebar-collapsed" };
 
+    // Marks the page while a toggle animates so the content glides (CSS gates
+    // the margin transition on this class), then nudges resizable-panes to
+    // re-measure once the panels have settled.
+    var glideTimer = null;
+    function glide() {
+      root.classList.add("sc-animating");
+      if (glideTimer) clearTimeout(glideTimer);
+      glideTimer = setTimeout(function () {
+        root.classList.remove("sc-animating");
+        window.dispatchEvent(new Event("resize"));
+      }, 450);
+    }
+
     function sync() {
       document.querySelectorAll(".sc-toggle").forEach(function (btn) {
         btn.setAttribute("aria-pressed", String(root.classList.contains(classes[btn.dataset.scPanel])));
@@ -31,6 +44,7 @@
       root.classList.toggle(classes[btn.dataset.scPanel]);
       sync();
       // resizable-panes only re-measures on resize, so nudge it to reflow the content
+      glide();
       window.dispatchEvent(new Event("resize"));
       if (!remember) return;
       try {
@@ -58,7 +72,7 @@
 
       function atTop() { return (window.scrollY || document.documentElement.scrollTop) < 40; }
       function update() { btn.classList.toggle("sc-reading-show", !active && atTop()); }
-      function reflow() { sync(); window.dispatchEvent(new Event("resize")); }
+      function reflow() { sync(); glide(); window.dispatchEvent(new Event("resize")); }
 
       function enter() {
         before = { files: root.classList.contains(classes.files), sidebar: root.classList.contains(classes.sidebar) };
