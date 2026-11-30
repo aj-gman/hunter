@@ -4,6 +4,21 @@
 (function () {
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rnd(seed) { seed = (seed + 0x6D2B79F5) >>> 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  var EXT = '(?:png|jpe?g|gif|webp|avif|svg)';
+  var EXT_END = new RegExp('\\.' + EXT + '$', 'i');
+  /* Caption = alt text without the image filename (with or without a "|" after it) and without size numbers. */
+  function captionFor(alt, src) {
+    var base = (src.split(/[?#]/)[0].split('/').pop() || '');
+    try { base = decodeURIComponent(base); } catch (e) {}
+    alt = alt.trim();
+    if (base && alt.toLowerCase().indexOf(base.toLowerCase()) === 0) alt = alt.slice(base.length);
+    else alt = alt.replace(new RegExp('^[^|\\/]*?\\.' + EXT + '(?=\\||\\s|[^\\s.]|$)', 'i'), '');
+    var parts = alt.split('|').map(function (x) { return x.trim(); });
+    var out = parts.filter(function (x) { return x && !/^\d+(x\d+)?$/.test(x) && !EXT_END.test(x); }).join(' ');
+    return out;
+  }
+  /* Font size shrinks as the caption gets longer. */
+  function captionSize(n) { return n <= 20 ? 26 : n <= 40 ? 22 : n <= 70 ? 18 : 15; }
   function init() {
     var imgs = document.querySelectorAll('.sheet .sheet-content img, .board img');
     var last = 0;
@@ -19,13 +34,11 @@
       fig.style.setProperty('--tilt', (sign * deg).toFixed(2) + 'deg');
       img.parentNode.insertBefore(fig, img);
       fig.appendChild(img);
-      /* Obsidian embeds arrive as "file.png|alt words|200": drop the filename and any size numbers */
-      var parts = (img.getAttribute('alt') || '').split('|').map(function (x) { return x.trim(); });
-      if (parts.length > 1 && /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(parts[0])) parts.shift();
-      var alt = parts.filter(function (x) { return x && !/^\d+(x\d+)?$/.test(x); }).join(' ');
-      if (alt && !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(alt)) {
+      var alt = captionFor(img.getAttribute('alt') || '', img.getAttribute('src') || '');
+      if (alt) {
         var cap = document.createElement('figcaption');
         cap.textContent = alt;
+        cap.style.fontSize = captionSize(alt.length) + 'px';
         fig.appendChild(cap);
       }
     });
