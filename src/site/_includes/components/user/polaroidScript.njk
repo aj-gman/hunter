@@ -19,7 +19,10 @@
       fig.style.setProperty('--tilt', (sign * deg).toFixed(2) + 'deg');
       img.parentNode.insertBefore(fig, img);
       fig.appendChild(img);
-      var alt = (img.getAttribute('alt') || '').trim();
+      /* Obsidian embeds arrive as "file.png|alt words|200": drop the filename and any size numbers */
+      var parts = (img.getAttribute('alt') || '').split('|').map(function (x) { return x.trim(); });
+      if (parts.length > 1 && /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(parts[0])) parts.shift();
+      var alt = parts.filter(function (x) { return x && !/^\d+(x\d+)?$/.test(x); }).join(' ');
       if (alt && !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(alt)) {
         var cap = document.createElement('figcaption');
         cap.textContent = alt;
