@@ -3,3 +3,35 @@
 <div id="board-mount"></div>
 </div>
 <script src="/scripts/board.js"></script>
+<script>
+(function () {
+  function init() {
+    var c = document.getElementById('controls');
+    if (c && !c.querySelector('.ctl-toggle')) {
+      var t = document.createElement('button');
+      t.className = 'ctl-toggle'; t.type = 'button'; t.textContent = '\u25C0'; t.setAttribute('aria-label', 'Hide buttons');
+      t.onclick = function () {
+        var x = c.classList.toggle('collapsed');
+        t.textContent = x ? '\u25B6' : '\u25C0';
+        t.setAttribute('aria-label', x ? 'Show buttons' : 'Hide buttons');
+      };
+      c.insertBefore(t, c.firstChild);
+    }
+    var l = document.getElementById('legend');
+    if (l && !l.querySelector('.legend-toggle')) {
+      Array.prototype.slice.call(l.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) { var s = document.createElement('span'); s.textContent = n.textContent; n.replaceWith(s); }
+      });
+      var b = document.createElement('button');
+      b.className = 'legend-toggle'; b.type = 'button'; b.textContent = '\u25BC'; b.setAttribute('aria-label', 'Collapse info');
+      b.onclick = function () {
+        var x = l.classList.toggle('collapsed');
+        b.textContent = x ? '\u25B2' : '\u25BC';
+        b.setAttribute('aria-label', x ? 'Expand info' : 'Collapse info');
+      };
+      l.appendChild(b);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
