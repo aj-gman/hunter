@@ -27,7 +27,7 @@
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
-      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
+      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
@@ -125,6 +125,10 @@
       if (lines.length) s.descText = lines.join('\n');
     }
     s.description = {};
+    // older saves kept the Safehouse as Location/Description rows on page 2: fold them into the Page 4 text box
+    s.safehouseText = str(d.safehouseText);
+    if (!s.safehouseText && s.safehouse.length) s.safehouseText = s.safehouse.map(function (r) { return [r.location, r.desc].filter(Boolean).join(': '); }).filter(Boolean).join('\n');
+    s.safehouse = [];
     s.history = str(d.history); s.notes = str(d.notes);
     return s;
   }
@@ -691,28 +695,31 @@
     armorWrap.className = 'gcol';
     var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item', 'cards')]);
     root.appendChild(sec('Gear', [el('div', { class: 'gear3' }, [wcol, armorWrap, ecol])]));
-    root.appendChild(sec('Safehouse', [table(['Location', 'Description'], state.safehouse, ['location', 'desc'], 'Location')]));
     root.appendChild(sec('Notes', [area(function () { return state.notes; }, function (v) { state.notes = v; }, { rows: 6 })]));
-    // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, notes; page 3 = description, personality, history
+    // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, notes; page 3 = description, personality, history; page 4 = safehouse
     // page 1 ends after the Trademarks block (the stat formula line lives inside the Condition section now)
     var p3 = el('div', { class: 'cols3' }, [
       sec('Description', [area(function () { return state.descText; }, function (v) { state.descText = v; }, { rows: 30, 'aria-label': 'Description' })]),
       sec('Personality', [area(function () { return state.personality; }, function (v) { state.personality = v; }, { rows: 30, 'aria-label': 'Personality' })]),
       sec('History', [area(function () { return state.history; }, function (v) { state.history = v; }, { rows: 30, 'aria-label': 'History' })])
     ]);
+    // Page 4: Safehouse (link to its pin on the Rome map, plus a description)
+    var mapBase = location.pathname.replace(/[^\/]*\/?$/, '');
+    var mapLink = el('a', { class: 'btn maplink', href: mapBase + 'map/?pin=' + encodeURIComponent('Our Hunters Safehouse'), text: 'Open the safehouse on the map' });
+    var p4 = sec('Safehouse', [el('div', { class: 'maprow' }, [mapLink]), area(function () { return state.safehouseText; }, function (v) { state.safehouseText = v; }, { rows: 16, 'aria-label': 'Safehouse description' })]);
     var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(other) + 1;
-    var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut)), pg3 = el('div', { class: 'page', id: 'page-3' }, [p3]);
+    var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut)), pg3 = el('div', { class: 'page', id: 'page-3' }, [p3]), pg4 = el('div', { class: 'page', id: 'page-4' }, [p4]);
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
-    [['Page 1', pg1], ['Page 2', pg2], ['Page 3', pg3]].forEach(function (t, i) {
+    [['Page 1', pg1], ['Page 2', pg2], ['Page 3', pg3], ['Page 4', pg4]].forEach(function (t, i) {
       var b = el('button', { type: 'button', class: 'btn pagetab', role: 'tab', text: t[0] });
       b.addEventListener('click', function () { showPage(i); });
       tabs.appendChild(b);
     });
     function showPage(i) {
-      pg1.hidden = i !== 0; pg2.hidden = i !== 1; pg3.hidden = i !== 2;
+      pg1.hidden = i !== 0; pg2.hidden = i !== 1; pg3.hidden = i !== 2; pg4.hidden = i !== 3;
       Array.prototype.forEach.call(tabs.children, function (b, j) { b.classList.toggle('primary', j === i); b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
     }
-    root.textContent = ''; root.appendChild(tabs); root.appendChild(pg1); root.appendChild(pg2); root.appendChild(pg3); showPage(0);
+    root.textContent = ''; root.appendChild(tabs); root.appendChild(pg1); root.appendChild(pg2); root.appendChild(pg3); root.appendChild(pg4); showPage(0);
     refresh();
   }
 
