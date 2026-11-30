@@ -7,12 +7,15 @@
   var EXT = '(?:png|jpe?g|gif|webp|avif|svg)';
   var EXT_END = new RegExp('\\.' + EXT + '$', 'i');
   /* Caption = alt text without the image filename (with or without a "|" after it) and without size numbers. */
-  function captionFor(alt, src) {
+  function captionFor(alt, src, width) {
     var base = (src.split(/[?#]/)[0].split('/').pop() || '');
     try { base = decodeURIComponent(base); } catch (e) {}
     alt = alt.trim();
     if (base && alt.toLowerCase().indexOf(base.toLowerCase()) === 0) alt = alt.slice(base.length);
     else alt = alt.replace(new RegExp('^[^|\\/]*?\\.' + EXT + '(?=\\||\\s|[^\\s.]|$)', 'i'), '');
+    /* the publish plugin glues the size onto the alt ("caption400"): drop it when it equals the image width */
+    var w = parseInt(width, 10);
+    if (w) alt = alt.replace(new RegExp('\\s*\\|?\\s*' + w + '(?:x\\d+)?$'), '');
     var parts = alt.split('|').map(function (x) { return x.trim(); });
     var out = parts.filter(function (x) { return x && !/^\d+(x\d+)?$/.test(x) && !EXT_END.test(x); }).join(' ');
     return out;
@@ -34,7 +37,7 @@
       fig.style.setProperty('--tilt', (sign * deg).toFixed(2) + 'deg');
       img.parentNode.insertBefore(fig, img);
       fig.appendChild(img);
-      var alt = captionFor(img.getAttribute('alt') || '', img.getAttribute('src') || '');
+      var alt = captionFor(img.getAttribute('alt') || '', img.getAttribute('src') || '', img.getAttribute('width'));
       if (alt) {
         var cap = document.createElement('figcaption');
         cap.textContent = alt;
