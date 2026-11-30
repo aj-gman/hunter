@@ -27,7 +27,7 @@
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
-      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '' };
+      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], history: '', goals: '', description: {}, notes: '', cellChart: '', sketch: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
@@ -118,6 +118,7 @@
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
     function img(v) { return typeof v === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]*$/.test(v) && v.length <= 250000 ? v : ''; }
     s.cellChart = img(d.cellChart); s.sketch = img(d.sketch);
+    s.portrait = typeof d.portrait === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 150000 ? d.portrait : '';
     s.history = str(d.history); s.goals = str(d.goals); s.notes = str(d.notes);
     return s;
   }
@@ -308,6 +309,65 @@
     return el('div', {}, [el('h3', { text: title }), tools, cv]);
   }
 
+  // Paperclip + note: a small note flips open over the header card and holds one square profile picture.
+  var CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>';
+  function portraitNote(host) {
+    var clip = el('button', { type: 'button', class: 'clip', 'aria-label': 'Profile picture note', 'aria-expanded': 'false', title: 'Profile picture' });
+    clip.innerHTML = CLIP;
+    var note = el('div', { class: 'pnote flipped', role: 'dialog', 'aria-label': 'Profile picture' }); note.hidden = true;
+    var frame = el('div', { class: 'pframe' });
+    var picture = el('img', { class: 'pimg', alt: 'Character profile picture' });
+    var empty = el('div', { class: 'pempty', text: 'No picture yet' });
+    frame.appendChild(picture); frame.appendChild(empty);
+    var file = el('input', { type: 'file', accept: 'image/*', hidden: 'hidden', 'aria-label': 'Choose profile picture' });
+    var pick = el('button', { type: 'button', class: 'btn small', text: 'Add picture' });
+    var drop = el('button', { type: 'button', class: 'btn small danger', text: 'Remove' });
+    var msg = el('div', { class: 'pmsg', role: 'status' });
+    note.appendChild(frame); note.appendChild(el('div', { class: 'pbar' }, [pick, drop])); note.appendChild(msg); note.appendChild(file);
+    function paint() {
+      var has = !!state.portrait;
+      if (has) picture.src = state.portrait; else picture.removeAttribute('src');
+      picture.style.display = has ? 'block' : 'none'; empty.style.display = has ? 'none' : 'flex';
+      pick.textContent = has ? 'Replace picture' : 'Add picture'; drop.hidden = !has; clip.classList.toggle('has', has);
+    }
+    refreshers.push(paint); paint();
+    var timer = 0;
+    function show() {
+      clearTimeout(timer); note.hidden = false; void note.offsetWidth; note.classList.remove('flipped'); clip.setAttribute('aria-expanded', 'true');
+    }
+    function hide() {
+      note.classList.add('flipped'); clip.setAttribute('aria-expanded', 'false');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      timer = setTimeout(function () { if (note.classList.contains('flipped')) note.hidden = true; }, reduce ? 0 : 450);
+    }
+    clip.addEventListener('click', function () { if (note.hidden || note.classList.contains('flipped')) show(); else hide(); });
+    document.addEventListener('mousedown', function (e) { if (!note.hidden && !note.classList.contains('flipped') && !note.contains(e.target) && !clip.contains(e.target)) hide(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !note.hidden && !note.classList.contains('flipped')) hide(); });
+    pick.addEventListener('click', function () { file.click(); });
+    drop.addEventListener('click', function () { state.portrait = ''; msg.textContent = ''; paint(); changed(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0]; file.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { msg.textContent = 'That file is not an image.'; return; }
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        // centre-crop to 1:1, scale to 400 px, store as JPEG (lowering quality until it is small enough to save)
+        var side = Math.min(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'), N = Math.min(400, side);
+        cv.width = cv.height = N;
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#121615'; ctx.fillRect(0, 0, N, N);
+        ctx.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, N, N);
+        URL.revokeObjectURL(url);
+        var q = 0.88, out = cv.toDataURL('image/jpeg', q);
+        while (out.length > 120000 && q > 0.35) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        if (out.length > 120000) { msg.textContent = 'That picture is too detailed to save. Try another.'; return; }
+        state.portrait = out; msg.textContent = ''; paint(); changed();
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); msg.textContent = 'Could not read that image.'; };
+      im.src = url;
+    });
+    host.appendChild(clip); host.appendChild(note);
+  }
+
   // ---------- build ----------
   function build() {
     var root = document.getElementById('sheet'); root.textContent = ''; refreshers = [];
@@ -339,7 +399,8 @@
       if (HEADER_LINKS[h[0]]) { hdr.appendChild(el('div', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + HEADER_LINKS[h[0]], text: h[1] }), inp])); return; }
       hdr.appendChild(field(h[1], inp));
     });
-    root.appendChild(sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]));
+    var hdrSec = sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]);
+    hdrSec.classList.add('hdrsec'); root.appendChild(hdrSec); portraitNote(hdrSec);
 
     // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
