@@ -4,3 +4,32 @@ layout: layouts/note.njk
 <div class="board">
   {{ content | safe }}
 </div>
+<script>
+/* Board columns: content before the first # or ## heading sits above the grid;
+   every # or ## heading starts a new column; ### and below stay in the column. */
+(function () {
+  function build() {
+    var b = document.querySelector('.board');
+    if (!b || b.dataset.cols) return;
+    b.dataset.cols = '1';
+    var kids = Array.prototype.slice.call(b.children);
+    var cur = null, intro = null;
+    var grid = document.createElement('div');
+    grid.className = 'board-grid';
+    kids.forEach(function (k) {
+      if (/^H[12]$/.test(k.tagName)) {
+        cur = document.createElement('div');
+        cur.className = 'board-col';
+        grid.appendChild(cur);
+      } else if (!cur) {
+        if (!intro) { intro = document.createElement('div'); intro.className = 'board-intro'; b.appendChild(intro); }
+        intro.appendChild(k);
+        return;
+      }
+      cur.appendChild(k);
+    });
+    b.appendChild(grid);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
+</script>
