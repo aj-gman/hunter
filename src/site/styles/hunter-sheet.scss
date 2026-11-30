@@ -109,3 +109,22 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .dots.unskilled{margin-left:8px}.dot.crim{border-color:#a86672}.dot.on.crim{background:#a86672}.dots.untrained .dot{border-color:#a86672}span.dot{cursor:default;display:inline-block}
 .aidisc{font-size:12px;color:var(--dim);margin-bottom:10px}
 .aidisc a{color:var(--acc2)}
+
+.derived .f{display:flex;align-items:center;gap:8px;font-size:11px}
+.derived .f input[type=text],.derived .f input[type=number],.derived .autoval{display:inline-block;margin:0;width:3.2em;padding:1px 4px;font:15px/1.35 "EB Garamond",Georgia,serif;color:var(--ink);letter-spacing:0;text-align:left}
+.derived .autoval{padding:2px 5px;width:auto;min-width:1.2em}
+.derived .f.def{flex-wrap:wrap}
+.defpair{display:inline-flex;align-items:center;gap:4px}
+.derived .defpair input[type=number]{width:3.6em}
+.defnote{flex-basis:100%;font-size:10px;color:var(--dim);font-style:italic;text-transform:none;letter-spacing:0}
+.tmcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.tmcols .tmgrid{grid-template-columns:1fr;margin-top:0}
+@media (max-width:900px){.tmcols{grid-template-columns:1fr}}
+
+.condtop .derived{grid-template-columns:1fr;gap:6px}
+.derived .f{justify-content:space-between}
+.derived .f.def{display:grid;grid-template-columns:auto 1fr;row-gap:2px}
+.derived .f.def .defpair{justify-self:end}
+.derived .f.def .defnote{grid-column:1/-1;text-align:right}
+
+.dots.untrained .dot.pen{background:rgba(168,102,114,.5);border-color:#a86672}
