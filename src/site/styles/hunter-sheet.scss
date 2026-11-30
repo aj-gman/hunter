@@ -170,3 +170,6 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .pmsg{font-size:12px;color:#7a2d27;text-align:center;min-height:0}
 @media (prefers-reduced-motion:reduce){.pnote{transition:none}}
 @media print{.clip,.pnote{display:none}}
+
+.twocol.et{align-items:start}
+.grid.g1{grid-template-columns:minmax(0,1fr);gap:6px}
