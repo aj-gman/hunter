@@ -187,3 +187,51 @@ $filetree-width-wide: calc(
         right: 16px;
     }
 }
+
+// Reading mode button: top centre, shown only while at the top of the page
+.sc-reading {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    padding: 6px 16px;
+    border-radius: var(--dg-search-btn-radius, 8px);
+    border: 1px solid var(--background-modifier-border, rgba(255, 255, 255, 0.1));
+    background-color: var(--background-primary);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+
+    &:hover {
+        color: var(--text-normal);
+    }
+
+    &:hover::after {
+        content: attr(data-note);
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: 260px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--background-modifier-border, rgba(255, 255, 255, 0.1));
+        background-color: var(--background-primary);
+        color: var(--text-normal);
+        font-size: 0.8rem;
+        line-height: 1.35;
+        text-align: left;
+        white-space: normal;
+        pointer-events: none;
+    }
+}
+
+@media (min-width: 1001px) {
+    .sc-reading.sc-reading-show {
+        display: block;
+    }
+}
