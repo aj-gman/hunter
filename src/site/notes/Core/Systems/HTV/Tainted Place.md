@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Tainted Place.md","permalink":"/rules/tainted-place/","tags":["#location","#htv"],"dg-note-properties":{"tags":["#location","#htv"]}}
+{"dg-publish":true,"dg-path":"Rules/Tainted Place.md","permalink":"/rules/tainted-place/","dg-note-properties":{}}
 ---
 
 A specific type of #location  in [[Core/Systems/HTV/Hunter The Vigil\|Hunter The Vigil]] #htv.

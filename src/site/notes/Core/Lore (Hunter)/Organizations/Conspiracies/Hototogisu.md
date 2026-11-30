@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Lore/Organizations/Conspiracies/Hototogisu.md","permalink":"/lore/organizations/conspiracies/hototogisu/","tags":["#moldova","#rome","#htv","#endowment"],"dg-note-properties":{"tags":["#moldova","#rome","#htv","#endowment"],"org-type":"[[Core/Lore (Hunter)/Organizations/Conspiracies/Conspiracy]]"}}
+{"dg-publish":true,"dg-path":"Lore/Organizations/Conspiracies/Hototogisu.md","permalink":"/lore/organizations/conspiracies/hototogisu/","tags":["moldova","rome","htv"],"dg-note-properties":{"tags":["moldova","rome","htv"],"org-type":"[[Core/Lore (Hunter)/Organizations/Conspiracies/Conspiracy]]"}}
 ---
 
 A Japanese multinational corporation named after [the cuckoo](https://en.wikipedia.org/wiki/Lesser_cuckoo), specializing in trade, imports and exports, logistics and, to that end, banking. Where there are flowing rivers of resources (money & commodities), [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] is also dipping their toes.

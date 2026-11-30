@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Nest.md","permalink":"/rules/nest/","tags":["#location","#htv"],"dg-note-properties":{"tags":["#location","#htv"]}}
+{"dg-publish":true,"dg-path":"Rules/Nest.md","permalink":"/rules/nest/","dg-note-properties":{}}
 ---
 
 A specific type of #location  in [[Core/Systems/HTV/Hunter The Vigil\|Hunter The Vigil]] #htv.

@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter The Vigil.md","permalink":"/rules/hunter-the-vigil/","tags":["#htv","#endowment","#tactics"],"dg-note-properties":{"tags":["#htv","#endowment","#tactics"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunter The Vigil.md","permalink":"/rules/hunter-the-vigil/","tags":["htv"],"dg-note-properties":{"tags":["htv"]}}
 ---
 
 >[!warning] This page plagiarizes from the original HTV 2e book.
