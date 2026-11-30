@@ -377,34 +377,66 @@
   }
   function dgInk(hex) { var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16); return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? '#111' : '#fff'; }
   function diagramSec() {
-    var D = state.diagram, sel = null, connect = null, drag = null, uid = 0;
+    var D = state.diagram, sel = null, connect = null, drag = null, uid = 0, fresh = false, ptr = { x: 0, y: 0 }, tap = null, prev = null, lastLine = { color: 'white', style: 'solid' };
     var svg = sv('svg', { viewBox: '0 0 ' + DG_W + ' ' + DG_H, class: 'dgsvg', role: 'img', 'aria-label': 'Relationship map' });
-    var bar = el('div', { class: 'dgbar' }), insp = el('div', { class: 'dginsp' }), hint = el('div', { class: 'dghint' });
-    var nm = el('input', { type: 'text', maxlength: '24', placeholder: 'Person or group', 'aria-label': 'New shape name', autocomplete: 'off' });
-    var shSel = el('select', { 'aria-label': 'Shape' }); DG_SHAPES.forEach(function (s) { shSel.appendChild(el('option', { value: s, text: s.charAt(0).toUpperCase() + s.slice(1) })); });
-    var col = el('input', { type: 'color', value: '#4a7c78', 'aria-label': 'Shape colour' });
-    var add = el('button', { type: 'button', class: 'btn small primary', text: '+ Add' });
-    var lnColor = el('select', { 'aria-label': 'Line colour' }); Object.keys(DG_LINE).forEach(function (k) { lnColor.appendChild(el('option', { value: k, text: k.charAt(0).toUpperCase() + k.slice(1) })); });
-    var lnStyle = el('select', { 'aria-label': 'Line style' }); [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']].forEach(function (o) { lnStyle.appendChild(el('option', { value: o[0], text: o[1] })); });
-    var lnBtn = el('button', { type: 'button', class: 'btn small', text: 'Draw line' });
-    bar.appendChild(nm); bar.appendChild(shSel); bar.appendChild(col); bar.appendChild(add);
-    bar.appendChild(el('span', { class: 'dgsep' })); bar.appendChild(lnColor); bar.appendChild(lnStyle); bar.appendChild(lnBtn);
+    var wrap = el('div', { class: 'dgwrap' }), pop = el('div', { class: 'dgpop' }), hint = el('div', { class: 'dghint' });
+    pop.hidden = true; wrap.appendChild(svg); wrap.appendChild(pop);
     function nid() { uid++; return 'n' + Date.now().toString(36) + uid + Math.floor(Math.random() * 1000).toString(36); }
     function byId(id) { for (var i = 0; i < D.nodes.length; i++) if (D.nodes[i].id === id) return D.nodes[i]; return null; }
     function dash(st) { return st === 'dashed' ? '10 7' : st === 'dotted' ? '2 6' : ''; }
     function pt(e) { var r = svg.getBoundingClientRect(); return { x: Math.max(0, Math.min(DG_W, (e.clientX - r.left) * DG_W / r.width)), y: Math.max(0, Math.min(DG_H, (e.clientY - r.top) * DG_H / r.height)) }; }
+    function opt(sel, list, cur) { list.forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === cur) op.selected = true; sel.appendChild(op); }); return sel; }
+    var SHAPE_OPTS = DG_SHAPES.map(function (s) { return [s, s.charAt(0).toUpperCase() + s.slice(1)]; });
+    var COLOR_OPTS = Object.keys(DG_LINE).map(function (k) { return [k, k.charAt(0).toUpperCase() + k.slice(1)]; });
+    var STYLE_OPTS = [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']];
+    function lab(t, c) { var l = el('label', { class: 'dgf' }); l.appendChild(el('span', { text: t })); l.appendChild(c); return l; }
+    function closePop() { pop.hidden = true; fresh = false; }
+    function cancelNew() { if (fresh && sel && sel.type === 'n') { D.nodes = D.nodes.filter(function (x) { return x.id !== sel.id; }); D.links = D.links.filter(function (l) { return l.a !== sel.id && l.b !== sel.id; }); changed(); } sel = null; closePop(); draw(); }
+    function place(x, y) {
+      var r = svg.getBoundingClientRect(), px = x * r.width / DG_W, py = y * r.height / DG_H, w = pop.offsetWidth || 220, h = pop.offsetHeight || 190;
+      var lx = px + 56 + w > r.width ? px - 56 - w : px + 56; pop.style.left = Math.max(4, Math.min(r.width - w - 4, lx)) + 'px'; pop.style.top = Math.max(4, Math.min(r.height - h - 4, py - h / 2)) + 'px';
+    }
+    function openPop() {
+      pop.textContent = ''; pop.hidden = false;
+      var x, y, done = el('button', { type: 'button', class: 'btn small primary', text: 'Done' }), del = el('button', { type: 'button', class: 'btn small danger', text: fresh ? 'Cancel' : 'Delete' }), row = el('div', { class: 'dgrow' }, [done, del]);
+      if (sel.type === 'n') {
+        var n = byId(sel.id); if (!n) return closePop(); x = n.x; y = n.y;
+        var nn = el('input', { type: 'text', maxlength: '24', value: n.name, placeholder: 'Person or group', 'aria-label': 'Name', autocomplete: 'off' });
+        nn.addEventListener('input', function () { n.name = nn.value.slice(0, 24); draw(); changed(); });
+        nn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); finish(); } });
+        var ss = opt(el('select', { 'aria-label': 'Shape' }), SHAPE_OPTS, n.shape); ss.addEventListener('change', function () { n.shape = ss.value; draw(); changed(); });
+        var cc = el('input', { type: 'color', value: n.color, 'aria-label': 'Colour' }); cc.addEventListener('input', function () { n.color = cc.value; draw(); changed(); });
+        pop.appendChild(lab('Name', nn)); pop.appendChild(lab('Shape', ss)); pop.appendChild(lab('Colour', cc)); pop.appendChild(row);
+        del.addEventListener('click', function () { if (fresh) cancelNew(); else { D.nodes = D.nodes.filter(function (q) { return q.id !== n.id; }); D.links = D.links.filter(function (l) { return l.a !== n.id && l.b !== n.id; }); sel = null; closePop(); changed(); draw(); } });
+        place(x, y); setTimeout(function () { nn.focus(); nn.select(); }, 0);
+      } else {
+        var l = D.links[sel.i]; if (!l) return closePop(); var a = byId(l.a), b = byId(l.b); x = (a.x + b.x) / 2; y = (a.y + b.y) / 2;
+        var c2 = opt(el('select', { 'aria-label': 'Line colour' }), COLOR_OPTS, l.color); c2.addEventListener('change', function () { l.color = c2.value; lastLine.color = l.color; draw(); changed(); });
+        var s2 = opt(el('select', { 'aria-label': 'Line style' }), STYLE_OPTS, l.style); s2.addEventListener('change', function () { l.style = s2.value; lastLine.style = l.style; draw(); changed(); });
+        pop.appendChild(lab('Line colour', c2)); pop.appendChild(lab('Line style', s2)); pop.appendChild(el('div', { class: 'dgrow' }, [done, del]));
+        del.textContent = 'Delete line';
+        del.addEventListener('click', function () { D.links.splice(sel.i, 1); sel = null; closePop(); changed(); draw(); });
+        place(x, y);
+      }
+      done.addEventListener('click', finish);
+    }
+    function finish() {
+      if (sel && sel.type === 'n' && fresh) { var n = byId(sel.id); if (n && !n.name.trim()) { n.name = 'Unnamed'; changed(); } }
+      sel = null; closePop(); draw();
+    }
+    function stopConnect() { connect = null; prev = null; hint.textContent = ''; draw(); }
     function draw() {
-      svg.textContent = '';
+      svg.textContent = ''; prev = null;
       svg.appendChild(sv('rect', { x: 0, y: 0, width: DG_W, height: DG_H, class: 'dgbg' }));
       D.links.forEach(function (l, i) {
         var a = byId(l.a), b = byId(l.b); if (!a || !b) return;
         var on = sel && sel.type === 'l' && sel.i === i, g = sv('g', { class: 'dglink' });
-        var hit = sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 18 });
-        var ln = sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: DG_LINE[l.color], 'stroke-width': on ? 5 : 3, 'stroke-dasharray': dash(l.style), 'stroke-linecap': 'round' });
-        g.appendChild(hit); g.appendChild(ln);
-        g.addEventListener('pointerdown', function (e) { e.stopPropagation(); connect = null; sel = { type: 'l', i: i }; refresh(); });
+        g.appendChild(sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 18 }));
+        g.appendChild(sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: DG_LINE[l.color], 'stroke-width': on ? 5 : 3, 'stroke-dasharray': dash(l.style), 'stroke-linecap': 'round' }));
+        g.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (connect) stopConnect(); sel = { type: 'l', i: i }; fresh = false; draw(); openPop(); });
         svg.appendChild(g);
       });
+      if (connect) { var f = byId(connect); if (f) { prev = sv('line', { x1: f.x, y1: f.y, x2: ptr.x, y2: ptr.y, stroke: '#f2f2f2', 'stroke-width': 3, opacity: 0.35, 'stroke-linecap': 'round', 'pointer-events': 'none' }); svg.appendChild(prev); } }
       D.nodes.forEach(function (n) {
         var on = sel && sel.type === 'n' && sel.id === n.id, g = sv('g', { class: 'dgnode' + (connect === n.id ? ' from' : ''), 'data-id': n.id });
         var shape = n.shape === 'circle' ? sv('circle', { cx: n.x, cy: n.y, r: 48 }) : sv('polygon', { points: dgPoints(n.shape, n.x, n.y) });
@@ -413,68 +445,55 @@
         t.textContent = n.name;
         g.appendChild(shape); g.appendChild(t);
         g.addEventListener('pointerdown', function (e) {
-          e.stopPropagation(); e.preventDefault();
-          if (connect && connect !== n.id) {
-            var a = connect; connect = null; lnBtn.classList.remove('primary');
-            var dup = D.links.filter(function (l) { return (l.a === a && l.b === n.id) || (l.a === n.id && l.b === a); })[0];
-            if (dup) { dup.color = lnColor.value; dup.style = lnStyle.value; sel = { type: 'l', i: D.links.indexOf(dup) }; }
-            else if (D.links.length < 150 && jsonSize(state) < SAVE_MAX - 1000) { D.links.push({ a: a, b: n.id, color: lnColor.value, style: lnStyle.value }); sel = { type: 'l', i: D.links.length - 1 }; }
-            changed(); refresh(); return;
+          e.stopPropagation(); e.preventDefault(); var p = pt(e), now = Date.now();
+          if (connect) {
+            if (connect === n.id) return;
+            var a = connect, dup = D.links.filter(function (l) { return (l.a === a && l.b === n.id) || (l.a === n.id && l.b === a); })[0];
+            if (!dup && (D.links.length >= 150 || jsonSize(state) > SAVE_MAX - 1000)) { hint.textContent = 'No room for more lines (the character is at the cloud-save size limit or 150 lines).'; connect = null; draw(); return; }
+            if (!dup) { dup = { a: a, b: n.id, color: lastLine.color, style: lastLine.style }; D.links.push(dup); changed(); }
+            connect = null; hint.textContent = ''; sel = { type: 'l', i: D.links.indexOf(dup) }; fresh = false; draw(); openPop(); return;
           }
-          if (connect === n.id) { connect = null; lnBtn.classList.remove('primary'); refresh(); return; }
-          sel = { type: 'n', id: n.id }; var p = pt(e); drag = { id: n.id, dx: n.x - p.x, dy: n.y - p.y, moved: false };
+          if (tap && tap.id === n.id && now - tap.t < 400) { // double click / double tap on a shape: start a line from it
+            tap = null; closePop(); sel = null; connect = n.id; ptr = p; hint.textContent = 'Click another shape to connect. Esc or click empty space to cancel.'; draw(); return;
+          }
+          tap = { id: n.id, t: now };
+          sel = { type: 'n', id: n.id }; fresh = false; closePop(); drag = { id: n.id, dx: n.x - p.x, dy: n.y - p.y, moved: false };
           try { svg.setPointerCapture(e.pointerId); } catch (x) {}
-          refresh();
+          draw();
         });
         svg.appendChild(g);
       });
     }
     svg.addEventListener('pointermove', function (e) {
-      if (!drag) return; var n = byId(drag.id); if (!n) return; var p = pt(e);
+      var p = pt(e);
+      if (connect) { ptr = p; if (prev) { prev.setAttribute('x2', p.x); prev.setAttribute('y2', p.y); } return; }
+      if (!drag) return; var n = byId(drag.id); if (!n) return;
       n.x = Math.round(Math.max(50, Math.min(DG_W - 50, p.x + drag.dx))); n.y = Math.round(Math.max(50, Math.min(DG_H - 50, p.y + drag.dy))); drag.moved = true; draw();
     });
-    function endDrag() { if (drag && drag.moved) changed(); drag = null; }
+    function endDrag() { if (drag) { if (drag.moved) changed(); else if (sel && sel.type === 'n') { var d0 = drag; setTimeout(function () { if (tap && tap.id === d0.id && !connect && sel && sel.id === d0.id) openPop(); }, 0); } } drag = null; }
     svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
-    svg.addEventListener('pointerdown', function () { sel = null; connect = null; lnBtn.classList.remove('primary'); refresh(); });
-    function inspector() {
-      insp.textContent = '';
-      if (!sel) { insp.appendChild(el('span', { class: 'dgmuted', text: 'Select a shape or a line to edit it. Drag shapes to move them.' })); return; }
-      if (sel.type === 'n') {
-        var n = byId(sel.id); if (!n) { sel = null; return inspector(); }
-        var nn = el('input', { type: 'text', maxlength: '24', value: n.name, 'aria-label': 'Shape name', autocomplete: 'off' }); nn.addEventListener('input', function () { n.name = nn.value.slice(0, 24); draw(); changed(); });
-        var ss = el('select', { 'aria-label': 'Shape' }); DG_SHAPES.forEach(function (s) { var o = el('option', { value: s, text: s.charAt(0).toUpperCase() + s.slice(1) }); if (s === n.shape) o.selected = true; ss.appendChild(o); });
-        ss.addEventListener('change', function () { n.shape = ss.value; draw(); changed(); });
-        var cc = el('input', { type: 'color', value: n.color, 'aria-label': 'Shape colour' }); cc.addEventListener('input', function () { n.color = cc.value; draw(); changed(); });
-        var del = el('button', { type: 'button', class: 'btn small danger', text: 'Delete shape' });
-        del.addEventListener('click', function () { D.nodes = D.nodes.filter(function (x) { return x.id !== n.id; }); D.links = D.links.filter(function (l) { return l.a !== n.id && l.b !== n.id; }); sel = null; changed(); refresh(); });
-        [nn, ss, cc, del].forEach(function (x) { insp.appendChild(x); });
-      } else {
-        var l = D.links[sel.i]; if (!l) { sel = null; return inspector(); }
-        var c2 = el('select', { 'aria-label': 'Line colour' }); Object.keys(DG_LINE).forEach(function (k) { var o = el('option', { value: k, text: k.charAt(0).toUpperCase() + k.slice(1) }); if (k === l.color) o.selected = true; c2.appendChild(o); });
-        c2.addEventListener('change', function () { l.color = c2.value; draw(); changed(); });
-        var s2 = el('select', { 'aria-label': 'Line style' }); [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === l.style) op.selected = true; s2.appendChild(op); });
-        s2.addEventListener('change', function () { l.style = s2.value; draw(); changed(); });
-        var d2 = el('button', { type: 'button', class: 'btn small danger', text: 'Delete line' });
-        d2.addEventListener('click', function () { D.links.splice(sel.i, 1); sel = null; changed(); refresh(); });
-        [c2, s2, d2].forEach(function (x) { insp.appendChild(x); });
+    svg.addEventListener('pointerdown', function (e) {
+      var p = pt(e), now = Date.now();
+      if (connect) { stopConnect(); return; }
+      if (fresh) { finish(); }
+      var dbl = tap && tap.id === null && now - tap.t < 400 && Math.abs(tap.x - p.x) < 30 && Math.abs(tap.y - p.y) < 30;
+      sel = null; closePop();
+      if (dbl) { // double click on empty space: new grey shape with a popup for its details
+        tap = null;
+        if (D.nodes.length >= 60) { hint.textContent = 'At most 60 shapes.'; draw(); return; }
+        if (jsonSize(state) > SAVE_MAX - 1000) { hint.textContent = 'The character is at the cloud-save size limit (the portrait takes most of it). Use a smaller picture to add more.'; draw(); return; }
+        var n = { id: nid(), name: '', shape: 'circle', color: '#808080', x: Math.round(Math.max(50, Math.min(DG_W - 50, p.x))), y: Math.round(Math.max(50, Math.min(DG_H - 50, p.y))) };
+        D.nodes.push(n); sel = { type: 'n', id: n.id }; fresh = true; changed(); draw(); openPop(); return;
       }
-    }
-    function refresh() { draw(); inspector(); hint.textContent = connect ? 'Click a second shape to finish the line.' : ''; }
-    function addNode() {
-      var name = nm.value.trim(); if (!name || D.nodes.length >= 60) return;
-      if (jsonSize(state) > SAVE_MAX - 1000) { hint.textContent = 'The character is at the cloud-save size limit (the portrait takes most of it). Use a smaller picture to add more.'; return; }
-      var k = D.nodes.length, n = { id: nid(), name: name.slice(0, 24), shape: shSel.value, color: col.value, x: 110 + (k % 6) * 120, y: 100 + (Math.floor(k / 6) % 4) * 130 + (k % 2) * 25 };
-      D.nodes.push(n); nm.value = ''; sel = { type: 'n', id: n.id }; changed(); refresh(); nm.focus();
-    }
-    add.addEventListener('click', addNode);
-    nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addNode(); } });
-    lnBtn.addEventListener('click', function () {
-      if (connect) { connect = null; lnBtn.classList.remove('primary'); refresh(); return; }
-      if (sel && sel.type === 'n') { connect = sel.id; lnBtn.classList.add('primary'); refresh(); }
-      else { hint.textContent = 'Select a shape first, then press Draw line and click the shape to connect to.'; }
+      tap = { id: null, t: now, x: p.x, y: p.y }; hint.textContent = ''; draw();
     });
-    refresh();
-    return sec('Relationship map', [bar, svg, el('div', { class: 'dgfoot' }, [insp, hint])], 'dgsec');
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !svg.isConnected) return;
+      if (connect) stopConnect(); else if (fresh) cancelNew(); else if (!pop.hidden) { sel = null; closePop(); draw(); }
+    });
+    draw();
+    hint.textContent = '';
+    return sec('Relationship map', [wrap, el('div', { class: 'dgfoot' }, [el('span', { class: 'dgmuted', text: 'Double-click empty space to add a shape. Double-click a shape, then click another, to draw a line. Click a shape or line to edit it. Drag shapes to move them.' }), hint])], 'dgsec');
   }
 
   // ---------- build ----------
