@@ -88,5 +88,6 @@ permalink: "notes/{{ page.fileSlug | slugify }}/"
     {% endif %}
     {% include "components/basesScript.njk" %}
     {% include "components/excalidrawScript.njk" %}
+    {% if sheet %}{% include "components/user/polaroidScript.njk" %}{% endif %}
   </body>
 </html>
