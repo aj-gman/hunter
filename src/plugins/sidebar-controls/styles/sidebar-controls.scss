@@ -105,6 +105,13 @@ $sc-panel-out: opacity 0.35s ease-in-out, transform 0.35s ease-in-out, visibilit
         transition: $sc-panel-in;
     }
 
+    // After the fade-out the panel leaves the layout (display: none), as it did
+    // before the easing: resizable-panes counts any panel that still has a box
+    // and would keep reserving its room, so the content could not expand.
+    html.sc-files-collapsed.sc-settled .filetree-wrapper {
+        display: none !important;
+    }
+
     html.sc-files-collapsed {
         .sc-corners .sc-toggle-files {
             left: 16px;
@@ -180,6 +187,10 @@ $sc-panel-out: opacity 0.35s ease-in-out, transform 0.35s ease-in-out, visibilit
 
     .sidebar {
         transition: $sc-panel-in;
+    }
+
+    html.sc-sidebar-collapsed.sc-settled .sidebar {
+        display: none !important;
     }
 
     html.sc-sidebar-collapsed .sidebar {
