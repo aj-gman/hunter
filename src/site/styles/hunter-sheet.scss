@@ -190,3 +190,6 @@ table.t.cards td::before{content:attr(data-label);display:block;font:400 10px "M
 table.t.cards td:first-child,table.t.cards td[data-label="Notes"],table.t.cards td:last-child{grid-column:1/-1}
 table.t.cards td:last-child{justify-self:end}
 @media (max-width:900px){.gear3{grid-template-columns:1fr}}
+
+/* Page 4: Safehouse */
+.maprow{margin-bottom:10px}.maplink{display:inline-block;text-decoration:none}
