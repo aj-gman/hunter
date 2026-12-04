@@ -32,6 +32,7 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .xpstrip{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end}
 .xpstrip .beatgrp{display:flex;align-items:center;gap:6px}
 .xpstrip .f{margin:0}
+.asprow{display:flex;align-items:center;gap:10px;margin-top:6px}.asprow input{flex:1;min-width:0}.asp-done{padding:2px 10px}.asp-done:disabled{opacity:.4;cursor:default}.asp-q{margin:0 0 8px;max-width:320px}
 .help{width:18px;height:18px;margin:0 4px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:var(--acc2);font:700 12px/1 Georgia,serif;cursor:pointer;vertical-align:middle}.help:hover{border-color:var(--acc2)}
 .minitab{position:fixed;right:16px;bottom:16px;z-index:55;width:min(520px,calc(100vw - 32px));height:70vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--acc);box-shadow:0 8px 28px rgba(0,0,0,.6)}.minitab[hidden]{display:none}
 .mt-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#101413;border-bottom:1px solid var(--acc);font:400 13px "Marcellus SC",Georgia,serif;letter-spacing:2px;color:var(--acc2)}
