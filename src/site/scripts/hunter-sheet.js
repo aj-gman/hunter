@@ -10,6 +10,7 @@
   var HEADER = [['name', 'Name'], ['virtue', 'Virtue'], ['cell', 'Cell'], ['player', 'Player'], ['vice', 'Vice'], ['compact', 'Compact'], ['chronicle', 'Chronicle'], ['concept', 'Concept'], ['conspiracy', 'Conspiracy']];
   var SITE = '/hunter';
   // Header labels that link to their lore pages, and the fixed chronicle link.
+  var ADVANCEMENT_URL = SITE + '/rules/advancement/';
   var HEADER_LINKS = { cell: '/lore/organizations/cells/cell/', compact: '/lore/organizations/compacts/compact/', conspiracy: '/lore/organizations/conspiracies/conspiracy/' };
   var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
   // Tactic pages offered by the Tactics dropdown (interim list, identified by their #tactics tag).
@@ -25,8 +26,8 @@
 
   var state = {};
   function blank() {
-    var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
-      health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
+    var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: ['', '', ''], aspirationDots: [0, 0, 0], conditions: [], touchstones: [], code: [],
+      health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, defenseAttacked: 0,
       endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
@@ -97,8 +98,11 @@
     if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
       return { name: str(x && x.name), pool: str(x && x.pool), desc: str(x && x.desc) };
     }).filter(function (t) { return t.name || t.pool || t.desc; });
-    // Aspirations and touchstones: one entry per line, any length, trailing blank lines dropped.
-    ['aspirations', 'touchstones'].forEach(function (key) {
+    // Touchstones: one entry per line, any length, trailing blank lines dropped.
+    // Aspirations: exactly three single-line rows, each with 0-5 dots; extra lines in older saves are dropped.
+    s.aspirations = [0, 1, 2].map(function (i) { return Array.isArray(d.aspirations) ? str(d.aspirations[i]).replace(/\s*[\r\n]+\s*/g, ' ') : ''; });
+    s.aspirationDots = [0, 1, 2].map(function (i) { return num(Array.isArray(d.aspirationDots) ? d.aspirationDots[i] : 0, 0, 5); });
+    ['touchstones'].forEach(function (key) {
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(str);
       while (s[key].length && s[key][s[key].length - 1] === '') s[key].pop();
@@ -113,7 +117,7 @@
     if (d.integrity) { s.integrity.value = Math.max(1, num(d.integrity.value, 1, 10)); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
     if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
-    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
+    s.beats = num(d.beats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
     s.portrait = typeof d.portrait === 'string' && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 666000 ? d.portrait : '';
@@ -199,6 +203,49 @@
     paintDots(wrap, get()); return wrap;
   }
   function paintDots(wrap, v) { Array.prototype.forEach.call(wrap.children, function (b, i) { var on = i < v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+  // ---------- minitab ----------
+  // A small floating panel that shows a page of this site, always in the site's reading mode.
+  // Reading mode is the two sidebar-collapsed classes of the sidebar-controls plugin, applied
+  // inside the same-origin frame only (never saved), with the plugin's own buttons hidden there.
+  var minitabEl = null;
+  function applyReadingMode(frame) {
+    try {
+      var doc = frame.contentDocument, root = doc.documentElement;
+      root.classList.add('sc-files-collapsed', 'sc-sidebar-collapsed', 'sc-settled');
+      if (!doc.getElementById('minitab-reading')) {
+        var st = doc.createElement('style');
+        st.id = 'minitab-reading';
+        st.textContent = '.sc-reading,.sc-corners,.sc-toggle{display:none!important}';
+        doc.head.appendChild(st);
+      }
+      frame.contentWindow.dispatchEvent(new Event('resize'));
+    } catch (e) { /* cross-origin page: shown as is */ }
+  }
+  function closeMinitab() { if (minitabEl) minitabEl.hidden = true; }
+  function openMinitab(title, url) {
+    if (!minitabEl) {
+      var frame = el('iframe', { class: 'mt-frame', title: title });
+      frame.addEventListener('load', function () { applyReadingMode(frame); });
+      var close = el('button', { type: 'button', class: 'mt-close', 'aria-label': 'Close', text: '\u00d7' });
+      close.addEventListener('click', closeMinitab);
+      minitabEl = el('div', { class: 'minitab', role: 'dialog', 'aria-label': title }, [el('div', { class: 'mt-bar' }, [el('span', { class: 'mt-title', text: title }), close]), frame]);
+      minitabEl.hidden = true;
+      document.body.appendChild(minitabEl);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !minitabEl.hidden) closeMinitab(); });
+    }
+    var f = minitabEl.querySelector('.mt-frame');
+    minitabEl.querySelector('.mt-title').textContent = title;
+    minitabEl.setAttribute('aria-label', title);
+    f.title = title;
+    if (f.getAttribute('src') !== url) f.setAttribute('src', url); else applyReadingMode(f);
+    minitabEl.hidden = false;
+  }
+  function helpBtn(what, title, url) {
+    var b = el('button', { type: 'button', class: 'help', 'aria-label': 'About ' + what + ': open ' + title, title: 'Open ' + title, text: '?' });
+    b.addEventListener('click', function () { openMinitab(title, url); });
+    return b;
+  }
+
   function field(label, input) { var l = el('label', { class: 'f' }); l.appendChild(document.createTextNode(label)); l.appendChild(input); return l; }
 
   // ---------- derived values ----------
@@ -499,17 +546,14 @@
   // ---------- build ----------
   function build() {
     var root = document.getElementById('sheet'); root.textContent = ''; refreshers = [];
-    // Aspirations column: sits in the header's upper-right (annotated request).
-    var aspCol = el('div', { class: 'aspcol' });
-    aspCol.appendChild(el('h3', { text: 'Aspirations' }));
-    aspCol.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
-    aspCol.appendChild(el('h3', { text: 'Touchstones' }));
-    aspCol.appendChild(lines(function () { return state.touchstones; }, function (v) { state.touchstones = v; }, { rows: 2, placeholder: 'One per line', 'aria-label': 'Touchstones, one per line' }));
+    // The header's Touchstones box is gone; touchstones now live per Integrity level (Touchstones toggle next to Integrity). Old saved touchstones text is kept in the data, not shown.
     // Experience/Beats strip under the identity fields; each label sits directly beside its pips.
     var xpstrip = el('div', { class: 'xpstrip' });
     var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
-    xpstrip.appendChild(field('Experience', expInp));
-    [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
+    var expF = field('Experience', expInp);
+    expF.insertBefore(helpBtn('Experience', 'Advancement', ADVANCEMENT_URL), expInp);
+    xpstrip.appendChild(expF);
+    [['beats', 'Beats']].forEach(function (b) {
       var bx = el('span', { class: 'boxes' });
       function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
       p(); refreshers.push(p);
@@ -527,8 +571,8 @@
       if (HEADER_LINKS[h[0]]) { hdr.appendChild(el('div', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + HEADER_LINKS[h[0]], text: h[1] }), inp])); return; }
       hdr.appendChild(field(h[1], inp));
     });
-    var hdrSec = sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]);
-    hdrSec.classList.add('hdrsec'); root.appendChild(hdrSec); portraitNote(hdrSec);
+    var hdrSec = sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr])])]);
+    hdrSec.classList.add('hdrsec'); portraitNote(hdrSec);
 
     // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
@@ -554,6 +598,46 @@
       attr.appendChild(col);
     })(c);
     var asSec = sec('Attributes & Skills', [attr]);
+    // Aspirations: three single-line rows with 0-5 dots; the check button asks whether it was completed.
+    // Yes adds the dots straight to Experience (cap 99); either answer empties the row.
+    function awardExperience(n) {
+      if (n <= 0) return;
+      state.stats.experience = String(num((parseInt(state.stats.experience, 10) || 0) + n, 0, 99)); expInp.value = state.stats.experience;
+    }
+    var aspModal = null, aspIndex = -1, aspRows = [];
+    function closeAspModal() { if (aspModal) aspModal.classList.remove('on'); aspIndex = -1; }
+    function askAspiration(i) {
+      if (!aspModal) {
+        var q = el('p', { class: 'asp-q' }), yes = el('button', { type: 'button', class: 'btn primary', text: 'Yes' }), no = el('button', { type: 'button', class: 'btn', text: 'No' });
+        function finish(award) {
+          var i2 = aspIndex; if (i2 < 0) return;
+          if (award) awardExperience(state.aspirationDots[i2]);
+          state.aspirations[i2] = ''; state.aspirationDots[i2] = 0;
+          closeAspModal(); aspRows.forEach(function (r) { r(); }); refresh(); changed();
+        }
+        yes.addEventListener('click', function () { finish(true); });
+        no.addEventListener('click', function () { finish(false); });
+        aspModal = el('div', { class: 'modal', id: 'asp-modal', role: 'dialog', 'aria-modal': 'true' }, [el('div', { class: 'dialog' }, [el('h2', { text: 'Aspiration' }), q, el('div', { class: 'actions' }, [yes, no])])]);
+        aspModal.addEventListener('click', function (e) { if (e.target === aspModal) closeAspModal(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aspModal.classList.contains('on')) closeAspModal(); });
+        document.body.appendChild(aspModal);
+      }
+      aspIndex = i;
+      aspModal.querySelector('.asp-q').textContent = 'Did you complete "' + state.aspirations[i] + '"? Yes awards ' + state.aspirationDots[i] + ' Experience. No just empties it.';
+      aspModal.classList.add('on');
+      aspModal.querySelector('.btn.primary').focus();
+    }
+    aspRows = [];
+    var aspSec = sec('Aspirations', [0, 1, 2].map(function (i) {
+      var inp = text(function () { return state.aspirations[i]; }, function (v) { state.aspirations[i] = v; sync(); }, { 'aria-label': 'Aspiration ' + (i + 1), placeholder: 'Aspiration', maxlength: '120' });
+      var dd = dots(5, function () { return state.aspirationDots[i]; }, function (v) { state.aspirationDots[i] = v; }, 'Aspiration ' + (i + 1) + ' dots');
+      var done = el('button', { type: 'button', class: 'btn small asp-done', text: '\u2713', title: 'Mark as completed or dropped', 'aria-label': 'Resolve aspiration ' + (i + 1) });
+      function sync() { done.disabled = !String(state.aspirations[i] || '').trim(); }
+      done.addEventListener('click', function () { askAspiration(i); });
+      aspRows.push(function () { inp.value = state.aspirations[i]; paintDots(dd, state.aspirationDots[i]); sync(); });
+      sync();
+      return el('div', { class: 'asprow' }, [inp, dd, done]);
+    }));
 
 
     var other = el('section', { class: 'sec' }, [el('h2', { text: 'Trademarks' })]);
@@ -684,10 +768,10 @@
     other.appendChild(tmCol);
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
-    var hwCol = el('div', { class: 'hwcol' });
+    var hwCol = el('div', { class: 'hwrow' }), hCol = el('div', { class: 'hwcol' }), wCol = el('div', { class: 'hwcol' }); hwCol.appendChild(hCol); hwCol.appendChild(wCol);
     // health
-    hwCol.appendChild(el('h3', { text: 'Health' }));
-    var hb = el('div', { class: 'boxes' }); hwCol.appendChild(hb);
+    hCol.appendChild(el('h3', { text: 'Health' }));
+    var hb = el('div', { class: 'boxes' }); hCol.appendChild(hb);
     var GLYPH = ['', '/', 'X', '*'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
     function paintHealth() {
       var d = derived(); hb.textContent = '';
@@ -699,11 +783,11 @@
       })(i);
     }
     refreshers.push(paintHealth);
-    var hhint = el('div', { class: 'hint' }, [document.createTextNode('Click a box:'), el('br'), document.createTextNode('bashing /, lethal X, aggravated *.')]);
-    hwCol.appendChild(hhint);
+    var hhint = el('div', { class: 'hint' }, [document.createTextNode('bashing /, lethal X, aggravated *.')]);
+    hCol.appendChild(hhint);
     // willpower
-    hwCol.appendChild(el('h3', { text: 'Willpower' }));
-    var wd = el('div', { class: 'boxes' }); hwCol.appendChild(wd);
+    wCol.appendChild(el('h3', { text: 'Willpower' }));
+    var wd = el('div', { class: 'boxes' }); wCol.appendChild(wd);
     function paintWill() {
       var d = derived(); wd.textContent = ''; state.willpowerSpent = Math.min(state.willpowerSpent, d.willpower);
       for (var i = 0; i < d.willpower; i++) (function (i) {
@@ -715,7 +799,7 @@
     }
     refreshers.push(paintWill);
     var risk = el('input', { type: 'checkbox', class: 'spec', 'aria-label': 'Willpower risked' }); risk.checked = state.willpowerRisked; risk.addEventListener('change', function () { state.willpowerRisked = risk.checked; changed(); });
-    hwCol.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: 'Risked' }), risk]));
+    wCol.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: 'Risked' }), risk]));
     // derived stats: Speed, Defense and Initiative Mod are shown as their auto values; Size, Armor stay fillable
     var der = el('div', { class: 'derived' });
     var autos = {};
@@ -734,44 +818,45 @@
     defLab.appendChild(el('div', { class: 'defnote', text: 'current defense after being attacked' }));
     der.appendChild(defLab);
     refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = d.defense; defNow.value = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
-    right.appendChild(el('div', { class: 'condtop' }, [hwCol, der]));
-    // conditions
-    right.appendChild(el('h3', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]));
-    right.appendChild(strRows(state.conditions, '+ Add Condition', 'Condition'));
+    right.appendChild(el('div', { class: 'condtop' }, [der]));
     // integrity
     right.appendChild(el('h3', { text: 'Integrity' }));
-    // compact: a single 1-10 value with - / + and only the touchstone notes that are filled in; the full 10-level track is under "Edit levels"
+    // compact: a single 1-10 value with - / + and only the touchstone notes that are filled in; the "Touchstones" toggle shows the notes for the current level and the two below it, beside the controls
     var integVal = el('span', { class: 'integval', 'aria-live': 'polite' });
     var integMinus = el('button', { type: 'button', class: 'btn small', text: '\u2212', 'aria-label': 'Lower Integrity' });
     var integPlus = el('button', { type: 'button', class: 'btn small', text: '+', 'aria-label': 'Raise Integrity' });
     var integNotes = el('ul', { class: 'integnotes' });
-    function setInteg(v) { state.integrity.value = Math.max(1, Math.min(10, v)); paintInteg(); changed(); }
+    function setInteg(v) { state.integrity.value = Math.max(1, Math.min(10, v)); buildWindow(); paintInteg(); changed(); }
     integMinus.addEventListener('click', function () { setInteg(state.integrity.value - 1); });
     integPlus.addEventListener('click', function () { setInteg(state.integrity.value + 1); });
-    right.appendChild(el('div', { class: 'integbar' }, [integMinus, integVal, el('span', { class: 'of', text: '/ 10' }), integPlus]));
-    right.appendChild(integNotes);
     var integ = el('div', { class: 'integ' });
-    var integDet = el('details', { class: 'integedit' }, [el('summary', { text: 'Edit levels' }), integ]); right.appendChild(integDet);
-    for (var n = 10; n >= 1; n--) (function (n) {
-      var d = el('button', { type: 'button', class: 'dot', 'aria-label': 'Integrity ' + n });
-      d.addEventListener('click', function () { setInteg(n); });
-      d.dataset.n = n;
-      var noteInp = text(function () { return state.integrity.notes[n]; }, function (v) { state.integrity.notes[n] = v; paintInteg(); }, { 'aria-label': 'Integrity ' + n + ' note' });
-      integ.appendChild(el('div', { class: 'row' }, [el('span', { class: 'n', text: n }), el('span', { class: 'dots' }, [d]), noteInp]));
-    })(n);
+    integ.hidden = true;
+    var integTog = el('button', { type: 'button', class: 'btn small integtog', text: 'Touchstones', 'aria-expanded': 'false' });
+    integTog.addEventListener('click', function () { integ.hidden = !integ.hidden; integTog.setAttribute('aria-expanded', integ.hidden ? 'false' : 'true'); integTog.classList.toggle('open', !integ.hidden); });
+    right.appendChild(el('div', { class: 'integbar' }, [el('div', { class: 'integctl' }, [integMinus, integVal, el('span', { class: 'of', text: '/ 10' }), integPlus]), integTog]));
+    right.appendChild(integ);
+    right.appendChild(integNotes);
+    // the touchstone window: the current level and the two below it, each with an empty note to fill in
+    function buildWindow() {
+      integ.textContent = '';
+      for (var n = state.integrity.value; n >= Math.max(1, state.integrity.value - 2); n--) (function (n) {
+        var noteInp = text(function () { return state.integrity.notes[n]; }, function (v) { state.integrity.notes[n] = v; paintInteg(); }, { 'aria-label': 'Integrity ' + n + ' touchstone' });
+        integ.appendChild(el('div', { class: 'row' }, [el('span', { class: 'n', text: n }), noteInp]));
+      })(n);
+    }
     function paintInteg() {
-      Array.prototype.forEach.call(integ.querySelectorAll('.dot'), function (d) { var on = +d.dataset.n <= state.integrity.value; d.classList.toggle('on', on); d.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       integVal.textContent = state.integrity.value;
       integNotes.textContent = '';
       for (var k = 10; k >= 1; k--) if (state.integrity.notes[k]) integNotes.appendChild(el('li', { text: k + ': ' + state.integrity.notes[k] }));
     }
-    paintInteg();
-    // The Code sits directly under Integrity: individual Precepts added with + Add Precept
+    buildWindow(); paintInteg();
+    // Order under Integrity: The Code, then Conditions
     right.appendChild(el('h3', { text: 'The Code' }));
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
+    var condSec = el('section', { class: 'sec' }, [el('h2', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]), strRows(state.conditions, '+ Add Condition', 'Condition')]);
+    var vitSec = el('section', { class: 'sec vitsec' }, [el('div', { class: 'vitrow' }, [xpstrip, hwCol])]);
 
-    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec]), right]));
-    root.appendChild(other);
+    var p1top = el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [hdrSec, vitSec, asSec, other]), el('div', { class: 'vstack' }, [aspSec, condSec, right])]); root.appendChild(p1top);
 
     // endowments: start empty, + adds a row, x removes it
     var endow = el('div', { class: 'grid g1' });
@@ -854,7 +939,7 @@
       : el('button', { type: 'button', class: 'btn maplink', disabled: 'disabled', title: 'No safehouse on the map yet', text: 'Open the safehouse on the map' });
     var shSec = sec('Safehouse', [el('div', { class: 'maprow' }, [mapLink, SAFEHOUSE_MAP_PIN ? el('span') : el('span', { class: 'mapnote', text: 'No safehouse yet' })]), area(function () { return state.safehouseText; }, function (v) { state.safehouseText = v; }, { rows: 16, 'aria-label': 'Safehouse description' })]);
     var p4 = el('div', { class: 'p4grid' }, [shSec, diagramSec()]);
-    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(other) + 1;
+    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(p1top) + 1;
     var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut)), pg3 = el('div', { class: 'page', id: 'page-3' }, [p3]), pg4 = el('div', { class: 'page', id: 'page-4' }, [p4]);
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
     [['Substance', pg1], ['Tactics & Gear', pg2], ['Identity', pg3], ['Exterior', pg4]].forEach(function (t, i) {
