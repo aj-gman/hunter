@@ -599,12 +599,10 @@
     })(c);
     var asSec = sec('Attributes & Skills', [attr]);
     // Aspirations: three single-line rows with 0-5 dots; the check button asks whether it was completed.
-    // Yes awards the dots as Beats (5 Beats convert to 1 Experience, the rest stays on the tracker); either answer empties the row.
-    function awardBeats(n) {
+    // Yes adds the dots straight to Experience (cap 99); either answer empties the row.
+    function awardExperience(n) {
       if (n <= 0) return;
-      var total = state.beats + n;
-      if (total >= 5) { state.stats.experience = String(num((parseInt(state.stats.experience, 10) || 0) + 1, 0, 99)); expInp.value = state.stats.experience; total -= 5; }
-      state.beats = total;
+      state.stats.experience = String(num((parseInt(state.stats.experience, 10) || 0) + n, 0, 99)); expInp.value = state.stats.experience;
     }
     var aspModal = null, aspIndex = -1, aspRows = [];
     function closeAspModal() { if (aspModal) aspModal.classList.remove('on'); aspIndex = -1; }
@@ -613,7 +611,7 @@
         var q = el('p', { class: 'asp-q' }), yes = el('button', { type: 'button', class: 'btn primary', text: 'Yes' }), no = el('button', { type: 'button', class: 'btn', text: 'No' });
         function finish(award) {
           var i2 = aspIndex; if (i2 < 0) return;
-          if (award) awardBeats(state.aspirationDots[i2]);
+          if (award) awardExperience(state.aspirationDots[i2]);
           state.aspirations[i2] = ''; state.aspirationDots[i2] = 0;
           closeAspModal(); aspRows.forEach(function (r) { r(); }); refresh(); changed();
         }
@@ -625,7 +623,7 @@
         document.body.appendChild(aspModal);
       }
       aspIndex = i;
-      aspModal.querySelector('.asp-q').textContent = 'Did you complete "' + state.aspirations[i] + '"? Yes awards ' + state.aspirationDots[i] + ' Beat' + (state.aspirationDots[i] === 1 ? '' : 's') + '. No just empties it.';
+      aspModal.querySelector('.asp-q').textContent = 'Did you complete "' + state.aspirations[i] + '"? Yes awards ' + state.aspirationDots[i] + ' Experience. No just empties it.';
       aspModal.classList.add('on');
       aspModal.querySelector('.btn.primary').focus();
     }
