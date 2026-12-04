@@ -468,8 +468,11 @@ function generateBoardMarkup() {
     let cls;
     if (t.startsWith("polaroid")) {
       inner =
-        `<span class="${pinCls}"></span><span class="photo">${SIL}` +
-        `<span class="init">${escHtml(n.title[0].toUpperCase())}</span></span>` +
+        `<span class="${pinCls}"></span><span class="photo">` +
+        (t.includes("hub")
+          ? `<img class="hubimg" src="${SITE_BASE}/img/1-hunter-hub-skull.png" alt="" />`
+          : `${SIL}<span class="init">${escHtml(n.title[0].toUpperCase())}</span>`) +
+        `</span>` +
         `<span class="cap">${title}</span>`;
       cls = "card polaroid" + (t.includes("hub") ? " hub" : "");
     } else if (t.startsWith("doc")) {
