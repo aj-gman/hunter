@@ -10,7 +10,7 @@
   var HEADER = [['name', 'Name'], ['virtue', 'Virtue'], ['cell', 'Cell'], ['player', 'Player'], ['vice', 'Vice'], ['compact', 'Compact'], ['chronicle', 'Chronicle'], ['concept', 'Concept'], ['conspiracy', 'Conspiracy']];
   var SITE = '/hunter';
   // Header labels that link to their lore pages, and the fixed chronicle link.
-  var ADVANCEMENT_LINK = '/rules/advancement/';
+  var ADVANCEMENT_URL = SITE + '/rules/advancement/';
   var HEADER_LINKS = { cell: '/lore/organizations/cells/cell/', compact: '/lore/organizations/compacts/compact/', conspiracy: '/lore/organizations/conspiracies/conspiracy/' };
   var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
   // Tactic pages offered by the Tactics dropdown (interim list, identified by their #tactics tag).
@@ -200,6 +200,49 @@
     paintDots(wrap, get()); return wrap;
   }
   function paintDots(wrap, v) { Array.prototype.forEach.call(wrap.children, function (b, i) { var on = i < v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+  // ---------- minitab ----------
+  // A small floating panel that shows a page of this site, always in the site's reading mode.
+  // Reading mode is the two sidebar-collapsed classes of the sidebar-controls plugin, applied
+  // inside the same-origin frame only (never saved), with the plugin's own buttons hidden there.
+  var minitabEl = null;
+  function applyReadingMode(frame) {
+    try {
+      var doc = frame.contentDocument, root = doc.documentElement;
+      root.classList.add('sc-files-collapsed', 'sc-sidebar-collapsed', 'sc-settled');
+      if (!doc.getElementById('minitab-reading')) {
+        var st = doc.createElement('style');
+        st.id = 'minitab-reading';
+        st.textContent = '.sc-reading,.sc-corners,.sc-toggle{display:none!important}';
+        doc.head.appendChild(st);
+      }
+      frame.contentWindow.dispatchEvent(new Event('resize'));
+    } catch (e) { /* cross-origin page: shown as is */ }
+  }
+  function closeMinitab() { if (minitabEl) minitabEl.hidden = true; }
+  function openMinitab(title, url) {
+    if (!minitabEl) {
+      var frame = el('iframe', { class: 'mt-frame', title: title });
+      frame.addEventListener('load', function () { applyReadingMode(frame); });
+      var close = el('button', { type: 'button', class: 'mt-close', 'aria-label': 'Close', text: '\u00d7' });
+      close.addEventListener('click', closeMinitab);
+      minitabEl = el('div', { class: 'minitab', role: 'dialog', 'aria-label': title }, [el('div', { class: 'mt-bar' }, [el('span', { class: 'mt-title', text: title }), close]), frame]);
+      minitabEl.hidden = true;
+      document.body.appendChild(minitabEl);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !minitabEl.hidden) closeMinitab(); });
+    }
+    var f = minitabEl.querySelector('.mt-frame');
+    minitabEl.querySelector('.mt-title').textContent = title;
+    minitabEl.setAttribute('aria-label', title);
+    f.title = title;
+    if (f.getAttribute('src') !== url) f.setAttribute('src', url); else applyReadingMode(f);
+    minitabEl.hidden = false;
+  }
+  function helpBtn(what, title, url) {
+    var b = el('button', { type: 'button', class: 'help', 'aria-label': 'About ' + what + ': open ' + title, title: 'Open ' + title, text: '?' });
+    b.addEventListener('click', function () { openMinitab(title, url); });
+    return b;
+  }
+
   function field(label, input) { var l = el('label', { class: 'f' }); l.appendChild(document.createTextNode(label)); l.appendChild(input); return l; }
 
   // ---------- derived values ----------
@@ -509,12 +552,14 @@
     // Experience/Beats strip under the identity fields; each label sits directly beside its pips.
     var xpstrip = el('div', { class: 'xpstrip' });
     var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
-    xpstrip.appendChild(el('label', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + ADVANCEMENT_LINK, text: 'Experience' }), expInp]));
+    var expF = field('Experience', expInp);
+    expF.insertBefore(helpBtn('Experience', 'Advancement', ADVANCEMENT_URL), expInp);
+    xpstrip.appendChild(expF);
     [['beats', 'Beats']].forEach(function (b) {
       var bx = el('span', { class: 'boxes' });
       function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
       p(); refreshers.push(p);
-      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('a', { class: 'nm', href: SITE + ADVANCEMENT_LINK, text: b[1] }), bx]));
+      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('span', { class: 'nm', text: b[1] }), helpBtn(b[1], 'Advancement', ADVANCEMENT_URL), bx]));
     });
     // header: all nine identity fields stay in their grid, narrowed to make room for the aspirations column on the right.
     var hdr = el('div', { class: 'grid hdr' });
