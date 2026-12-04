@@ -23,6 +23,29 @@
       "note": "A broadcast center / radio station for Network Zero.",
       "link": "https://aj-gman.github.io/hunter/lore/organizations/compacts/network-zero/",
       "icon": "ghost"
+    },
+    {
+      "name": "Roma Termini",
+      "lat": 41.901072,
+      "lng": 12.50163,
+      "note": "The fifth largest train station in Europe.",
+      "link": "https://en.wikipedia.org/wiki/Roma_Termini_railway_station"
+    },
+    {
+      "name": "Rebibbia Penitenciary",
+      "lat": 41.934992,
+      "lng": 12.573901,
+      "link": "https://it.wikipedia.org/wiki/Polo_penitenziario_di_Rebibbia",
+      "icon": "warning",
+      "note": "Largest prison complex in Italy, housing over 2000 inmates.\nDesigned to reform and socialize."
+    },
+    {
+      "name": "The Safehouse",
+      "lat": 41.917755,
+      "lng": 12.524684,
+      "note": "Place of residence for our Hunters.",
+      "link": "https://aj-gman.github.io/hunter/rome/locations/the-safehouse/",
+      "icon": "house"
     }
   ],
   "areas": [
@@ -89,6 +112,49 @@
       ],
       "note": "The entire region tightly covered by the Vatican. While beyond this area the Vatican still has influence, there is little to no supernatural presence behind these invisible walls.",
       "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/malleus-maleficarum/"
+    },
+    {
+      "name": "Roman Forum",
+      "color": "grey",
+      "points": [
+        [
+          41.891688,
+          12.488842
+        ],
+        [
+          41.890171,
+          12.488359
+        ],
+        [
+          41.890898,
+          12.485783
+        ],
+        [
+          41.891489,
+          12.48266
+        ],
+        [
+          41.892519,
+          12.482585
+        ],
+        [
+          41.893333,
+          12.483647
+        ],
+        [
+          41.89442,
+          12.484616
+        ],
+        [
+          41.893047,
+          12.487321
+        ],
+        [
+          41.892025,
+          12.489038
+        ]
+      ],
+      "note": "Everyone seems to steer clear of this area, even the Monsters..."
     }
   ]
 }

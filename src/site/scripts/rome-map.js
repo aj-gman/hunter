@@ -1,5 +1,5 @@
 // Rome map. Published data lives in src/site/_data/romePins.json:
-//   { "pins": [ {name, lat, lng, note?, link?, icon?} ], "areas": [ {name, color, points:[[lat,lng],...], note?, link?} ] }
+//   { "pins": [ {name, lat, lng, note?, link?, icon?, glyph?, color?, size?} ], "areas": [ {name, color, points:[[lat,lng],...], note?, link?} ] }
 // link must start with / or http(s):// (site-relative links need the /hunter/ prefix).
 // icon: dot (default), star, skull, cross, eye, flag, house, warning, question, castle, crown, ghost, sword, drop, book.
 // color: red, green, gold, blue, purple, grey.
@@ -41,10 +41,48 @@
   };
   var COLORS = { red: "#b04a4a", green: "#4A6B62", gold: "#c9a227", blue: "#4a6fa5", purple: "#7a5aa6", grey: "#8a8a8a" };
   function has(o, k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k); }
-  function iconFor(key) {
-    var g = has(ICONS, key) ? ICONS[key] : "";
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + g + "</svg>";
-    return L.divIcon({ className: "rome-pin", html: g ? svg : "", iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -13] });
+  var ALLOWED = { path: ["d"], circle: ["cx", "cy", "r"], rect: ["x", "y", "width", "height", "rx", "ry"], line: ["x1", "y1", "x2", "y2"], polyline: ["points"], polygon: ["points"], ellipse: ["cx", "cy", "rx", "ry"] };
+  // Only plain Lucide shapes are accepted from JSON glyphs (no scripts, styles or other attributes).
+  function cleanGlyph(str) {
+    if (typeof str !== "string" || !str || str.length > 6000) return "";
+    var doc;
+    try { doc = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + str + "</svg>", "image/svg+xml"); } catch (e) { return ""; }
+    var root = doc.documentElement;
+    if (!root || root.nodeName !== "svg" || doc.getElementsByTagName("parsererror").length) return "";
+    var out = "";
+    for (var i = 0; i < root.childNodes.length; i++) {
+      var n = root.childNodes[i];
+      if (n.nodeType === 3 && !n.nodeValue.trim()) continue;
+      if (n.nodeType !== 1 || !has(ALLOWED, n.nodeName) || n.childNodes.length) return "";
+      var attrs = "";
+      for (var k = 0; k < n.attributes.length; k++) {
+        var at = n.attributes[k];
+        if (ALLOWED[n.nodeName].indexOf(at.name) < 0 || !/^[0-9a-zA-Z .,\-+eE]*$/.test(at.value)) return "";
+        attrs += " " + at.name + '="' + at.value + '"';
+      }
+      out += "<" + n.nodeName + attrs + "/>";
+    }
+    return out;
+  }
+  function colorHex(c, fallback) {
+    if (has(COLORS, c)) return COLORS[c];
+    if (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c)) return c.toLowerCase();
+    return fallback || COLORS.green;
+  }
+  function cleanColor(c) { return has(COLORS, c) ? c : (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c) ? c.toLowerCase() : "green"); }
+  function sizeOf(p) { var n = p && p.size; return (typeof n === "number" && isFinite(n) && n >= 1 && n <= 20 && Math.floor(n) === n) ? n : 10; }
+  function glyphFor(p) {
+    var key = p && p.icon;
+    if (has(ICONS, key)) return ICONS[key];
+    if (window.LUCIDE_ICONS && has(window.LUCIDE_ICONS, key)) return window.LUCIDE_ICONS[key];
+    return cleanGlyph(p && p.glyph);
+  }
+  function iconFor(p) {
+    var g = glyphFor(p), sc = sizeOf(p) / 10;
+    var box = Math.round(26 * sc * 10) / 10, gl = Math.round(16 * sc * 10) / 10, bw = Math.max(1, Math.round(2 * sc * 10) / 10);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + gl + '" height="' + gl + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + g + "</svg>";
+    var html = '<div class="rome-pin" style="width:' + box + "px;height:" + box + "px;border-width:" + bw + "px;background:" + colorHex(p && p.color) + '">' + (g ? svg : "") + "</div>";
+    return L.divIcon({ className: "rome-pin-holder", html: html, iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -box / 2] });
   }
   function el(tag, text, attrs) {
     var e = document.createElement(tag);
@@ -61,7 +99,7 @@
     return d;
   }
   function areaStyle(a) {
-    var c = has(COLORS, a.color) ? COLORS[a.color] : COLORS.green;
+    var c = colorHex(a.color);
     return { color: c, weight: 2, fillColor: c, fillOpacity: 0.25 };
   }
 
@@ -78,12 +116,21 @@
       L.polygon(a.points, areaStyle(a)).addTo(areaLayer).bindPopup(viewPopup(a)).bindTooltip(a.name, { sticky: true });
     });
     published.pins.forEach(function (p) {
-      L.marker([p.lat, p.lng], { icon: iconFor(p.icon), title: p.name }).addTo(pinLayer).bindPopup(viewPopup(p));
+      L.marker([p.lat, p.lng], { icon: iconFor(p), title: p.name }).addTo(pinLayer).bindPopup(viewPopup(p));
     });
     return;
   }
 
   // ---- local editor ----
+  // The full Lucide set is loaded only here, for the icon search.
+  (function () {
+    var me = document.querySelector('script[src$="rome-map.js"]');
+    if (!me) return;
+    var sc = document.createElement("script");
+    sc.src = me.getAttribute("src").replace(/rome-map\.js.*$/, "lucide-icons.js");
+    sc.onload = function () { if (typeof render === "function") render(); };
+    document.head.appendChild(sc);
+  })();
   var data, dirty = false;
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   try {
@@ -126,10 +173,44 @@
     var n = el("input", "", { placeholder: "Name", value: item.name || "" });
     var t = el("textarea", "", { placeholder: "Note" }); t.value = item.note || "";
     var l = el("input", "", { placeholder: "Link (/hunter/... or https://...)", value: item.link || "" });
-    var sel = kind === "pin" ? select(ICONS, item.icon || "dot") : select(COLORS, item.color || "green");
     var ok = el("button", "Save", { type: "submit" });
     var del = el("button", "Delete", { type: "button" });
-    [n, t, l, sel, ok, del].forEach(function (x) { f.appendChild(x); });
+    [n, t, l].forEach(function (x) { f.appendChild(x); });
+    var iconName = item.icon || "dot", sel, q, sz;
+    if (kind === "pin") {
+      q = el("input", "", { type: "search", placeholder: "Search icons by name (Lucide)" });
+      sel = el("select", "", { size: "6" });
+      var all = function () {
+        var m = {}; Object.keys(ICONS).forEach(function (k) { m[k] = 1; });
+        if (window.LUCIDE_ICONS) Object.keys(window.LUCIDE_ICONS).forEach(function (k) { m[k] = 1; });
+        return Object.keys(m);
+      };
+      var fill = function () {
+        var term = q.value.trim().toLowerCase(), shown = 0;
+        sel.textContent = "";
+        all().forEach(function (k) {
+          if (shown >= 120 || (term && k.indexOf(term) < 0)) { if (k !== iconName) return; }
+          var o = el("option", k, { value: k }); if (k === iconName) o.selected = true;
+          sel.appendChild(o); shown++;
+        });
+      };
+      q.oninput = fill; sel.onchange = function () { iconName = sel.value; };
+      fill();
+      if (!window.LUCIDE_ICONS) { var w = setInterval(function () { if (window.LUCIDE_ICONS) { clearInterval(w); fill(); } }, 300); setTimeout(function () { clearInterval(w); }, 15000); }
+      f.appendChild(q); f.appendChild(sel);
+    }
+    var cp = el("input", "", { type: "color", value: colorHex(item.color) });
+    var sw = el("span", "", { class: "swatches" });
+    Object.keys(COLORS).forEach(function (k) {
+      var b = el("button", "", { type: "button", title: k, class: "swatch" }); b.style.background = COLORS[k];
+      b.onclick = function () { cp.value = COLORS[k]; }; sw.appendChild(b);
+    });
+    f.appendChild(el("label", "Color ")); f.lastChild.appendChild(cp); f.appendChild(sw);
+    if (kind === "pin") {
+      sz = el("input", "", { type: "number", min: "1", max: "20", step: "1", value: String(sizeOf(item)), title: "Size 1-20 (10 = default)" });
+      f.appendChild(el("label", "Size (1-20, 10 = default) ")); f.lastChild.appendChild(sz);
+    }
+    [ok, del].forEach(function (x) { f.appendChild(x); });
     f.onsubmit = function (ev) {
       ev.preventDefault();
       if (l.value.trim() && !safeLink(l.value.trim())) { alert("Link must start with / or http(s)://"); return; }
@@ -137,8 +218,15 @@
       item.note = t.value.trim(); item.link = l.value.trim();
       if (!item.note) delete item.note;
       if (!item.link) delete item.link;
-      if (kind === "pin") { item.icon = sel.value; if (item.icon === "dot") delete item.icon; }
-      else item.color = sel.value;
+      var hex = cp.value.toLowerCase(), nm = null;
+      Object.keys(COLORS).forEach(function (k) { if (COLORS[k].toLowerCase() === hex) nm = k; });
+      if (kind === "pin") {
+        item.icon = iconName; if (!item.icon || item.icon === "dot") delete item.icon;
+        if (item.icon && !has(ICONS, item.icon) && window.LUCIDE_ICONS && has(window.LUCIDE_ICONS, item.icon)) item.glyph = window.LUCIDE_ICONS[item.icon]; else delete item.glyph;
+        if (nm === "green") delete item.color; else item.color = nm || hex;
+        var z = parseInt(sz.value, 10);
+        if (z >= 1 && z <= 20 && z !== 10) item.size = z; else delete item.size;
+      } else item.color = nm || hex;
       map.closePopup(); save();
     };
     del.onclick = function () { if (confirm("Delete this " + kind + " from the local draft?")) { remove(); map.closePopup(); save(); } };
@@ -158,7 +246,7 @@
       polys.push(pg);
     });
     data.pins.forEach(function (p, i) {
-      var m = L.marker([p.lat, p.lng], { icon: iconFor(p.icon), title: p.name, draggable: true }).addTo(pinLayer);
+      var m = L.marker([p.lat, p.lng], { icon: iconFor(p), title: p.name, draggable: true }).addTo(pinLayer);
       m.bindPopup(function () { return form(p, "pin", function () { data.pins.splice(i, 1); }); });
       m.on("dragend", function () { var c = m.getLatLng(); p.lat = +c.lat.toFixed(6); p.lng = +c.lng.toFixed(6); save(); });
     });
@@ -230,7 +318,13 @@
     return list.map(function (p) {
       if (!p || typeof p.name !== "string" || !num(p.lat, 90) || !num(p.lng, 180)) throw 0;
       var o = cleanText(p, { name: p.name.slice(0, 200), lat: p.lat, lng: p.lng });
-      if (has(ICONS, p.icon) && p.icon !== "dot") o.icon = p.icon;
+      if (has(ICONS, p.icon)) { if (p.icon !== "dot") o.icon = p.icon; }
+      else if (typeof p.icon === "string" && /^[a-z0-9-]{1,60}$/.test(p.icon)) {
+        var gg = cleanGlyph(p.glyph) || (window.LUCIDE_ICONS && has(window.LUCIDE_ICONS, p.icon) ? window.LUCIDE_ICONS[p.icon] : "");
+        if (gg) { o.icon = p.icon; o.glyph = gg; }
+      }
+      if (typeof p.color === "string" && cleanColor(p.color) !== "green") o.color = cleanColor(p.color);
+      if (sizeOf(p) !== 10) o.size = sizeOf(p);
       return o;
     });
   }
@@ -242,7 +336,7 @@
         if (!Array.isArray(q) || !num(q[0], 90) || !num(q[1], 180)) throw 0;
         return [q[0], q[1]];
       });
-      return cleanText(a, { name: a.name.slice(0, 200), color: has(COLORS, a.color) ? a.color : "green", points: pts });
+      return cleanText(a, { name: a.name.slice(0, 200), color: cleanColor(a.color), points: pts });
     });
   }
   file.onchange = function () {
@@ -266,4 +360,5 @@
   };
   render();
 })();
+
 

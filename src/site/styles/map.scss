@@ -5,6 +5,12 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .leaflet-control-attribution { background: rgba(26,26,26,0.85) !important; color: #aaa !important; }
 .leaflet-control-attribution a { color: #d7a1a1 !important; }
 .rome-pin { background: #4A6B62; border: 2px solid #e8e0d0; border-radius: 50%; box-shadow: 0 0 6px rgba(0,0,0,.7); box-sizing: border-box; color: #fff; display: flex; align-items: center; justify-content: center; }
+.rome-pin-holder { background: none; border: 0; }
+.pin-form input[type=search], .pin-form input[type=number] { font: inherit; padding: 4px; background: #111; color: #e8e0d0; border: 1px solid #555; box-sizing: border-box; }
+.pin-form select[size] { width: 100%; }
+.pin-form label { display: block; margin: 6px 0; font: 13px sans-serif; }
+.pin-form .swatches { display: flex; gap: 4px; margin-bottom: 6px; }
+.pin-form .swatch { width: 20px; height: 20px; padding: 0; border: 1px solid #e8e0d0; border-radius: 50%; }
 
 .pin-form select { font: inherit; padding: 4px; background: #111; color: #e8e0d0; border: 1px solid #555; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #232323; color: #e8e0d0; border-radius: 2px; }
@@ -54,3 +60,4 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .map-nav-btn[hidden] {
     display: none;
 }
+
