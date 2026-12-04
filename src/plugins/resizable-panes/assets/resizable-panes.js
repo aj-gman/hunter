@@ -118,6 +118,8 @@
 
   function canUseResizableLayout(leftExists, rightExists, content) {
     if (!content || content.classList.contains("canvas-page")) return false;
+    // The landing Board is full screen: no resizable panes or splitters there.
+    if (document.getElementById("evidence-board")) return false;
     if (sheetLayout()) return false;
 
     var limits = getLimits(leftExists, rightExists);
