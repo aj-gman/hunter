@@ -32,6 +32,11 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .xpstrip{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end}
 .xpstrip .beatgrp{display:flex;align-items:center;gap:6px}
 .xpstrip .f{margin:0}
+.help{width:18px;height:18px;margin:0 4px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:var(--acc2);font:700 12px/1 Georgia,serif;cursor:pointer;vertical-align:middle}.help:hover{border-color:var(--acc2)}
+.minitab{position:fixed;right:16px;bottom:16px;z-index:55;width:min(520px,calc(100vw - 32px));height:70vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--acc);box-shadow:0 8px 28px rgba(0,0,0,.6)}.minitab[hidden]{display:none}
+.mt-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#101413;border-bottom:1px solid var(--acc);font:400 13px "Marcellus SC",Georgia,serif;letter-spacing:2px;color:var(--acc2)}
+.mt-close{background:transparent;border:0;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}.mt-close:hover{color:var(--acc2)}
+.mt-frame{flex:1;width:100%;border:0;background:#fff}
 .hdr{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .aspcol,.hwcol{display:grid;gap:10px;align-content:start}
 .aspcol h3,.hwcol h3{margin:0}
@@ -75,7 +80,7 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 .tmgrid .xm{margin:0}
 @media (max-width:900px){.tmgrid{grid-template-columns:1fr}}
 @media (max-width:900px){.cols,.g3,.g4,.hdr,.hdrtop{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.attr{grid-template-columns:1fr}.tbl-wrap{overflow-x:auto}}
-@media print{.topbar,.modal{display:none}html,body{background:#fff;color:#000}.sec{background:#fff;border-color:#999}input,textarea{background:#fff;color:#000}}
+@media print{.topbar,.modal,.minitab{display:none}html,body{background:#fff;color:#000}.sec{background:#fff;border-color:#999}input,textarea{background:#fff;color:#000}}
 .pad{width:100%;height:auto;aspect-ratio:600/420;border:1px solid var(--line);touch-action:none;cursor:crosshair;background:#121615;display:block}
 .padtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.swatch{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.btn.small{padding:2px 8px;font-size:13px}.padtools input[type=range]{width:80px}
 .cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
