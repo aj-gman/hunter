@@ -546,10 +546,7 @@
   // ---------- build ----------
   function build() {
     var root = document.getElementById('sheet'); root.textContent = ''; refreshers = [];
-    // Touchstones column: sits in the header's upper-right (aspirations have their own section under Attributes & Skills).
-    var aspCol = el('div', { class: 'aspcol' });
-    aspCol.appendChild(el('h3', { text: 'Touchstones' }));
-    aspCol.appendChild(lines(function () { return state.touchstones; }, function (v) { state.touchstones = v; }, { rows: 2, placeholder: 'One per line', 'aria-label': 'Touchstones, one per line' }));
+    // The header's Touchstones box is gone; touchstones now live per Integrity level (Touchstones toggle next to Integrity). Old saved touchstones text is kept in the data, not shown.
     // Experience/Beats strip under the identity fields; each label sits directly beside its pips.
     var xpstrip = el('div', { class: 'xpstrip' });
     var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
@@ -560,7 +557,7 @@
       var bx = el('span', { class: 'boxes' });
       function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
       p(); refreshers.push(p);
-      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('span', { class: 'nm', text: b[1] }), helpBtn(b[1], 'Advancement', ADVANCEMENT_URL), bx]));
+      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('span', { class: 'nm', text: b[1] }), bx]));
     });
     // header: all nine identity fields stay in their grid, narrowed to make room for the aspirations column on the right.
     var hdr = el('div', { class: 'grid hdr' });
@@ -574,8 +571,8 @@
       if (HEADER_LINKS[h[0]]) { hdr.appendChild(el('div', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + HEADER_LINKS[h[0]], text: h[1] }), inp])); return; }
       hdr.appendChild(field(h[1], inp));
     });
-    var hdrSec = sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr, xpstrip]), aspCol])]);
-    hdrSec.classList.add('hdrsec'); root.appendChild(hdrSec); portraitNote(hdrSec);
+    var hdrSec = sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr])])]);
+    hdrSec.classList.add('hdrsec'); portraitNote(hdrSec);
 
     // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
@@ -773,10 +770,10 @@
     other.appendChild(tmCol);
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
-    var hwCol = el('div', { class: 'hwcol' });
+    var hwCol = el('div', { class: 'hwrow' }), hCol = el('div', { class: 'hwcol' }), wCol = el('div', { class: 'hwcol' }); hwCol.appendChild(hCol); hwCol.appendChild(wCol);
     // health
-    hwCol.appendChild(el('h3', { text: 'Health' }));
-    var hb = el('div', { class: 'boxes' }); hwCol.appendChild(hb);
+    hCol.appendChild(el('h3', { text: 'Health' }));
+    var hb = el('div', { class: 'boxes' }); hCol.appendChild(hb);
     var GLYPH = ['', '/', 'X', '*'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
     function paintHealth() {
       var d = derived(); hb.textContent = '';
@@ -788,11 +785,11 @@
       })(i);
     }
     refreshers.push(paintHealth);
-    var hhint = el('div', { class: 'hint' }, [document.createTextNode('Click a box:'), el('br'), document.createTextNode('bashing /, lethal X, aggravated *.')]);
-    hwCol.appendChild(hhint);
+    var hhint = el('div', { class: 'hint' }, [document.createTextNode('bashing /, lethal X, aggravated *.')]);
+    hCol.appendChild(hhint);
     // willpower
-    hwCol.appendChild(el('h3', { text: 'Willpower' }));
-    var wd = el('div', { class: 'boxes' }); hwCol.appendChild(wd);
+    wCol.appendChild(el('h3', { text: 'Willpower' }));
+    var wd = el('div', { class: 'boxes' }); wCol.appendChild(wd);
     function paintWill() {
       var d = derived(); wd.textContent = ''; state.willpowerSpent = Math.min(state.willpowerSpent, d.willpower);
       for (var i = 0; i < d.willpower; i++) (function (i) {
@@ -804,7 +801,7 @@
     }
     refreshers.push(paintWill);
     var risk = el('input', { type: 'checkbox', class: 'spec', 'aria-label': 'Willpower risked' }); risk.checked = state.willpowerRisked; risk.addEventListener('change', function () { state.willpowerRisked = risk.checked; changed(); });
-    hwCol.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: 'Risked' }), risk]));
+    wCol.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: 'Risked' }), risk]));
     // derived stats: Speed, Defense and Initiative Mod are shown as their auto values; Size, Armor stay fillable
     var der = el('div', { class: 'derived' });
     var autos = {};
@@ -823,44 +820,45 @@
     defLab.appendChild(el('div', { class: 'defnote', text: 'current defense after being attacked' }));
     der.appendChild(defLab);
     refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = d.defense; defNow.value = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
-    right.appendChild(el('div', { class: 'condtop' }, [hwCol, der]));
-    // conditions
-    right.appendChild(el('h3', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]));
-    right.appendChild(strRows(state.conditions, '+ Add Condition', 'Condition'));
+    right.appendChild(el('div', { class: 'condtop' }, [der]));
     // integrity
     right.appendChild(el('h3', { text: 'Integrity' }));
-    // compact: a single 1-10 value with - / + and only the touchstone notes that are filled in; the full 10-level track is under "Edit levels"
+    // compact: a single 1-10 value with - / + and only the touchstone notes that are filled in; the "Touchstones" toggle shows the notes for the current level and the two below it, beside the controls
     var integVal = el('span', { class: 'integval', 'aria-live': 'polite' });
     var integMinus = el('button', { type: 'button', class: 'btn small', text: '\u2212', 'aria-label': 'Lower Integrity' });
     var integPlus = el('button', { type: 'button', class: 'btn small', text: '+', 'aria-label': 'Raise Integrity' });
     var integNotes = el('ul', { class: 'integnotes' });
-    function setInteg(v) { state.integrity.value = Math.max(1, Math.min(10, v)); paintInteg(); changed(); }
+    function setInteg(v) { state.integrity.value = Math.max(1, Math.min(10, v)); buildWindow(); paintInteg(); changed(); }
     integMinus.addEventListener('click', function () { setInteg(state.integrity.value - 1); });
     integPlus.addEventListener('click', function () { setInteg(state.integrity.value + 1); });
-    right.appendChild(el('div', { class: 'integbar' }, [integMinus, integVal, el('span', { class: 'of', text: '/ 10' }), integPlus]));
-    right.appendChild(integNotes);
     var integ = el('div', { class: 'integ' });
-    var integDet = el('details', { class: 'integedit' }, [el('summary', { text: 'Edit levels' }), integ]); right.appendChild(integDet);
-    for (var n = 10; n >= 1; n--) (function (n) {
-      var d = el('button', { type: 'button', class: 'dot', 'aria-label': 'Integrity ' + n });
-      d.addEventListener('click', function () { setInteg(n); });
-      d.dataset.n = n;
-      var noteInp = text(function () { return state.integrity.notes[n]; }, function (v) { state.integrity.notes[n] = v; paintInteg(); }, { 'aria-label': 'Integrity ' + n + ' note' });
-      integ.appendChild(el('div', { class: 'row' }, [el('span', { class: 'n', text: n }), el('span', { class: 'dots' }, [d]), noteInp]));
-    })(n);
+    integ.hidden = true;
+    var integTog = el('button', { type: 'button', class: 'btn small integtog', text: 'Touchstones', 'aria-expanded': 'false' });
+    integTog.addEventListener('click', function () { integ.hidden = !integ.hidden; integTog.setAttribute('aria-expanded', integ.hidden ? 'false' : 'true'); integTog.classList.toggle('open', !integ.hidden); });
+    right.appendChild(el('div', { class: 'integbar' }, [el('div', { class: 'integctl' }, [integMinus, integVal, el('span', { class: 'of', text: '/ 10' }), integPlus]), integTog]));
+    right.appendChild(integ);
+    right.appendChild(integNotes);
+    // the touchstone window: the current level and the two below it, each with an empty note to fill in
+    function buildWindow() {
+      integ.textContent = '';
+      for (var n = state.integrity.value; n >= Math.max(1, state.integrity.value - 2); n--) (function (n) {
+        var noteInp = text(function () { return state.integrity.notes[n]; }, function (v) { state.integrity.notes[n] = v; paintInteg(); }, { 'aria-label': 'Integrity ' + n + ' touchstone' });
+        integ.appendChild(el('div', { class: 'row' }, [el('span', { class: 'n', text: n }), noteInp]));
+      })(n);
+    }
     function paintInteg() {
-      Array.prototype.forEach.call(integ.querySelectorAll('.dot'), function (d) { var on = +d.dataset.n <= state.integrity.value; d.classList.toggle('on', on); d.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       integVal.textContent = state.integrity.value;
       integNotes.textContent = '';
       for (var k = 10; k >= 1; k--) if (state.integrity.notes[k]) integNotes.appendChild(el('li', { text: k + ': ' + state.integrity.notes[k] }));
     }
-    paintInteg();
-    // The Code sits directly under Integrity: individual Precepts added with + Add Precept
+    buildWindow(); paintInteg();
+    // Order under Integrity: The Code, then Conditions
     right.appendChild(el('h3', { text: 'The Code' }));
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
+    var condSec = el('section', { class: 'sec' }, [el('h2', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]), strRows(state.conditions, '+ Add Condition', 'Condition')]);
+    var vitSec = el('section', { class: 'sec vitsec' }, [el('div', { class: 'vitrow' }, [xpstrip, hwCol])]);
 
-    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec, aspSec]), right]));
-    root.appendChild(other);
+    var p1top = el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [hdrSec, vitSec, asSec, other]), el('div', { class: 'vstack' }, [aspSec, condSec, right])]); root.appendChild(p1top);
 
     // endowments: start empty, + adds a row, x removes it
     var endow = el('div', { class: 'grid g1' });
@@ -943,7 +941,7 @@
       : el('button', { type: 'button', class: 'btn maplink', disabled: 'disabled', title: 'No safehouse on the map yet', text: 'Open the safehouse on the map' });
     var shSec = sec('Safehouse', [el('div', { class: 'maprow' }, [mapLink, SAFEHOUSE_MAP_PIN ? el('span') : el('span', { class: 'mapnote', text: 'No safehouse yet' })]), area(function () { return state.safehouseText; }, function (v) { state.safehouseText = v; }, { rows: 16, 'aria-label': 'Safehouse description' })]);
     var p4 = el('div', { class: 'p4grid' }, [shSec, diagramSec()]);
-    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(other) + 1;
+    var kids = Array.prototype.slice.call(root.children), cut = kids.indexOf(p1top) + 1;
     var pg1 = el('div', { class: 'page', id: 'page-1' }, kids.slice(0, cut)), pg2 = el('div', { class: 'page', id: 'page-2' }, kids.slice(cut)), pg3 = el('div', { class: 'page', id: 'page-3' }, [p3]), pg4 = el('div', { class: 'page', id: 'page-4' }, [p4]);
     var tabs = el('div', { class: 'pagetabs', role: 'tablist' });
     [['Substance', pg1], ['Tactics & Gear', pg2], ['Identity', pg3], ['Exterior', pg4]].forEach(function (t, i) {
