@@ -10,6 +10,7 @@
   var HEADER = [['name', 'Name'], ['virtue', 'Virtue'], ['cell', 'Cell'], ['player', 'Player'], ['vice', 'Vice'], ['compact', 'Compact'], ['chronicle', 'Chronicle'], ['concept', 'Concept'], ['conspiracy', 'Conspiracy']];
   var SITE = '/hunter';
   // Header labels that link to their lore pages, and the fixed chronicle link.
+  var ADVANCEMENT_LINK = '/rules/advancement/';
   var HEADER_LINKS = { cell: '/lore/organizations/cells/cell/', compact: '/lore/organizations/compacts/compact/', conspiracy: '/lore/organizations/conspiracies/conspiracy/' };
   var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
   // Tactic pages offered by the Tactics dropdown (interim list, identified by their #tactics tag).
@@ -26,7 +27,7 @@
   var state = {};
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
-      health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, groupBeats: 0, defenseAttacked: 0,
+      health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, defenseAttacked: 0,
       endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
@@ -113,7 +114,7 @@
     if (d.integrity) { s.integrity.value = Math.max(1, num(d.integrity.value, 1, 10)); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
     if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
-    s.beats = num(d.beats, 0, 5); s.groupBeats = num(d.groupBeats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
+    s.beats = num(d.beats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
     Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
     s.portrait = typeof d.portrait === 'string' && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 666000 ? d.portrait : '';
@@ -508,12 +509,12 @@
     // Experience/Beats strip under the identity fields; each label sits directly beside its pips.
     var xpstrip = el('div', { class: 'xpstrip' });
     var expInp = text(function () { return state.stats.experience; }, function (v) { state.stats.experience = v === '' ? '' : String(num(v, 0, 99)); expInp.value = state.stats.experience; }, { type: 'number', min: 0, max: 99, 'aria-label': 'Experience' });
-    xpstrip.appendChild(field('Experience', expInp));
-    [['beats', 'Beats'], ['groupBeats', 'Group Beats']].forEach(function (b) {
+    xpstrip.appendChild(el('label', { class: 'f' }, [el('a', { class: 'lbl', href: SITE + ADVANCEMENT_LINK, text: 'Experience' }), expInp]));
+    [['beats', 'Beats']].forEach(function (b) {
       var bx = el('span', { class: 'boxes' });
       function p() { bx.textContent = ''; for (var i = 1; i <= 5; i++) (function (i) { var x = el('button', { type: 'button', class: 'box s1', text: state[b[0]] >= i ? 'X' : '', 'aria-label': b[1] + ' ' + i }); x.addEventListener('click', function () { state[b[0]] = state[b[0]] === i ? i - 1 : i; p(); changed(); }); bx.appendChild(x); })(i); }
       p(); refreshers.push(p);
-      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('span', { class: 'nm', text: b[1] }), bx]));
+      xpstrip.appendChild(el('div', { class: 'beatgrp' }, [el('a', { class: 'nm', href: SITE + ADVANCEMENT_LINK, text: b[1] }), bx]));
     });
     // header: all nine identity fields stay in their grid, narrowed to make room for the aspirations column on the right.
     var hdr = el('div', { class: 'grid hdr' });
