@@ -223,3 +223,6 @@ body:not(.dg-rp-active) .dg-rp-restore { display: none; }
     display: none !important;
   }
 }
+
+/* Landing Board: both sidebars and their resize strips stay hidden. */
+body:has(#evidence-board) :is(.filetree-wrapper, #page-panel.sidebar, .dg-rp-splitter, .dg-rp-restore) { display: none !important; }

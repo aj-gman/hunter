@@ -10,16 +10,16 @@
   var HEADER = [['name', 'Name'], ['virtue', 'Virtue'], ['cell', 'Cell'], ['player', 'Player'], ['vice', 'Vice'], ['compact', 'Compact'], ['chronicle', 'Chronicle'], ['concept', 'Concept'], ['conspiracy', 'Conspiracy']];
   var SITE = '/hunter';
   // Header labels that link to their lore pages, and the fixed chronicle link.
-  var ADVANCEMENT_URL = SITE + '/rules/advancement/';
+  var ADVANCEMENT_URL = SITE + '/rules/character-features/advancement/';
   var HEADER_LINKS = { cell: '/lore/organizations/cells/cell/', compact: '/lore/organizations/compacts/compact/', conspiracy: '/lore/organizations/conspiracies/conspiracy/' };
   var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
   // Tactic pages offered by the Tactics dropdown (interim list, identified by their #tactics tag).
   var TACTIC_PAGES = [
-    ['Teamwork', '/rules/tactics/teamwork/'],
-    ['Identification', '/rules/tactics/mental-tactics/identification/'],
-    ['Monster Lore', '/rules/tactics/mental-tactics/monster-lore/'],
-    ['Profiling', '/rules/tactics/mental-tactics/profiling/'],
-    ['Sweep', '/rules/tactics/mental-tactics/sweep/']];
+    ['Teamwork', '/rules/hunter-abilities/tactics/teamwork/'],
+    ['Identification', '/rules/hunter-abilities/tactics/mental-tactics/identification/'],
+    ['Monster Lore', '/rules/hunter-abilities/tactics/mental-tactics/monster-lore/'],
+    ['Profiling', '/rules/hunter-abilities/tactics/mental-tactics/profiling/'],
+    ['Sweep', '/rules/hunter-abilities/tactics/mental-tactics/sweep/']];
   var ENDOW_N = 12, WEAPON_N = 5, EQUIP_N = 6, SAFE_N = 4;
   var EXP_MERITS = ['Allies', 'Mentor', 'Alternate Identity', 'Resources', 'Contacts', 'Status', 'Fame', 'Other'];
   var DESC = [['age', 'Age'], ['dob', 'Date of Birth'], ['hair', 'Hair'], ['eyes', 'Eyes'], ['race', 'Race'], ['nationality', 'Nationality'], ['height', 'Height'], ['weight', 'Weight'], ['sex', 'Sex']];
@@ -853,7 +853,7 @@
     // Order under Integrity: The Code, then Conditions
     right.appendChild(el('h3', { text: 'The Code' }));
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
-    var condSec = el('section', { class: 'sec' }, [el('h2', {}, [el('a', { href: SITE + '/rules/condition/', text: 'Conditions' })]), strRows(state.conditions, '+ Add Condition', 'Condition')]);
+    var condSec = el('section', { class: 'sec' }, [el('h2', {}, [el('a', { href: SITE + '/rules/character-features/conditions/', text: 'Conditions' })]), strRows(state.conditions, '+ Add Condition', 'Condition')]);
     var vitSec = el('section', { class: 'sec vitsec' }, [el('div', { class: 'vitrow' }, [xpstrip, hwCol])]);
 
     var p1top = el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [hdrSec, vitSec, asSec, other]), el('div', { class: 'vstack' }, [aspSec, condSec, right])]); root.appendChild(p1top);
