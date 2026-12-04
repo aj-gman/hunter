@@ -26,7 +26,7 @@
 
   var state = {};
   function blank() {
-    var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: [], conditions: [], touchstones: [], code: [],
+    var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: ['', '', ''], aspirationDots: [0, 0, 0], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, defenseAttacked: 0,
       endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
@@ -98,8 +98,11 @@
     if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
       return { name: str(x && x.name), pool: str(x && x.pool), desc: str(x && x.desc) };
     }).filter(function (t) { return t.name || t.pool || t.desc; });
-    // Aspirations and touchstones: one entry per line, any length, trailing blank lines dropped.
-    ['aspirations', 'touchstones'].forEach(function (key) {
+    // Touchstones: one entry per line, any length, trailing blank lines dropped.
+    // Aspirations: exactly three single-line rows, each with 0-5 dots; extra lines in older saves are dropped.
+    s.aspirations = [0, 1, 2].map(function (i) { return Array.isArray(d.aspirations) ? str(d.aspirations[i]).replace(/\s*[\r\n]+\s*/g, ' ') : ''; });
+    s.aspirationDots = [0, 1, 2].map(function (i) { return num(Array.isArray(d.aspirationDots) ? d.aspirationDots[i] : 0, 0, 5); });
+    ['touchstones'].forEach(function (key) {
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(str);
       while (s[key].length && s[key][s[key].length - 1] === '') s[key].pop();
@@ -543,10 +546,8 @@
   // ---------- build ----------
   function build() {
     var root = document.getElementById('sheet'); root.textContent = ''; refreshers = [];
-    // Aspirations column: sits in the header's upper-right (annotated request).
+    // Touchstones column: sits in the header's upper-right (aspirations have their own section under Attributes & Skills).
     var aspCol = el('div', { class: 'aspcol' });
-    aspCol.appendChild(el('h3', { text: 'Aspirations' }));
-    aspCol.appendChild(lines(function () { return state.aspirations; }, function (v) { state.aspirations = v; }, { rows: 3, placeholder: 'One per line', 'aria-label': 'Aspirations, one per line' }));
     aspCol.appendChild(el('h3', { text: 'Touchstones' }));
     aspCol.appendChild(lines(function () { return state.touchstones; }, function (v) { state.touchstones = v; }, { rows: 2, placeholder: 'One per line', 'aria-label': 'Touchstones, one per line' }));
     // Experience/Beats strip under the identity fields; each label sits directly beside its pips.
@@ -600,6 +601,48 @@
       attr.appendChild(col);
     })(c);
     var asSec = sec('Attributes & Skills', [attr]);
+    // Aspirations: three single-line rows with 0-5 dots; the check button asks whether it was completed.
+    // Yes awards the dots as Beats (5 Beats convert to 1 Experience, the rest stays on the tracker); either answer empties the row.
+    function awardBeats(n) {
+      if (n <= 0) return;
+      var total = state.beats + n;
+      if (total >= 5) { state.stats.experience = String(num((parseInt(state.stats.experience, 10) || 0) + 1, 0, 99)); expInp.value = state.stats.experience; total -= 5; }
+      state.beats = total;
+    }
+    var aspModal = null, aspIndex = -1, aspRows = [];
+    function closeAspModal() { if (aspModal) aspModal.classList.remove('on'); aspIndex = -1; }
+    function askAspiration(i) {
+      if (!aspModal) {
+        var q = el('p', { class: 'asp-q' }), yes = el('button', { type: 'button', class: 'btn primary', text: 'Yes' }), no = el('button', { type: 'button', class: 'btn', text: 'No' });
+        function finish(award) {
+          var i2 = aspIndex; if (i2 < 0) return;
+          if (award) awardBeats(state.aspirationDots[i2]);
+          state.aspirations[i2] = ''; state.aspirationDots[i2] = 0;
+          closeAspModal(); aspRows.forEach(function (r) { r(); }); refresh(); changed();
+        }
+        yes.addEventListener('click', function () { finish(true); });
+        no.addEventListener('click', function () { finish(false); });
+        aspModal = el('div', { class: 'modal', id: 'asp-modal', role: 'dialog', 'aria-modal': 'true' }, [el('div', { class: 'dialog' }, [el('h2', { text: 'Aspiration' }), q, el('div', { class: 'actions' }, [yes, no])])]);
+        aspModal.addEventListener('click', function (e) { if (e.target === aspModal) closeAspModal(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aspModal.classList.contains('on')) closeAspModal(); });
+        document.body.appendChild(aspModal);
+      }
+      aspIndex = i;
+      aspModal.querySelector('.asp-q').textContent = 'Did you complete "' + state.aspirations[i] + '"? Yes awards ' + state.aspirationDots[i] + ' Beat' + (state.aspirationDots[i] === 1 ? '' : 's') + '. No just empties it.';
+      aspModal.classList.add('on');
+      aspModal.querySelector('.btn.primary').focus();
+    }
+    aspRows = [];
+    var aspSec = sec('Aspirations', [0, 1, 2].map(function (i) {
+      var inp = text(function () { return state.aspirations[i]; }, function (v) { state.aspirations[i] = v; sync(); }, { 'aria-label': 'Aspiration ' + (i + 1), placeholder: 'Aspiration', maxlength: '120' });
+      var dd = dots(5, function () { return state.aspirationDots[i]; }, function (v) { state.aspirationDots[i] = v; }, 'Aspiration ' + (i + 1) + ' dots');
+      var done = el('button', { type: 'button', class: 'btn small asp-done', text: '\u2713', title: 'Mark as completed or dropped', 'aria-label': 'Resolve aspiration ' + (i + 1) });
+      function sync() { done.disabled = !String(state.aspirations[i] || '').trim(); }
+      done.addEventListener('click', function () { askAspiration(i); });
+      aspRows.push(function () { inp.value = state.aspirations[i]; paintDots(dd, state.aspirationDots[i]); sync(); });
+      sync();
+      return el('div', { class: 'asprow' }, [inp, dd, done]);
+    }));
 
 
     var other = el('section', { class: 'sec' }, [el('h2', { text: 'Trademarks' })]);
@@ -816,7 +859,7 @@
     right.appendChild(el('h3', { text: 'The Code' }));
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
 
-    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec]), right]));
+    root.appendChild(el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [asSec, aspSec]), right]));
     root.appendChild(other);
 
     // endowments: start empty, + adds a row, x removes it
