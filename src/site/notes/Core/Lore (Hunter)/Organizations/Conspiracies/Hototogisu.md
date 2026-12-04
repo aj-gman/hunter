@@ -4,7 +4,7 @@
 
 A Japanese multinational corporation named after [the cuckoo](https://en.wikipedia.org/wiki/Lesser_cuckoo), specializing in trade, imports and exports, logistics and, to that end, banking. Where there are flowing rivers of resources (money & commodities), [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] is also dipping their toes.
 
-However, this corporation has had to employ increasingly harsh measures to combat the growing Darkness that has blocked trade ever since [the Edo Period](https://en.wikipedia.org/wiki/Edo_period) (17th-19th centuries), from vampires to *yokai* or demons. As such, they have developed an #endowment know as [[Core/Systems/HTV/Endowments/Setto\|Setto]], literally meaning "larceny" or "stealing". This power enables the merchants of the [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] Corporation to steal powers from their supernatural enemies, thereby eventually subjugating them and expanding their presence even more.
+However, this corporation has had to employ increasingly harsh measures to combat the growing Darkness that has blocked trade ever since [the Edo Period](https://en.wikipedia.org/wiki/Edo_period) (17th-19th centuries), from vampires to *yokai* or demons. As such, they have developed an #endowment know as [[Core/Systems/HTV/Hunter Abilities/Endowments/Setto\|Setto]], literally meaning "larceny" or "stealing". This power enables the merchants of the [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] Corporation to steal powers from their supernatural enemies, thereby eventually subjugating them and expanding their presence even more.
 
 ![Org-Hototogisu.png\|right\|300](/img/user/Pictures/Org-Hototogisu.png)
 
@@ -27,7 +27,7 @@ The [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] don
 - **Diplomats** deal directly with monsters whenever possible. For a small cut, they’ll act in a merchant’s stead, brokering deals and establishing connections. They move from district to district, offering consultation to local Hototogisu members. Diplomats also move from city to city, attempting to bring new Hototogisu franchises into the fold.
 
 ## Status
-- **•** Members may learn the [[Core/Systems/HTV/Endowments/Setto\|Setto]] #endowment. 
+- **•** Members may learn the [[Core/Systems/HTV/Hunter Abilities/Endowments/Setto\|Setto]] #endowment. 
 - **•••** At this level, the conspiracy begins to pay dividends on the member’s work. This grants four dots, divided however you wish between **Contacts, Resources, and Retainers.** 
 - **•••••** The highest leaders of the [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu]] have access to a pool of stolen Dread Powers from which then can choose, depending on their roles. All of these Powers are of a 5-dot slot.
 

@@ -10,15 +10,19 @@ Hunters are underdogs who never stop feeling that chill running up and down thei
 
 ![PIC-HTVLogo.png\|418](/img/user/Pictures/PIC-HTVLogo.png)
 
+## Hunter
+
+### The Vigil
+
 ## Index
 - p. 69 - p. 72; Character Creation
-- p. 72; XP and [[Core/Systems/HTV/Advancement\|Advancement]]
+- p. 72; XP and [[Core/Systems/HTV/Character Features/Advancement\|Advancement]]
 - p. 75 - p. 79 - Virtues, Vices, Touchstones, Integrity
 - p. 87 - p. 102 - Merits
 - p. 102 - p. 129 - #endowment 
 - p. 131 - Extended Actions
 - p. 135 - [[Willpower\|Willpower]]
-- p. 136, p. 296 - [[Core/Systems/HTV/Condition\|Conditions]]
+- p. 136, p. 296 - [[Core/Systems/HTV/Character Features/Conditions\|Conditions]]
 
 - p. 136 - p. 143 - Combat
 - p. 145 - p. 146 - Vehicles & Chases
@@ -27,12 +31,12 @@ Hunters are underdogs who never stop feeling that chill running up and down thei
 - p. 154 - p. 161 - Teamwork and #tactics 
 
 - p. 165 - p. 168 - Building a Monster
-- p. 169 - p. 176 - [[Core/Systems/HTV/Dread Power\|Dread Power]]
+- p. 169 - p. 176 - [[Core/Systems/HTV/Hunted Abilities/Dread Power\|Dread Power]]
 - p. 257 - p. 275 - Storytelling
 
 - p. 278 - p. 287 - Equipment Lists
-- p. 290 - [[Core/Systems/HTV/Tilt\|Tilts]] List
-- p. 296 - [[Core/Systems/HTV/Condition\|Conditions]] List
+- p. 290 - [[Core/Systems/HTV/Character Features/Tilt\|Tilts]] List
+- p. 296 - [[Core/Systems/HTV/Character Features/Conditions\|Conditions]] List
 
 ## Themes
 ### Explained vs. Unknown
@@ -54,14 +58,14 @@ While despair might be all-but guaranteed, hope is the only thing that can keep 
 
 ## Mechanics
 #### Supernatural
-- [[Core/Systems/HTV/Dread Power\|Dread Power]]
-- [[Core/Systems/HTV/Bygone\|Bygone]]
-- [[Core/Systems/HTV/Tainted Place\|Tainted Place]]
-- [[Core/Systems/HTV/Nest\|Nest]]
-- [[Core/Systems/HTV/Sentient Place\|Sentient Place]]
+- [[Core/Systems/HTV/Hunted Abilities/Dread Power\|Dread Power]]
+- [[Core/Systems/HTV/Hunted Abilities/Bygone\|Bygone]]
+- [[Core/Systems/HTV/Hunted Abilities/Tainted Place\|Tainted Place]]
+- [[Core/Systems/HTV/Hunted Abilities/Nest\|Nest]]
+- [[Core/Systems/HTV/Hunted Abilities/Sentient Place\|Sentient Place]]
 #### Characters
 - #endowment 
 - #tactics 
 #### Effects
-- [[Core/Systems/HTV/Condition\|Condition]]
-- [[Core/Systems/HTV/Tilt\|Tilt]]
+- [[Core/Systems/HTV/Character Features/Conditions\|Conditions]]
+- [[Core/Systems/HTV/Character Features/Tilt\|Tilt]]

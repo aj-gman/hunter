@@ -24,7 +24,7 @@ The "lick" nickname most likely refers to the vampire's ability to lick the woun
 The demon's eyes are sunk, their pupils are dark and their irises without color.
 At the slightest sight of smell of blood they arise, they stiffen their back as if a cold gust had hit them unexpectedly. Their teeth are always cleaner than ours, nearly white until their fangs come out. Then, it is crimson all over.
 
-Exposed to the light of the sun, the demon becomes a fish taken out of water. It recoils until it perishes. That is why their [[Core/Systems/HTV/Nest\|nests]] are deep underground, in catacombs or in dark castles where people seem to have forgotten about their existence.
+Exposed to the light of the sun, the demon becomes a fish taken out of water. It recoils until it perishes. That is why their [[Core/Systems/HTV/Hunted Abilities/Nest\|nests]] are deep underground, in catacombs or in dark castles where people seem to have forgotten about their existence.
 
 The demon controls the weak, susceptible mind, for it entices it with worldly pleasures and strikes at the capital sins: of lust, of acedia, of greed. The thrall's mind becomes dependent on the demon's command and he thirsts for his dark master's blood, for it becomes the only nourishment to his dying lips.
 
@@ -44,7 +44,7 @@ From data we've *recovered* from [[Core/Lore (Hunter)/Organizations/Conspiracies
 
 ## [[Core/Lore (Hunter)/Organizations/Conspiracies/Enigmatics\|Enigmatics]]
 ### Notes on sociopolitics
-![pic-enigmatics-vamp.png\|recovered from Istanbul\|400](/img/user/pic-enigmatics-vamp.png)
+![pic-enigmatics-vamp.png\|recovered from Istanbul\|400](/img/user/Pictures/pic-enigmatics-vamp.png)
 
 Vampires are quite accustomed to human society, as they've probably grown alongside it for many millennia. The intercultural mingling is obvious, as they borrow from our institutions (and, possibly, give back through subtle noise).
 
