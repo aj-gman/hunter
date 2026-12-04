@@ -505,6 +505,7 @@ body {
 #evidence-board .polaroid .photo { position: relative; display: block; width: 100%; height: calc(100% - 46px);
     background: radial-gradient(circle at 50% 38%, #4a4238, #211c16 75%); overflow: hidden; }
 #evidence-board .polaroid .sil { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-46%); width: 62%; opacity: .9; }
+#evidence-board .polaroid .hubimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; margin: 0; }
 #evidence-board .polaroid .init { position: absolute; right: 6px; bottom: 2px; font-size: 13px; color: #b9ac93; font-family: 'Special Elite'; }
 #evidence-board .polaroid .cap { display: block; margin-top: 7px; font-family: 'Caveat', cursive; font-weight: 700;
     font-size: 22px; line-height: 1; color: #241c13; text-align: center; }
