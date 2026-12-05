@@ -190,7 +190,7 @@
     0,
     0
   ],
-  "willpowerSpent": 0,
+  "willpowerSpent": 1,
   "willpowerRisked": false,
   "integrity": {
     "value": 7,
@@ -205,7 +205,7 @@
     "speed": "8",
     "experience": "0"
   },
-  "beats": 0,
+  "beats": 1,
   "defenseAttacked": 0,
   "endowments": [],
   "tactics": [
