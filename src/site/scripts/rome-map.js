@@ -115,9 +115,15 @@
     published.areas.forEach(function (a) {
       L.polygon(a.points, areaStyle(a)).addTo(areaLayer).bindPopup(viewPopup(a)).bindTooltip(a.name, { sticky: true });
     });
+    var focusName = null;
+    try { var pm = /[?&]pin=([^&]*)/.exec(location.search); if (pm) focusName = decodeURIComponent(pm[1].replace(/\+/g, " ")); } catch (e) { focusName = null; }
+    var focusMarker = null;
     published.pins.forEach(function (p) {
-      L.marker([p.lat, p.lng], { icon: iconFor(p), title: p.name }).addTo(pinLayer).bindPopup(viewPopup(p));
+      var mk = L.marker([p.lat, p.lng], { icon: iconFor(p), title: p.name }).addTo(pinLayer).bindPopup(viewPopup(p));
+      if (focusName !== null && !focusMarker && p.name === focusName) focusMarker = mk;
     });
+    // ?pin=<exact name>: fly to that pin and open its popup. An unknown name leaves the map as it is.
+    if (focusMarker) { map.setView(focusMarker.getLatLng(), Math.max(map.getZoom(), 16)); focusMarker.openPopup(); }
     return;
   }
 
@@ -360,5 +366,4 @@
   };
   render();
 })();
-
 
