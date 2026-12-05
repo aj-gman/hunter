@@ -68,6 +68,28 @@
       "note": "The squatted building of a neo-fascist organization, mysteriously burned to the ground.",
       "link": "https://en.wikipedia.org/wiki/CasaPound",
       "size": 9
+    },
+    {
+      "name": "L'Alibi",
+      "lat": 41.875381,
+      "lng": 12.474456,
+      "note": "Gothic Nights on Thursdays.",
+      "link": "https://alibiclubroma.com/",
+      "icon": "tombstone",
+      "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
+      "color": "#8b3a3a",
+      "size": 9
+    },
+    {
+      "name": "Euroma 2",
+      "lat": 41.817026,
+      "lng": 12.459293,
+      "icon": "tombstone",
+      "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
+      "color": "#8a2b2b",
+      "note": "Large mall.",
+      "link": "https://www.euroma2.it/",
+      "size": 9
     }
   ],
   "areas": [
