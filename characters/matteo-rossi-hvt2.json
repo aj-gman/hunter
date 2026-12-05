@@ -1,0 +1,263 @@
+{
+  "format": "hunter-vigil-2e-sheet",
+  "version": 1,
+  "header": {
+    "player": "Anthony Kener",
+    "chronicle": "NO GODS, NO MASTERS",
+    "concept": "Martial Investigator ",
+    "virtue": "Justice",
+    "vice": "Wrath",
+    "name": "Matteo Rossi",
+    "conspiracy": "Hototgisu",
+    "compact": "",
+    "cell": "Tier 1"
+  },
+  "attributes": {
+    "Intelligence": 3,
+    "Wits": 3,
+    "Resolve": 3,
+    "Strength": 3,
+    "Dexterity": 4,
+    "Stamina": 3,
+    "Presence": 2,
+    "Manipulation": 2,
+    "Composure": 3
+  },
+  "skills": {
+    "Academics": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Computer": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Crafts": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Investigation": {
+      "dots": 3,
+      "spec": true,
+      "specialty": ""
+    },
+    "Medicine": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Occult": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Politics": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Science": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Athletics": {
+      "dots": 3,
+      "spec": true,
+      "specialty": ""
+    },
+    "Brawl": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Drive": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Firearms": {
+      "dots": 4,
+      "spec": true,
+      "specialty": ""
+    },
+    "Larceny": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Stealth": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Survival": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Weaponry": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Animal Ken": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Empathy": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Expression": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Intimidation": {
+      "dots": 3,
+      "spec": false,
+      "specialty": ""
+    },
+    "Persuasion": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Socialize": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Streetwise": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Subterfuge": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    }
+  },
+  "merits": [
+    {
+      "name": "Cover",
+      "dots": 5,
+      "desc": "",
+      "subs": [],
+      "kind": "cover"
+    },
+    {
+      "name": "Network",
+      "dots": 5,
+      "desc": "",
+      "subs": [],
+      "kind": "network"
+    },
+    {
+      "name": "Criminal Investigation",
+      "dots": 3,
+      "desc": ""
+    },
+    {
+      "name": "Police Firearm training(Street Cop)",
+      "dots": 2,
+      "desc": ""
+    },
+    {
+      "name": "Pursuit Experiance",
+      "dots": 2,
+      "desc": ""
+    }
+  ],
+  "aspirations": [
+    "How deep does the Vampire Control go",
+    "Convince Vivan to get a better Job",
+    "Capture a Vampire"
+  ],
+  "aspirationDots": [
+    0,
+    0,
+    0
+  ],
+  "conditions": [],
+  "touchstones": [
+    "Vivian Rossi (Wife)"
+  ],
+  "code": [],
+  "health": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "willpowerSpent": 0,
+  "willpowerRisked": false,
+  "integrity": {
+    "value": 9,
+    "notes": {}
+  },
+  "stats": {
+    "experience": "35",
+    "size": "5",
+    "speed": "11",
+    "defense": "3",
+    "initiative": "5"
+  },
+  "beats": 0,
+  "defenseAttacked": 0,
+  "endowments": [
+    {
+      "name": "Setto",
+      "dots": 2,
+      "pool": "",
+      "desc": ""
+    }
+  ],
+  "tactics": [
+    {
+      "name": "Teamwork ",
+      "pool": "",
+      "desc": ""
+    },
+    {
+      "name": "Corral",
+      "pool": "6D10s",
+      "desc": "Pg154 main book"
+    },
+    {
+      "name": "Capture",
+      "pool": "",
+      "desc": ""
+    },
+    {
+      "name": "Sweep",
+      "pool": "",
+      "desc": ""
+    }
+  ],
+  "weapons": [],
+  "armor": {},
+  "equipment": [],
+  "safehouse": [],
+  "safehouseText": "",
+  "diagram": {
+    "nodes": [],
+    "links": []
+  },
+  "history": "Matteo was born in 1993 to parents in northern Italy.\naround the age of 7 matteos' family moved to the outskirts of rome.\nmatteos' at the age of 14 would begin a friendship with a Next-door neighbor's daughter Vivan, and would spend the next decade improveing this relationship until 22 when the two would get married. \nMatteo would join the Rome police at the age of 21 and would be scouted for the NOCS to join the unit.\nmatteo would serve with the NOCS foe 5 years before getting shot during a raid and shattering the left side of his pelvis. Despite successful Reconstruction surgery he would leave the NOCS at Vivians request for Safer work, so Matteo would be sent to a local precinct in rome to work as a street cop.",
+  "personality": "Matteo is usually quiet often hanging around the outside of most conversations with some anti-social tendencies but is very goal oriented and when an objective is found is pursed to the exclusion of all others.",
+  "descText": "Age: 33\nDate of Birth: 1993\nHair: Brown\nEyes: Blue\nRace: White\nNationality: Italian\nHeight: 6'4\nWeight: 250\nSex: Male",
+  "description": {},
+  "portrait": ""
+}
