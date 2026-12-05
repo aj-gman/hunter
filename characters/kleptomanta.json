@@ -175,7 +175,9 @@
   ],
   "conditions": [],
   "touchstones": [],
-  "code": [],
+  "code": [
+    ""
+  ],
   "health": [
     0,
     0,
@@ -190,7 +192,9 @@
   "willpowerRisked": false,
   "integrity": {
     "value": 7,
-    "notes": {}
+    "notes": {
+      "7": "Another teacher from the school"
+    }
   },
   "stats": {
     "size": "5",
