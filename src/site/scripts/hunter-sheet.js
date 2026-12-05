@@ -11,6 +11,9 @@
   var SITE = '/hunter';
   // Header labels that link to their lore pages, and the fixed chronicle link.
   var ADVANCEMENT_URL = SITE + '/rules/character-features/advancement/';
+  var ASPIRATIONS_URL = SITE + '/rules/character-features/aspirations/';
+  var CONDITIONS_URL = SITE + '/rules/character-features/conditions/';
+  var TRADEMARKS_URL = SITE + '/rules/character-features/trademarks/';
   var HEADER_LINKS = { cell: '/lore/organizations/cells/cell/', compact: '/lore/organizations/compacts/compact/', conspiracy: '/lore/organizations/conspiracies/conspiracy/' };
   var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
   // Tactic pages offered by the Tactics dropdown (interim list, identified by their #tactics tag).
@@ -28,7 +31,7 @@
   function blank() {
     var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: ['', '', ''], aspirationDots: [0, 0, 0], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, defenseAttacked: 0,
-      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, notes: '', portrait: '' };
+      endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
     SKILLS.forEach(function (g) { g[2].forEach(function (k) { s.skills[k] = { dots: 0, spec: false, specialty: '' }; }); });
     // NCO-style trademarks: only the two pools are pre-filled; ordinary trademark blocks exist when added.
@@ -144,7 +147,7 @@
       l = l || {}; if (!ids[l.a] || !ids[l.b] || l.a === l.b) return;
       s.diagram.links.push({ a: l.a, b: l.b, color: DG_LINE[l.color] ? l.color : 'white', style: ['solid', 'dashed', 'dotted'].indexOf(l.style) >= 0 ? l.style : 'solid' });
     });
-    s.history = str(d.history); s.notes = str(d.notes);
+    s.history = str(d.history);
     return s;
   }
 
@@ -412,7 +415,7 @@
   }
 
   // ---------- relationship diagram (Page 4): named shapes joined by straight lines; plain SVG, no outside library ----------
-  var SAFEHOUSE_MAP_PIN = ''; // name of the safehouse pin on /map/ (empty = no safehouse yet, so the map button is inactive)
+  var SAFEHOUSE_MAP_PIN = 'The Safehouse'; // name of the safehouse pin on /map/ (empty = no safehouse yet, so the map button is inactive)
   var DG_W = 800, DG_H = 560, DG_SHAPES = ['triangle', 'circle', 'square', 'pentagon', 'hexagon'];
   var DG_LINE = { red: '#e05555', blue: '#4f8ff0', green: '#4caf6a', white: '#f2f2f2' };
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -638,9 +641,10 @@
       sync();
       return el('div', { class: 'asprow' }, [inp, dd, done]);
     }));
+    aspSec.firstChild.appendChild(helpBtn('Aspirations', 'Aspirations', ASPIRATIONS_URL));
 
 
-    var other = el('section', { class: 'sec' }, [el('h2', { text: 'Trademarks' })]);
+    var other = el('section', { class: 'sec' }, [el('h2', {}, [document.createTextNode('Trademarks'), helpBtn('Trademarks', 'Trademarks', TRADEMARKS_URL)])]);
     var tmCol = el('div', { class: 'tmcols' });
     var tmLeft = el('div', { class: 'tmleft' }), tmRight = el('div', { class: 'tmright' });
     tmCol.appendChild(tmLeft); tmCol.appendChild(tmRight);
@@ -853,7 +857,7 @@
     // Order under Integrity: The Code, then Conditions
     right.appendChild(el('h3', { text: 'The Code' }));
     right.appendChild(strRows(state.code, '+ Add Precept', 'Precept'));
-    var condSec = el('section', { class: 'sec' }, [el('h2', {}, [el('a', { href: SITE + '/rules/character-features/conditions/', text: 'Conditions' })]), strRows(state.conditions, '+ Add Condition', 'Condition')]);
+    var condSec = el('section', { class: 'sec' }, [el('h2', {}, [document.createTextNode('Conditions'), helpBtn('Conditions', 'Conditions', CONDITIONS_URL)]), strRows(state.conditions, '+ Add Condition', 'Condition')]);
     var vitSec = el('section', { class: 'sec vitsec' }, [el('div', { class: 'vitrow' }, [xpstrip, hwCol])]);
 
     var p1top = el('div', { class: 'page1top' }, [el('div', { class: 'vstack' }, [hdrSec, vitSec, asSec, other]), el('div', { class: 'vstack' }, [aspSec, condSec, right])]); root.appendChild(p1top);
@@ -923,7 +927,6 @@
     armorWrap.className = 'gcol';
     var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item', 'cards')]);
     root.appendChild(sec('Gear', [el('div', { class: 'gear3' }, [wcol, armorWrap, ecol])]));
-    root.appendChild(sec('Notes', [area(function () { return state.notes; }, function (v) { state.notes = v; }, { rows: 6 })]));
     // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, notes; page 3 = description, personality, history; page 4 = safehouse
     // page 1 ends after the Trademarks block (the stat formula line lives inside the Condition section now)
     var p3 = el('div', { class: 'cols3' }, [
