@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Lore/Hunted/The Slasher.md","permalink":"/lore/hunted/the-slasher/","dg-note-properties":{"kind":"memo","memo_title":"On Slashers, Rippers and Scourges","memo_fields":"[{k: \"TO (BCC)\", v: \"EUROPOL-ARROWS\"}, {k: \"FROM\", v: \"AGENT01CT5\"}]","stamp":"TOP SECRET"}}
+{"dg-publish":true,"dg-path":"Lore/Hunted/The Slasher.md","permalink":"/lore/hunted/the-slasher/","dg-note-properties":{"kind":"memo","memo_title":"On Slashers, Rippers and Scourges","memo_fields":[{"k":"TO (BCC)","v":"EUROPOL-ARROWS"},{"k":"FROM","v":"AGENT01CT5"}],"stamp":"TOP SECRET"}}
 ---
 
 A slasher is [[Core/Lore (Hunter)/Hunted/Monsters\|a monster]] wearing human skin. They are not regular serial killers - killing out of an impulse, out of a desire, hamstrung by emotions - but far worse creatures who feel nothing but the desire to kill, maim and torture.
