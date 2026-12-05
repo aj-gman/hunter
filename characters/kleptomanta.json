@@ -7,7 +7,7 @@
     "virtue": "Empathy",
     "vice": "Overconfidence",
     "concept": "Paranormal \"Expert\"",
-    "chronicle": "No Gods, No Masters"
+    "chronicle": "NO GODS, NO MASTERS"
   },
   "attributes": {
     "Intelligence": 3,
@@ -102,17 +102,17 @@
       "specialty": ""
     },
     "Animal Ken": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
     "Empathy": {
-      "dots": 2,
+      "dots": 3,
       "spec": false,
       "specialty": ""
     },
     "Expression": {
-      "dots": 1,
+      "dots": 2,
       "spec": false,
       "specialty": ""
     },
@@ -127,7 +127,7 @@
       "specialty": ""
     },
     "Socialize": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
@@ -144,40 +144,23 @@
   },
   "merits": [
     {
-      "name": "",
-      "dots": 0
+      "name": "Cover",
+      "dots": 5,
+      "desc": "",
+      "subs": [],
+      "kind": "cover"
     },
     {
-      "name": "",
-      "dots": 0
+      "name": "Network",
+      "dots": 5,
+      "desc": "",
+      "subs": [],
+      "kind": "network"
     },
     {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
+      "name": "Teacher",
+      "dots": 3,
+      "desc": ""
     }
   ],
   "aspirations": [
@@ -185,22 +168,14 @@
     "",
     ""
   ],
-  "conditions": [
-    "",
-    "",
-    "",
-    "",
-    ""
+  "aspirationDots": [
+    0,
+    0,
+    0
   ],
-  "touchstones": [
-    "",
-    ""
-  ],
-  "code": [
-    "",
-    "",
-    ""
-  ],
+  "conditions": [],
+  "touchstones": [],
+  "code": [],
   "health": [
     0,
     0,
@@ -221,60 +196,12 @@
     "size": "5",
     "defense": "3",
     "initiative": "5",
-    "speed": "8"
+    "speed": "8",
+    "experience": "0"
   },
   "beats": 0,
-  "groupBeats": 0,
-  "endowments": [
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    },
-    {
-      "name": "",
-      "dots": 0
-    }
-  ],
+  "defenseAttacked": 0,
+  "endowments": [],
   "tactics": [
     {
       "name": "Identification",
@@ -290,154 +217,20 @@
       "name": "Expose",
       "pool": "5",
       "desc": ""
-    },
-    {
-      "name": "",
-      "pool": "",
-      "desc": ""
-    },
-    {
-      "name": "",
-      "pool": "",
-      "desc": ""
-    },
-    {
-      "name": "",
-      "pool": "",
-      "desc": ""
-    },
-    {
-      "name": "",
-      "pool": "",
-      "desc": ""
-    },
-    {
-      "name": "",
-      "pool": "",
-      "desc": ""
     }
   ],
-  "weapons": [
-    {
-      "name": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
-      "cost": ""
-    },
-    {
-      "name": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
-      "cost": ""
-    },
-    {
-      "name": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
-      "cost": ""
-    },
-    {
-      "name": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
-      "cost": ""
-    },
-    {
-      "name": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
-      "cost": ""
-    }
-  ],
+  "weapons": [],
   "armor": {},
-  "expandedMerits": {},
-  "equipment": [
-    {
-      "name": "",
-      "durability": "",
-      "structure": "",
-      "size": "",
-      "cost": "",
-      "notes": ""
-    },
-    {
-      "name": "",
-      "durability": "",
-      "structure": "",
-      "size": "",
-      "cost": "",
-      "notes": ""
-    },
-    {
-      "name": "",
-      "durability": "",
-      "structure": "",
-      "size": "",
-      "cost": "",
-      "notes": ""
-    },
-    {
-      "name": "",
-      "durability": "",
-      "structure": "",
-      "size": "",
-      "cost": "",
-      "notes": ""
-    },
-    {
-      "name": "",
-      "durability": "",
-      "structure": "",
-      "size": "",
-      "cost": "",
-      "notes": ""
-    },
-    {
-      "name": "",
-      "durability": "",
-      "structure": "",
-      "size": "",
-      "cost": "",
-      "notes": ""
-    }
-  ],
-  "safehouse": [
-    {
-      "location": "",
-      "desc": ""
-    },
-    {
-      "location": "",
-      "desc": ""
-    },
-    {
-      "location": "",
-      "desc": ""
-    },
-    {
-      "location": "",
-      "desc": ""
-    }
-  ],
+  "equipment": [],
+  "safehouse": [],
+  "safehouseText": "",
+  "diagram": {
+    "nodes": [],
+    "links": []
+  },
   "history": "",
-  "goals": "",
+  "personality": "",
+  "descText": "",
   "description": {},
-  "notes": "",
-  "cellChart": "",
-  "sketch": ""
+  "portrait": ""
 }
