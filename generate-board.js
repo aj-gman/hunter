@@ -566,6 +566,7 @@ function generateBoardMarkup() {
   <button onclick="fit()">Fit</button>
   <button onclick="toggleAll(this)">Strong ties only (${strong})</button>
   <a id="sheetlink" href="${SITE_BASE}/sheet/">Character sheet</a>
+  <a id="maplink" href="${SITE_BASE}/map/">Map of Rome</a>
 </div>
 <button id="bigpic" onclick="bigPicture()">Bigger picture</button>
 <div id="legend"><b>${nodes.length} notes · ${total} links.</b> Hover a note to see only its wires. Click opens the page on the site. Wire thickness = link strength. All wires are shown on load; the button hides the weaker ones. Click a folder label to zoom into its pages.</div>`;
