@@ -5,8 +5,9 @@
       "lat": 41.819455,
       "lng": 12.457779,
       "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/hototogisu/",
-      "icon": "house",
-      "note": "Headquarters of the Hototogisu Banking Corporation."
+      "icon": "tower-control",
+      "note": "Headquarters of the Hototogisu Banking Corporation.",
+      "glyph": "<path d=\"M18.2 12.27 20 6H4l1.8 6.27a1 1 0 0 0 .95.73h10.5a1 1 0 0 0 .96-.73Z\"/> <path d=\"M8 13v9\"/> <path d=\"M16 22v-9\"/> <path d=\"m9 6 1 7\"/> <path d=\"m15 6-1 7\"/> <path d=\"M12 6V2\"/> <path d=\"M13 2h-2\"/>"
     },
     {
       "name": "Embassy of the USA",
@@ -14,7 +15,9 @@
       "lng": 12.491924,
       "note": "From which Task Force: VALKYRIE operates *more publicly*, excluding safehouses.",
       "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/valkyrie/",
-      "icon": "house"
+      "icon": "house-wifi",
+      "glyph": "<path d=\"M9.5 13.866a4 4 0 0 1 5 .01\"/> <path d=\"M12 17h.01\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/> <path d=\"M7 10.754a8 8 0 0 1 10 0\"/>",
+      "size": 8
     },
     {
       "name": "Lonely Midnight FM",
@@ -22,22 +25,27 @@
       "lng": 12.46113,
       "note": "A broadcast center / radio station for Network Zero.",
       "link": "https://aj-gman.github.io/hunter/lore/organizations/compacts/network-zero/",
-      "icon": "ghost"
+      "icon": "radio-tower",
+      "glyph": "<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\"/> <path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\"/> <circle cx=\"12\" cy=\"9\" r=\"2\"/> <path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\"/> <path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\"/> <path d=\"M9.5 18h5\"/> <path d=\"m8 22 4-11 4 11\"/>",
+      "size": 8
     },
     {
       "name": "Roma Termini",
-      "lat": 41.901072,
-      "lng": 12.50163,
+      "lat": 41.900936,
+      "lng": 12.501937,
       "note": "The fifth largest train station in Europe.",
-      "link": "https://en.wikipedia.org/wiki/Roma_Termini_railway_station"
+      "link": "https://en.wikipedia.org/wiki/Roma_Termini_railway_station",
+      "size": 7,
+      "color": "grey"
     },
     {
       "name": "Rebibbia Penitenciary",
-      "lat": 41.934992,
-      "lng": 12.573901,
+      "lat": 41.934721,
+      "lng": 12.574711,
       "link": "https://it.wikipedia.org/wiki/Polo_penitenziario_di_Rebibbia",
       "icon": "warning",
-      "note": "Largest prison complex in Italy, housing over 2000 inmates.\nDesigned to reform and socialize."
+      "note": "Largest prison complex in Italy, housing over 2000 inmates.\nDesigned to reform and socialize.",
+      "color": "grey"
     },
     {
       "name": "The Safehouse",
@@ -45,7 +53,21 @@
       "lng": 12.524684,
       "note": "Place of residence for our Hunters.",
       "link": "https://aj-gman.github.io/hunter/rome/locations/the-safehouse/",
-      "icon": "house"
+      "icon": "home",
+      "glyph": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+      "color": "gold",
+      "size": 11
+    },
+    {
+      "name": "CasaPound",
+      "lat": 41.89761,
+      "lng": 12.500962,
+      "icon": "tombstone",
+      "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
+      "color": "#802d26",
+      "note": "The squatted building of a neo-fascist organization, mysteriously burned to the ground.",
+      "link": "https://en.wikipedia.org/wiki/CasaPound",
+      "size": 9
     }
   ],
   "areas": [
@@ -115,7 +137,7 @@
     },
     {
       "name": "Roman Forum",
-      "color": "grey",
+      "color": "#9e4541",
       "points": [
         [
           41.891688,
