@@ -174,7 +174,7 @@ body {
   font-size: 22px; letter-spacing: .22em;
   color: #3d3a35; text-align: center; margin-bottom: 20px;
 }
-.sheet-memo .memo-fields { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; margin-bottom: 20px; }
+.sheet-memo .memo-fields { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; margin-bottom: 20px; text-align: left; }
 .sheet-memo .memo-fields .f { display: flex; gap: 10px; margin-bottom: 7px; }
 .sheet-memo .memo-fields .k { width: 74px; color: var(--ink-soft); letter-spacing: .06em; }
 .sheet-memo .memo-fields .v { flex: 1; border-bottom: 1px dotted rgba(0,0,0,.35); padding-bottom: 2px; }
@@ -259,7 +259,7 @@ body {
 @media (max-width: 560px) { .sheet-report .report-grid { grid-template-columns: 1fr; } }
 .sheet-report .report-grid .cell { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
 .sheet-report .report-grid .k { font-family: 'EB Garamond', Georgia, serif; font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .06em; color: #3d3a35; white-space: nowrap; }
-.sheet-report .report-grid .v { flex: 1; min-width: 0; font-family: 'Caveat', cursive; font-size: 22px; color: var(--hand-ink); border-bottom: 1px solid rgba(0,0,0,.3); line-height: 1.1; padding-bottom: 2px; }
+.sheet-report .report-grid .v { flex: 1; min-width: 0; font-family: 'Caveat', cursive; font-size: 22px; color: var(--hand-ink); border-bottom: 1px solid rgba(0,0,0,.3); line-height: 1.1; padding-bottom: 2px; text-align: left; }
 .sheet-report .report-incident { font-family: 'Caveat', cursive !important; font-size: 22px !important; line-height: 1.4 !important; color: var(--hand-ink) !important; margin: 12px 0 4px; border-bottom: none !important; letter-spacing: normal !important; }
 .sheet-report .sheet-content p { font-family: 'EB Garamond', Georgia, serif; font-size: 17.5px; line-height: 1.65; color: var(--ink); margin: 0 0 12px; }
 .sheet-report .sheet-content p:last-child { margin-bottom: 72px; }
