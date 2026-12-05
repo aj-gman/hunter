@@ -163,7 +163,7 @@
     {
       "name": "Criminal Investigation",
       "dots": 3,
-      "desc": ""
+      "desc": "Years of workings for the police."
     },
     {
       "name": "Police Firearm training(Street Cop)",
@@ -246,7 +246,17 @@
       "desc": ""
     }
   ],
-  "weapons": [],
+  "weapons": [
+    {
+      "name": "",
+      "damage": "",
+      "range": "",
+      "clip": "",
+      "size": "",
+      "strength": "",
+      "cost": ""
+    }
+  ],
   "armor": {},
   "equipment": [],
   "safehouse": [],
