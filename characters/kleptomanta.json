@@ -231,7 +231,24 @@
   "safehouse": [],
   "safehouseText": "",
   "diagram": {
-    "nodes": [],
+    "nodes": [
+      {
+        "id": "nmxarqhmc1z",
+        "name": "Teodora San Pietro (Wido",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 474,
+        "y": 197
+      },
+      {
+        "id": "nmxarr5qy2op",
+        "name": "Jacob",
+        "shape": "circle",
+        "color": "#613583",
+        "x": 306,
+        "y": 90
+      }
+    ],
     "links": []
   },
   "history": "",
