@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Profiling.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/profiling/","tags":["#tactics"],"dg-note-properties":{"tags":["#tactics"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Profiling.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/profiling/","dg-note-properties":{}}
 ---
 
 #tactics  

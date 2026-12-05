@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Nest.md","permalink":"/rules/hunted-abilities/nest/","tags":["#location","#htv"],"dg-note-properties":{"tags":["#location","#htv"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Nest.md","permalink":"/rules/hunted-abilities/nest/","dg-note-properties":{}}
 ---
 
 A specific type of #location  in [[Core/Systems/HTV/Hunter (HUB)\|Hunter (HUB)]] #htv.

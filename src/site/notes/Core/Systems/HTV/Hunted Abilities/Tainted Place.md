@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Tainted Place.md","permalink":"/rules/hunted-abilities/tainted-place/","tags":["#location","#htv"],"dg-note-properties":{"tags":["#location","#htv"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Tainted Place.md","permalink":"/rules/hunted-abilities/tainted-place/","dg-note-properties":{}}
 ---
 
 A specific type of #location  in [[Core/Systems/HTV/Hunter (HUB)\|Hunter (HUB)]] #htv.

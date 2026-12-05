@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Character Features/Advancement.md","permalink":"/rules/character-features/advancement/","tags":["#htv","#tactics"],"dg-note-properties":{"tags":["#htv","#tactics"]}}
+{"dg-publish":true,"dg-path":"Rules/Character Features/Advancement.md","permalink":"/rules/character-features/advancement/","dg-note-properties":{}}
 ---
 
 #htv

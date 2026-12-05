@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Character Features/Aspirations.md","permalink":"/rules/character-features/aspirations/","tags":["#htv","#rules"],"dg-note-properties":{"tags":["#htv","#rules"]}}
+{"dg-publish":true,"dg-path":"Rules/Character Features/Aspirations.md","permalink":"/rules/character-features/aspirations/","tags":["htv","rules"],"dg-note-properties":{"tags":["htv","rules"]}}
 ---
 
 Aspirations are the building blocks of the characters, the driving forces that push them forward and animate their every action. They are the main way of gaining flat-out [[Core/Systems/HTV/Character Features/Advancement\|Experiences]] instead of waiting to accumulate them by the slow trickling of [[Core/Systems/HTV/Character Features/Advancement#Beats\|Beats]]. 

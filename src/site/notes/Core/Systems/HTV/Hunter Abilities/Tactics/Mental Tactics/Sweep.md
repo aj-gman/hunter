@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Sweep.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/sweep/","tags":["#tactics"],"dg-note-properties":{"tags":["#tactics"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Sweep.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/sweep/","dg-note-properties":{}}
 ---
 
 #tactics  

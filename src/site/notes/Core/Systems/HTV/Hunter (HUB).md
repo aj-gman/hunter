@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter (HUB).md","permalink":"/rules/hunter-hub/","tags":["#htv","#endowment","#tactics"],"dg-note-properties":{"tags":["#htv","#endowment","#tactics"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunter (HUB).md","permalink":"/rules/hunter-hub/","tags":["htv"],"dg-note-properties":{"tags":["htv"]}}
 ---
 
 >[!warning] This page plagiarizes from the original HTV 2e book.

@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Dread Power.md","permalink":"/rules/hunted-abilities/dread-power/","tags":["#htv","#rules"],"dg-note-properties":{"tags":["#htv","#rules"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Dread Power.md","permalink":"/rules/hunted-abilities/dread-power/","tags":["htv","rules"],"dg-note-properties":{"tags":["htv","rules"]}}
 ---
 
 #htv 

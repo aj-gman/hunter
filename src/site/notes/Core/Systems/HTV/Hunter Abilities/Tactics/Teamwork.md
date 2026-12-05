@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Teamwork.md","permalink":"/rules/hunter-abilities/tactics/teamwork/","tags":["#tactics"],"dg-note-properties":{"tags":["#tactics"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Teamwork.md","permalink":"/rules/hunter-abilities/tactics/teamwork/","dg-note-properties":{}}
 ---
 
 #tactics are a type of teamwork that is written in the [[Core/Systems/HTV/Hunter (HUB)\|Hunter (HUB)]] book.

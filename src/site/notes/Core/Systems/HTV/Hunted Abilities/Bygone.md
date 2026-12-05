@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Bygone.md","permalink":"/rules/hunted-abilities/bygone/","tags":["#htv"],"dg-note-properties":{"tags":["#htv"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Bygone.md","permalink":"/rules/hunted-abilities/bygone/","dg-note-properties":{}}
 ---
 
 Some physical objects may radiate with a supernatural taint. #htv

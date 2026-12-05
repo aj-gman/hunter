@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Monster Lore.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/monster-lore/","tags":["#tactics"],"dg-note-properties":{"tags":["#tactics"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Monster Lore.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/monster-lore/","dg-note-properties":{}}
 ---
 
 #tactics 
