@@ -628,6 +628,18 @@ body.theme-dark.css-settings-manager { --accent-h: 163.6; --accent-s: 18.2%; --a
 .site-footer a {
     color: var(--text-accent) !important;
 }
+/* Note pages: center the line on the full window. The footer box is offset by the file tree and right sidebar widths, so pad the lighter side by the difference. Excludes the Board (fixed strip, own rules). */
+body:not(:has(#evidence-board)) .site-footer {
+    text-align: center !important;
+    padding-left: max(0px, calc((var(--dg-sidebar-max-width) + var(--dg-sidebar-gap) + 20px) - (var(--dg-filetree-min-width) + var(--dg-filetree-gap))));
+    padding-right: max(0px, calc((var(--dg-filetree-min-width) + var(--dg-filetree-gap)) - (var(--dg-sidebar-max-width) + var(--dg-sidebar-gap) + 20px)));
+}
+@media (max-width: 1000px) {
+    body:not(:has(#evidence-board)) .site-footer {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
 /* Board page: #evidence-board is position:fixed z-index 9999, so the strip needs its own layer */
 body:has(#evidence-board) .site-footer {
     position: fixed;
