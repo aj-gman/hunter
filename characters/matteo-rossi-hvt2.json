@@ -148,16 +148,30 @@
   "merits": [
     {
       "name": "Cover",
-      "dots": 5,
+      "dots": 3,
       "desc": "",
-      "subs": [],
+      "subs": [
+        {
+          "name": "Argo Morace",
+          "desc": "Deceased Partner, still in system",
+          "dots": 2,
+          "assoc": ""
+        }
+      ],
       "kind": "cover"
     },
     {
       "name": "Network",
-      "dots": 5,
+      "dots": 1,
       "desc": "",
-      "subs": [],
+      "subs": [
+        {
+          "name": "police contact",
+          "desc": "",
+          "dots": 4,
+          "assoc": "me"
+        }
+      ],
       "kind": "network"
     },
     {
@@ -192,10 +206,10 @@
   ],
   "code": [
     "Keep the lives of the innocent out of the Mission -Cell-",
-    "Bring the guilty to justice"
+    "Bring the guilty to justice -Personal-"
   ],
   "health": [
-    0,
+    1,
     0,
     0,
     0,
@@ -208,7 +222,9 @@
   "willpowerRisked": false,
   "integrity": {
     "value": 9,
-    "notes": {}
+    "notes": {
+      "9": "Spooked, -2die but when used Spooked"
+    }
   },
   "stats": {
     "experience": "35",
@@ -251,7 +267,16 @@
   ],
   "weapons": [
     {
-      "name": "",
+      "name": "handgun 9mm",
+      "damage": "",
+      "range": "",
+      "clip": "",
+      "size": "",
+      "strength": "",
+      "cost": ""
+    },
+    {
+      "name": "Handgun 9mm",
       "damage": "",
       "range": "",
       "clip": "",
@@ -261,12 +286,97 @@
     }
   ],
   "armor": {},
-  "equipment": [],
+  "equipment": [
+    {
+      "name": "Pocket Flashlight",
+      "durability": "",
+      "structure": "",
+      "size": "",
+      "cost": "",
+      "notes": ""
+    },
+    {
+      "name": "Multi-tool",
+      "durability": "",
+      "structure": "",
+      "size": "",
+      "cost": "",
+      "notes": ""
+    }
+  ],
   "safehouse": [],
   "safehouseText": "",
   "diagram": {
-    "nodes": [],
-    "links": []
+    "nodes": [
+      {
+        "id": "nmxarqlkr3j2",
+        "name": "Cristian Lizzio",
+        "shape": "circle",
+        "color": "#ff0000",
+        "x": 140,
+        "y": 345
+      },
+      {
+        "id": "nmxata3ki5m1",
+        "name": "Teodora San Pietro",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 167,
+        "y": 50
+      },
+      {
+        "id": "nmxau66wd6e4",
+        "name": "La'Alibi",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 58,
+        "y": 510
+      },
+      {
+        "id": "nmxau6fc679a",
+        "name": "Cesare Fiorenza",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 174,
+        "y": 510
+      },
+      {
+        "id": "nmxaugnvx895",
+        "name": "Casapound",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 50,
+        "y": 50
+      },
+      {
+        "id": "nmxaurx1b9mf",
+        "name": "euroma 2",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 50,
+        "y": 270
+      }
+    ],
+    "links": [
+      {
+        "a": "nmxau6fc679a",
+        "b": "nmxau66wd6e4",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxaugnvx895",
+        "b": "nmxata3ki5m1",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxaurx1b9mf",
+        "b": "nmxarqlkr3j2",
+        "color": "white",
+        "style": "solid"
+      }
+    ]
   },
   "history": "Matteo was born in 1993 to parents in northern Italy.\naround the age of 7 matteos' family moved to the outskirts of rome.\nmatteos' at the age of 14 would begin a friendship with a Next-door neighbor's daughter Vivan, and would spend the next decade improveing this relationship until 22 when the two would get married. \nMatteo would join the Rome police at the age of 21 and would be scouted for the NOCS to join the unit.\nmatteo would serve with the NOCS foe 5 years before getting shot during a raid and shattering the left side of his pelvis. Despite successful Reconstruction surgery he would leave the NOCS at Vivians request for Safer work, so Matteo would be sent to a local precinct in rome to work as a street cop.",
   "personality": "Matteo is usually quiet often hanging around the outside of most conversations with some anti-social tendencies but is very goal oriented and when an objective is found is pursed to the exclusion of all others.",
