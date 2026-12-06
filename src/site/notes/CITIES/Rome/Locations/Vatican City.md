@@ -1,0 +1,9 @@
+---
+{"dg-publish":true,"dg-path":"Rome/Locations/Vatican City.md","permalink":"/rome/locations/vatican-city/","dg-note-properties":{}}
+---
+
+The territory of the Vatican is part of the _Mons Vaticanus_ ([Vatican Hill](https://en.wikipedia.org/wiki/Vatican_Hill "Vatican Hill")), and of the adjacent former Vatican Fields, where [St. Peter's Basilica](https://en.wikipedia.org/wiki/St._Peter's_Basilica "St. Peter's Basilica"), the [Apostolic Palace](https://en.wikipedia.org/wiki/Apostolic_Palace "Apostolic Palace"), the [Sistine Chapel](https://en.wikipedia.org/wiki/Sistine_Chapel "Sistine Chapel"), and museums were built, along with various other buildings. 
+
+The area was part of the [[CITIES/Rome/Locations/Rome\|Roman]] [rione](https://en.wikipedia.org/wiki/Rione "Rione") of [Borgo](https://en.wikipedia.org/wiki/Borgo_\(rione_of_Rome\) "Borgo (rione of Rome)") until 1929. Being separated from the city on the west bank of the [Tiber](https://en.wikipedia.org/wiki/Tiber "Tiber"), the area was a suburb that was protected by being included within the walls of [Leo IV](https://en.wikipedia.org/wiki/Pope_Leo_IV "Pope Leo IV"), later expanded by the current fortification walls of [Paul III](https://en.wikipedia.org/wiki/Pope_Paul_III "Pope Paul III"), [Pius IV](https://en.wikipedia.org/wiki/Pope_Pius_IV "Pope Pius IV"), and [Urban VIII](https://en.wikipedia.org/wiki/Pope_Urban_VIII "Pope Urban VIII"). 
+
+When the [Lateran Treaty](https://en.wikipedia.org/wiki/Lateran_Treaty "Lateran Treaty") of 1929 that created the Vatican state was being prepared, the boundaries of the proposed territory were influenced by the fact that much of it was all but enclosed by this loop.

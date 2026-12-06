@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rome/Locations/The Safehouse.md","permalink":"/rome/locations/the-safehouse/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rome/Locations/The Safehouse.md","permalink":"/rome/locations/the-safehouse/","tags":["#htv","#location"],"dg-note-properties":{"tags":["#htv","#location"]}}
 ---
 
 **Address:** [3 Piazza Massa Carrara](https://maps.app.goo.gl/DqTyBd8QmU9uPGqz7), above *Tabaccheria della Fortuna*, near the **General Command** of the [Guardia di Finanza](https://en.wikipedia.org/wiki/Guardia_di_Finanza).
