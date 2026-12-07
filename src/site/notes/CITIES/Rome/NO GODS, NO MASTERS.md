@@ -3,7 +3,7 @@
 ---
 
 ## Summary
-Set in [[CITIES/Rome/Locations/Rome\|modern-day Rome]], this campaign pits [[Core/Lore (Hunter)/Organizations/Cells/Our Hunters\|the Players]] against a well-established congregation of [[Core/Lore (Hunter)/Hunted/The Vampire\|vampires]]. With a focus on strategy, tactics and roleplay, the story revolves on the Players and their every move to take down a massive organization, step by step. 
+Set in [[CITIES/Rome/Locations/Rome\|modern-day Rome]], this campaign pits [[Core/Lore (Hunter)/Organizations/Cells/The Figbirds\|the Players]] against a well-established congregation of [[Core/Lore (Hunter)/Hunted/The Vampire\|vampires]]. With a focus on strategy, tactics and roleplay, the story revolves on the Players and their every move to take down a massive organization, step by step. 
 The system is [[Core/Systems/HTV/Hunter (HUB)\|Hunter: The Vigil 2e]].
 
 - **The Cuckoo.** Work under the [[Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu\|Hototogisu corporation]] to expand commercial operations into [[CITIES/Rome/Locations/Rome\|modern Rome]]. Ally and subjugate both mortals and undying. 
