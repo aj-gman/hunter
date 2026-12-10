@@ -208,7 +208,7 @@
   "tactics": [
     {
       "name": "Identification",
-      "pool": "5",
+      "pool": "6",
       "desc": ""
     },
     {
