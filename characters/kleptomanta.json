@@ -14,9 +14,9 @@
   "attributes": {
     "Intelligence": 3,
     "Wits": 3,
-    "Resolve": 2,
+    "Resolve": 3,
     "Strength": 1,
-    "Dexterity": 2,
+    "Dexterity": 3,
     "Stamina": 3,
     "Presence": 2,
     "Manipulation": 2,
@@ -39,7 +39,7 @@
       "specialty": ""
     },
     "Investigation": {
-      "dots": 1,
+      "dots": 3,
       "spec": false,
       "specialty": ""
     },
@@ -49,7 +49,7 @@
       "specialty": ""
     },
     "Occult": {
-      "dots": 2,
+      "dots": 3,
       "spec": false,
       "specialty": ""
     },
@@ -64,7 +64,7 @@
       "specialty": ""
     },
     "Athletics": {
-      "dots": 1,
+      "dots": 2,
       "spec": false,
       "specialty": ""
     },
@@ -79,7 +79,7 @@
       "specialty": ""
     },
     "Firearms": {
-      "dots": 0,
+      "dots": 2,
       "spec": false,
       "specialty": ""
     },
@@ -158,11 +158,6 @@
       "desc": "",
       "subs": [],
       "kind": "network"
-    },
-    {
-      "name": "Teacher",
-      "dots": 3,
-      "desc": "Former primary school teacher"
     }
   ],
   "aspirations": [
@@ -205,7 +200,7 @@
     "defense": "3",
     "initiative": "5",
     "speed": "8",
-    "experience": "35"
+    "experience": "15"
   },
   "beats": 1,
   "defenseAttacked": 0,
@@ -239,8 +234,8 @@
         "name": "Teodora San Pietro (Wido",
         "shape": "circle",
         "color": "#808080",
-        "x": 474,
-        "y": 197
+        "x": 359,
+        "y": 242
       },
       {
         "id": "nmxarr5qy2op",
