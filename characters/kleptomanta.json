@@ -2,12 +2,14 @@
   "format": "hunter-vigil-2e-sheet",
   "version": 1,
   "header": {
-    "name": "Jacob",
+    "name": "Jacob Zerilli",
     "player": "Jared (Klep)",
     "virtue": "Empathy",
     "vice": "Overconfidence",
-    "concept": "Paranormal \"Expert\"",
-    "chronicle": "NO GODS, NO MASTERS"
+    "concept": "Former Teacher Dragged Into Hunting",
+    "chronicle": "NO GODS, NO MASTERS",
+    "cell": "The Figbirds",
+    "conspiracy": "Hototogisu"
   },
   "attributes": {
     "Intelligence": 3,
@@ -160,7 +162,7 @@
     {
       "name": "Teacher",
       "dots": 3,
-      "desc": ""
+      "desc": "Former primary school teacher"
     }
   ],
   "aspirations": [
@@ -203,7 +205,7 @@
     "defense": "3",
     "initiative": "5",
     "speed": "8",
-    "experience": "0"
+    "experience": "35"
   },
   "beats": 1,
   "defenseAttacked": 0,
@@ -251,9 +253,9 @@
     ],
     "links": []
   },
-  "history": "",
-  "personality": "",
-  "descText": "",
+  "history": "Was a primary school teacher before becoming a hunter. A cop's daughter hadn't shown up to school for 2 weeks and Jacob couldn't get hold of either parent. He went to the house and walked in on the cop being killed by a vampire; Matteo (visiting/checking in on his cop friend) arrived, got them out alive, and they formed the cell (The Figbirds).",
+  "personality": "Scrapped the \"fake expert whose lore is completely wrong\" bit. Instead had a casual interest in paranormal and occult stuff without seriously believing it until that encounter. Driven more by wanting to understand how the supernatural works than Matteo's strong sense of justice. Hook to flesh out: kids going missing / strange things happening around the school (and students' parents acting differently).",
+  "descText": "Half Italian, half English. Mostly grew up in Rome, lived in the UK from ages 8–12. 5'10\", blonde wavy hair, average build, not strong, decent stamina, moves quickly.",
   "description": {},
   "portrait": ""
 }
