@@ -90,6 +90,16 @@
       "note": "Large mall.",
       "link": "https://www.euroma2.it/",
       "size": 9
+    },
+    {
+      "name": "Mansion in the Suburbs",
+      "lat": 41.929462,
+      "lng": 12.569766,
+      "note": "Death of Cristian Lizzio - Financial Guard General Inspector.",
+      "icon": "tombstone",
+      "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
+      "color": "#7b2828",
+      "size": 9
     }
   ],
   "areas": [
