@@ -5,7 +5,7 @@
     "chronicle": "NO GODS, NO MASTERS",
     "player": "Juliana",
     "name": "Francesca De La Cruz",
-    "concept": "Ex-Carnival worker over her head",
+    "concept": "Ex-Carnival worker in over her head",
     "compact": "",
     "conspiracy": "Hotogisu",
     "cell": "Figbirds",
@@ -233,7 +233,17 @@
     }
   ],
   "tactics": [],
-  "weapons": [],
+  "weapons": [
+    {
+      "name": "",
+      "damage": "",
+      "range": "",
+      "clip": "",
+      "size": "",
+      "strength": "",
+      "cost": ""
+    }
+  ],
   "armor": {},
   "equipment": [],
   "safehouse": [],
