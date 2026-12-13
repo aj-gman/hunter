@@ -221,7 +221,20 @@
   },
   "beats": 1,
   "defenseAttacked": 0,
-  "endowments": [],
+  "endowments": [
+    {
+      "name": "Setto",
+      "dots": 2,
+      "pool": "",
+      "desc": ""
+    },
+    {
+      "name": "Placeholder",
+      "dots": 0,
+      "pool": "",
+      "desc": ""
+    }
+  ],
   "tactics": [
     {
       "name": "Identification",
@@ -230,7 +243,7 @@
     },
     {
       "name": "Lure",
-      "pool": "6",
+      "pool": "Wits + Composure",
       "desc": ""
     },
     {
@@ -243,27 +256,108 @@
   "armor": {},
   "equipment": [],
   "safehouse": [],
-  "safehouseText": "",
+  "safehouseText": "Burned down :(",
   "diagram": {
     "nodes": [
       {
         "id": "nmxarqhmc1z",
         "name": "Teodora San Pietro (Wido",
-        "shape": "circle",
-        "color": "#808080",
-        "x": 359,
-        "y": 242
+        "shape": "square",
+        "color": "#57e389",
+        "x": 439,
+        "y": 68
       },
       {
         "id": "nmxarr5qy2op",
         "name": "Jacob",
         "shape": "circle",
         "color": "#613583",
-        "x": 306,
-        "y": 90
+        "x": 317,
+        "y": 188
+      },
+      {
+        "id": "nmxlb8sys17e",
+        "name": "Matteo",
+        "shape": "circle",
+        "color": "#dc8add",
+        "x": 213,
+        "y": 111
+      },
+      {
+        "id": "nmxlb9hip2ce",
+        "name": "Francesca",
+        "shape": "circle",
+        "color": "#dc8add",
+        "x": 215,
+        "y": 274
+      },
+      {
+        "id": "nmxlbarkw3j8",
+        "name": "Mask (Handler)",
+        "shape": "hexagon",
+        "color": "#1a5fb4",
+        "x": 89,
+        "y": 187
+      },
+      {
+        "id": "nmxlbd5kw4np",
+        "name": "Vampire Lady",
+        "shape": "hexagon",
+        "color": "#f66151",
+        "x": 507,
+        "y": 254
       }
     ],
-    "links": []
+    "links": [
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxarqhmc1z",
+        "color": "blue",
+        "style": "solid"
+      },
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxlb8sys17e",
+        "color": "green",
+        "style": "solid"
+      },
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxlb9hip2ce",
+        "color": "green",
+        "style": "solid"
+      },
+      {
+        "a": "nmxlb8sys17e",
+        "b": "nmxlb9hip2ce",
+        "color": "green",
+        "style": "dashed"
+      },
+      {
+        "a": "nmxlbarkw3j8",
+        "b": "nmxlb8sys17e",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxlbarkw3j8",
+        "b": "nmxarr5qy2op",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxlbarkw3j8",
+        "b": "nmxlb9hip2ce",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxlbd5kw4np",
+        "color": "red",
+        "style": "dotted"
+      }
+    ]
   },
   "history": "Was a primary school teacher before becoming a hunter. A cop's daughter hadn't shown up to school for 2 weeks and Jacob couldn't get hold of either parent. He went to the house and walked in on the cop being killed by a vampire; Matteo (visiting/checking in on his cop friend) arrived, got them out alive, and they formed the cell (The Figbirds).",
   "personality": "Scrapped the \"fake expert whose lore is completely wrong\" bit. Instead had a casual interest in paranormal and occult stuff without seriously believing it until that encounter. Driven more by wanting to understand how the supernatural works than Matteo's strong sense of justice. Hook to flesh out: kids going missing / strange things happening around the school (and students' parents acting differently).",
