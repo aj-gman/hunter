@@ -84,7 +84,7 @@
       "specialty": ""
     },
     "Larceny": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
@@ -217,7 +217,7 @@
     "defense": "3",
     "initiative": "5",
     "speed": "8",
-    "experience": "3"
+    "experience": "1"
   },
   "beats": 1,
   "defenseAttacked": 0,
