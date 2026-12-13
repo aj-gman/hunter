@@ -20,7 +20,7 @@
     "Stamina": 3,
     "Presence": 2,
     "Manipulation": 2,
-    "Composure": 3
+    "Composure": 4
   },
   "skills": {
     "Academics": {
@@ -64,7 +64,7 @@
       "specialty": ""
     },
     "Athletics": {
-      "dots": 2,
+      "dots": 3,
       "spec": false,
       "specialty": ""
     },
@@ -158,17 +158,32 @@
       "desc": "",
       "subs": [],
       "kind": "network"
+    },
+    {
+      "name": "Teacher's Patience",
+      "dots": 2,
+      "desc": "For calming panicked or guarded people, being a mediator, reading motives with empathy."
+    },
+    {
+      "name": "Disarming Sincerity",
+      "dots": 2,
+      "desc": "Lowering people's guard, Negotiating alliances, Proactive honesty."
+    },
+    {
+      "name": "Paranormal Obsessive",
+      "dots": 2,
+      "desc": "Figuring out monster rules and weaknesses, finding patterns, investigating safely (knowing what you can't touch)."
     }
   ],
   "aspirations": [
-    "Why have student's parents starting acting differently?",
-    "",
-    ""
+    "What's the real history between Mask and the vampire?",
+    "What's the actual pattern L'Incendiario is following?",
+    "Can a vampire be an genuine ally or will they always betray us?"
   ],
   "aspirationDots": [
-    4,
-    0,
-    0
+    2,
+    3,
+    4
   ],
   "conditions": [
     "Swooned"
@@ -202,7 +217,7 @@
     "defense": "3",
     "initiative": "5",
     "speed": "8",
-    "experience": "15"
+    "experience": "3"
   },
   "beats": 1,
   "defenseAttacked": 0,
