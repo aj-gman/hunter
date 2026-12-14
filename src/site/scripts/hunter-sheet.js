@@ -41,6 +41,44 @@
     ['Leather (hard)', '0/2', 2, -1, 0],
     ['Chainmail', '1/3', 3, -2, -2],
     ['Plate', '2/4', 3, -2, -3]];
+  // Weapons, from the gear list on /rules/gear/weapons/: type, name, damage, range, clip, size, strength,
+  // special. This table is the one place the sheet keeps them, so refreshing the list means editing it.
+  var WEAPONS = [
+    ['melee', 'Sap', '0', '', '', '1', '1', 'Stun'],
+    ['melee', 'Brass Knuckles', '0', '', '', '1', '1', 'Uses Brawl to attack'],
+    ['melee', 'Baton', '1', '', '', '2', '2', ''],
+    ['melee', 'Crowbar', '2', '', '', '2', '2', 'Tire iron'],
+    ['melee', 'Tire Iron', '1', '', '', '2', '2', '+1 Defense'],
+    ['melee', 'Chain', '1', '', '', '2', '2', 'Grapple'],
+    ['melee', 'Shield (small)', '0', '', '', '2', '2', ''],
+    ['melee', 'Shield (large)', '2', '', '', '3', '3', 'Concealed'],
+    ['melee', 'Concealed Knife', '0', '', '', '1', '1', ''],
+    ['melee', 'Rapier', '1', '', '', '2', '1', 'Armor piercing 1'],
+    ['melee', 'Machete', '2', '', '', '2', '2', ''],
+    ['melee', 'Hatchet', '1', '', '', '1', '1', ''],
+    ['melee', 'Fire Axe', '3', '', '', '3', '3', '9-again, two-handed'],
+    ['melee', 'Chainsaw', '5', '', '', '3', '4', '9-again, two-handed'],
+    ['melee', 'Stake', '0', '', '', '1', '-4', '1'],
+    ['melee', 'Spear', '2', '', '', '4', '2', '+1 Defense, two-handed'],
+    ['melee', 'Stun gun (melee)', '1', '', '', '1', '1', 'Stun; bonus successes do not add to the damage modifier'],
+    ['melee', 'Stunbolt/stakebolt gun', '2', '', '', '1', '3', 'Armor piercing 2; stun'],
+    ['ranged', 'Revolver, light', '1', '20/40/80', '6', '1', '2', ''],
+    ['ranged', 'Revolver, heavy', '2', '35/70/140', '6', '1', '3', ''],
+    ['ranged', 'Pistol, light', '1', '20/40/80', '17', '2', '0', ''],
+    ['ranged', 'Pistol, heavy', '2', '30/60/120', '7', '3', '-2', ''],
+    ['ranged', 'SMG, small', '1', '25/50/100', '30', '2', '-2', ''],
+    ['ranged', 'SMG, large', '2', '50/100/200', '30', '3', '-3', ''],
+    ['ranged', 'Rifle', '4', '200/400/800', '5', '2', '-5', ''],
+    ['ranged', 'Assault Rifle', '3', '150/300/600', '42', '3', '-3', ''],
+    ['ranged', 'Shotgun', '3', '20/40/80', '5', '3', '-4', '9-again; three turns to reload'],
+    ['ranged', 'Crossbow', '2', '40/80/160', '1', '3', '3', 'Three turns to reload'],
+    ['ranged', 'Repeating crossbow', '1', '20/40/100', '9', '3', '-3', 'Three turns to reload'],
+    ['ranged', 'Stun gun (ranged)', '1', '5', '1', '1', '1', 'Stun; bonus successes do not add to the damage modifier'],
+    ['ranged', 'Pepper spray', '0', '1/2/3', 'n/a', '1', '1', 'Stun; penalty, deals no damage'],
+    ['ranged', 'Civilian flamethrower', 'max 4', '10/30/\u2014', '30', '4', '3', 'Incendiary'],
+    ['ranged', 'Military flamethrower', 'max 4', '30/50/\u2014', '30', '4', '3', 'Incendiary'],
+    ['ranged', 'Homemade flamethrower', 'max 3', '5/10/\u2014', '10', '1', '1', 'Incendiary']];
+  function weaponByName(n) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i][1] === n) return WEAPONS[i]; return null; }
 
   var state = {};
   function blank() {
@@ -105,7 +143,7 @@
     Object.keys(d.expandedMerits || {}).forEach(function (k) { var t = str(d.expandedMerits[k]); if (t) ords.push({ name: k.replace(/Merit/g, 'Trademark'), dots: 1, desc: t }); });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
-    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', notes: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', pick: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', mags: '', notes: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(function (x) {
@@ -116,7 +154,14 @@
     });
     // Older weapon saves carry no type: range and clip filled with anything but "N/A" means ranged.
     var plain = function (v) { var t = str(v).trim(); return t === '' || /^n\/?a$/i.test(t); };
-    s.weapons.forEach(function (w) { if (w.type !== 'ranged' && w.type !== 'melee') w.type = plain(w.range) && plain(w.clip) ? 'melee' : 'ranged'; });
+    s.weapons.forEach(function (w) {
+      if (w.type !== 'ranged' && w.type !== 'melee') w.type = plain(w.range) && plain(w.clip) ? 'melee' : 'ranged';
+      // A weapon named on the rules list is shown as that weapon, with the list's numbers; anything typed
+      // by hand keeps every value it was saved with and is offered as Custom.
+      var wl = weaponByName(w.pick || w.name);
+      if (wl) { w.pick = wl[1]; w.type = wl[0]; w.damage = wl[2]; w.range = wl[3]; w.clip = wl[4]; w.size = wl[5]; w.strength = wl[6]; }
+      else if (w.pick !== '__custom') w.pick = '';
+    });
     // Tactics: variable length, empty placeholder rows from old fixed-row saves dropped.
     if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
       return { name: str(x && x.name), pool: str(x && x.pool), desc: str(x && x.desc) };
@@ -1059,69 +1104,122 @@
       var note = '1: concealable in anything. 2: concealable in a long coat. 3 or more: not concealable.';
       return el('span', { class: 'qmark', role: 'note', tabindex: '0', title: note, 'aria-label': 'Size. ' + note, text: '?' });
     }
-    // A weapon card, as sketched: name with its ranged/melee type; then Range (in yards/metres), Clip,
-    // the Current readout and the reset button on one line; then Damage, Size and Strength with the four
-    // fire buttons beside them (single over short burst, medium burst over long burst); then a notes box.
+    // A weapon card: pick Melee or Ranged, then the weapon from the rules list. Its Range, Damage, Size and
+    // Strength come from that list and are read-only, so the card cannot drift from the rules; Clip, Ammo and
+    // Mags stay editable underneath, then the four fire buttons and the notes box. A weapon typed by hand is
+    // kept as Custom, with every field editable.
     function weaponRow(r) {
       var tr = el('tr');
       function lab(t) { return el('span', { class: 'clbl', text: t }); }
       function wide(kids) { return el('td', { class: 'wide', 'data-label': '' }, kids); }
       function field2(label, control) { return el('label', { class: 'wf' }, [lab(label), control]); }
+      var listed = !!weaponByName(r.pick);
+      // A stat the list decides: read-only once a listed weapon is chosen.
+      function stat(get, set, label) {
+        var i = text(get, set, { 'aria-label': label });
+        if (listed) { i.readOnly = true; i.title = label + ': from the weapon list'; }
+        return i;
+      }
       var typeSel = el('select', { class: 'wtype', 'aria-label': 'Weapon type' });
       [['melee', 'Melee'], ['ranged', 'Ranged']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === r.type) op.selected = true; typeSel.appendChild(op); });
-      var nameInp = text(function () { return r.name; }, function (v) { r.name = v; }, { 'aria-label': 'Weapon/Attack' });
-      tr.appendChild(wide([el('div', { class: 'wpair' }, [
-        field2('Weapon/Attack', nameInp),
-        field2('Type', typeSel)])]));
-      var stats = el('div', { class: 'w3' }, [
-        field2('Damage', plusInput(function () { return r.damage; }, function (v) { r.damage = v; })),
-        el('label', { class: 'wf' }, [lab('Size'), el('div', { class: 'wsize' }, [text(function () { return r.size; }, function (v) { r.size = v; }, { 'aria-label': 'Size' }), sizeQuestion()])]),
-        field2('Strength', text(function () { return r.strength; }, function (v) { r.strength = v; }, { 'aria-label': 'Strength' }))]);
-      if (r.type === 'ranged') {
+      var pickSel = el('select', { class: 'wtype wpicksel', 'aria-label': 'Weapon' });
+      [['', 'Pick a weapon\u2026']].concat(WEAPONS.filter(function (w) { return w[0] === r.type; }).map(function (w) { return [w[1], w[1]]; })).concat([['__custom', 'Custom / typed']]).forEach(function (o) {
+        var op = el('option', { value: o[0], text: o[1] });
+        if (o[0] === r.pick) op.selected = true;
+        var w = weaponByName(o[0]);
+        if (w && w[7]) op.title = w[7];
+        pickSel.appendChild(op);
+      });
+      tr.appendChild(wide([el('div', { class: 'wpick' }, [field2('Type', typeSel), field2('Weapon', pickSel)])]));
+      if (!listed) tr.appendChild(wide([field2('Name', text(function () { return r.name; }, function (v) { r.name = v; }, { 'aria-label': 'Weapon name' }))]));
+      // Damage reads as +N; a listed weapon can also carry a worded value ("max 4"), shown as it is.
+      var dmg = el('input', { type: 'text', autocomplete: 'off', 'aria-label': 'Damage' });
+      function paintDmg() { var v = String(r.damage || '').replace(/^\s*\+/, '').trim(); dmg.value = v === '' ? '' : (/^-?\d+$/.test(v) ? '+' + v : v); }
+      paintDmg();
+      if (listed) { dmg.readOnly = true; dmg.title = 'Damage: from the weapon list'; }
+      else {
+        dmg.addEventListener('input', function () { r.damage = dmg.value.replace(/^\s*\+/, '').trim(); changed(); });
+        dmg.addEventListener('blur', paintDmg);
+      }
+      // Ranged keeps all four stats on one row; melee has no Range, so three.
+      var statsKids = (r.type === 'ranged' ? [el('label', { class: 'wf' }, [el('span', { class: 'clbl' }, [document.createTextNode('Range'), el('span', { class: 'unit', text: 'yards / meters' })]), stat(function () { return r.range; }, function (v) { r.range = v; }, 'Range, yards / meters')])] : []).concat([
+        field2('Damage', dmg),
+        el('label', { class: 'wf' }, [lab('Size'), el('div', { class: 'wsize' }, [stat(function () { return r.size; }, function (v) { r.size = v; }, 'Size'), sizeQuestion()])]),
+        field2('Strength', stat(function () { return r.strength; }, function (v) { r.strength = v; }, 'Strength'))]);
+      var stats = el('div', { class: r.type === 'ranged' ? 'w4' : 'w3' }, statsKids);
+      if (r.type !== 'ranged') {
+        tr.appendChild(wide([stats]));
+      } else {
         // Ammo lives with the weapon and is saved with the character, so a reload mid-session survives a
-        // save and a reload of the page. The full clip is the first number in the Clip field ("17+1" -> 17).
-        var maxAmmo = function () { var n = parseInt(String(r.clip || ''), 10); return isNaN(n) || n < 0 ? 0 : n; };
-        var ammoNow = function () { var n = parseInt(r.ammo, 10); return isNaN(n) ? maxAmmo() : Math.max(0, n); };
-        var cur = el('button', { type: 'button', class: 'btn small wcur', 'aria-live': 'polite', title: 'Rounds left: click to set' });
-        var refill = el('button', { type: 'button', class: 'btn small wref', text: '\u21bb', 'aria-label': 'Reset the clip to full', title: 'Reset to the full clip' });
-        function paintAmmo() {
-          var n = ammoNow(), out = n <= 0;
-          cur.textContent = out ? 'RELOAD' : 'Current ' + n;
-          cur.classList.toggle('empty', out);
-          cur.setAttribute('aria-label', out ? 'Out of ammo, reload. Click to set the rounds' : 'Current ammo ' + n + '. Click to set the rounds');
-        }
+        // save and a page reload. The full clip is the first number in the Clip field ("17+1" -> 17).
+        var clipMax = function () { var n = parseInt(String(r.clip || ''), 10); return isNaN(n) || n < 0 ? null : n; };
+        var ammoNow = function () { var max = clipMax(); var n = parseInt(r.ammo, 10); return isNaN(n) ? (max === null ? 0 : max) : Math.max(0, n); };
+        var cur = el('button', { type: 'button', class: 'btn small wcur', 'aria-live': 'polite', title: 'Ammo left: click to set' });
+        var refill = el('button', { type: 'button', class: 'btn small wref', text: '\u21bb', 'aria-label': 'Fill the clip', title: 'Fill the clip' });
+        var fireBlock = el('div', { class: 'wfireblock' });
         function setAmmo(n) { r.ammo = String(Math.max(0, n)); paintAmmo(); changed(); }
+        [['Single fire', 1], ['Short burst', 3], ['Medium burst', 10], ['Long burst', 20]].forEach(function (b) {
+          var fire = el('button', { type: 'button', class: 'btn small wfire', text: b[0], title: 'Fire: ' + b[1] + ' round' + (b[1] > 1 ? 's' : '') });
+          fire.addEventListener('click', function () { if (clipMax() !== null) setAmmo(ammoNow() - b[1]); });
+          fireBlock.appendChild(fire);
+        });
+        // A clip with no number in it (pepper spray's "n/a") carries no ammo, so the strip says so instead of
+        // flashing RELOAD at a weapon that never reloads.
+        function paintAmmo() {
+          var off = clipMax() === null;
+          cur.disabled = off; refill.disabled = off;
+          [].forEach.call(fireBlock.children, function (b) { b.disabled = off; });
+          if (off) { cur.textContent = 'Ammo n/a'; cur.classList.remove('empty'); cur.setAttribute('aria-label', 'Ammo not tracked for this weapon'); return; }
+          var n = ammoNow(), out = n <= 0;
+          cur.textContent = out ? 'RELOAD' : 'Ammo ' + n;
+          cur.classList.toggle('empty', out);
+          cur.setAttribute('aria-label', out ? 'Out of ammo, reload. Click to set the rounds' : 'Ammo ' + n + '. Click to set the rounds');
+        }
         cur.addEventListener('click', function () {
-          var v = window.prompt('Rounds left in ' + (r.name || 'this weapon'), String(ammoNow()));
+          var v = window.prompt('Ammo left in ' + (r.name || r.pick || 'this weapon'), String(ammoNow()));
           if (v === null) return;
           var n = parseInt(v, 10);
           if (!isNaN(n)) setAmmo(n);
         });
-        refill.addEventListener('click', function () { setAmmo(maxAmmo()); });
+        refill.addEventListener('click', function () { if (clipMax() !== null) setAmmo(clipMax()); });
         var clipInp = text(function () { return r.clip; }, function (v) { r.clip = v; }, { 'aria-label': 'Clip' });
         clipInp.addEventListener('input', paintAmmo);
-        paintAmmo();
-        tr.appendChild(wide([el('div', { class: 'wtop' }, [
-          el('label', { class: 'wf' }, [el('span', { class: 'clbl' }, [document.createTextNode('Range'), el('span', { class: 'unit', text: 'yards / meters' })]),
-            text(function () { return r.range; }, function (v) { r.range = v; }, { 'aria-label': 'Range, yards / meters' })]),
-          field2('Clip', clipInp),
-          el('div', { class: 'wammo-b' }, [cur]),
-          el('div', { class: 'wammo-b' }, [refill])])]));
-        var fireBlock = el('div', { class: 'wfireblock' });
-        [['Single fire', 1], ['Short burst', 3], ['Medium burst', 10], ['Long burst', 20]].forEach(function (b) {
-          var fire = el('button', { type: 'button', class: 'btn small wfire', text: b[0], title: 'Fire: ' + b[1] + ' round' + (b[1] > 1 ? 's' : '') });
-          fire.addEventListener('click', function () { setAmmo(ammoNow() - b[1]); });
-          fireBlock.appendChild(fire);
+        // Mags is a count of spare magazines, capped at three.
+        var magsInp = el('input', { type: 'number', min: '0', max: '3', step: '1', 'aria-label': 'Mags' });
+        magsInp.value = r.mags === '' ? '' : String(Math.min(3, Math.max(0, parseInt(r.mags, 10) || 0)));
+        magsInp.addEventListener('input', function () {
+          var v = String(magsInp.value).replace(/[^0-9]/g, '');
+          if (v !== '' && parseInt(v, 10) > 3) { v = '3'; magsInp.value = v; }
+          r.mags = v; changed();
         });
-        tr.appendChild(wide([el('div', { class: 'wrow2' }, [stats, fireBlock])]));
-      } else {
+        magsInp.addEventListener('blur', function () {
+          if (magsInp.value !== '') magsInp.value = String(Math.min(3, Math.max(0, parseInt(magsInp.value, 10) || 0)));
+          r.mags = magsInp.value; changed();
+        });
+        paintAmmo();
         tr.appendChild(wide([stats]));
+        tr.appendChild(wide([el('div', { class: 'w3 wammorow' }, [
+          field2('Clip', clipInp),
+          el('label', { class: 'wf' }, [lab('Ammo'), el('div', { class: 'wammo-b' }, [cur, refill])]),
+          field2('Mags', magsInp)])]));
+        tr.appendChild(wide([fireBlock]));
       }
       tr.appendChild(wide([field2('Notes', area(function () { return r.notes; }, function (v) { r.notes = v; }, { rows: 2, 'aria-label': 'Weapon notes' }))]));
       var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove Weapon row' });
       rm.addEventListener('click', function () { var i = state.weapons.indexOf(r); if (i >= 0) state.weapons.splice(i, 1); tr.remove(); changed(); });
       tr.appendChild(el('td', {}, [rm]));
-      typeSel.addEventListener('change', function () { r.type = typeSel.value; tr.replaceWith(weaponRow(r)); changed(); });
+      typeSel.addEventListener('change', function () {
+        r.type = typeSel.value;
+        // a weapon belongs to its own list, so switching type drops the pick and keeps whatever is typed
+        r.pick = '';
+        tr.replaceWith(weaponRow(r)); changed();
+      });
+      pickSel.addEventListener('change', function () {
+        var v = pickSel.value, w = weaponByName(v);
+        if (w) { r.pick = w[1]; r.name = w[1]; r.damage = w[2]; r.range = w[3]; r.clip = w[4]; r.size = w[5]; r.strength = w[6]; r.ammo = ''; }
+        else r.pick = v;
+        tr.replaceWith(weaponRow(r)); changed();
+      });
       return tr;
     }
     function weaponTable() {
@@ -1130,12 +1228,12 @@
       t.appendChild(tb);
       var add = el('button', { type: 'button', class: 'btn small addrow', text: '+ Weapon' });
       add.addEventListener('click', function () {
-        var r = { name: '', type: 'melee', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', notes: '' };
+        var r = { name: '', type: 'melee', pick: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', mags: '', notes: '' };
         state.weapons.push(r); tb.appendChild(weaponRow(r)); changed();
       });
       return el('div', { class: 'tbl-wrap' }, [t, add]);
     }
-    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), weaponTable()]);
+    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapons' }), weaponTable()]);
     armorWrap.className = 'gcol';
     // Equipment cards are packed tighter than the weapon ones: the module carries six short items and
     // reads as a list, so each card keeps one label over one value with no spare padding between them.
