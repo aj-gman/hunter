@@ -279,7 +279,8 @@
     var ar = armorRow(state.armor && state.armor.type);
     return {
       size: size, health: a.Stamina + size, willpower: a.Resolve + a.Composure,
-      defense: Math.min(a.Dexterity, a.Wits) + sk.Athletics.dots + (ar ? ar[3] : 0), init: a.Dexterity + a.Composure, speed: a.Strength + a.Dexterity + 5 + (ar ? ar[4] : 0),
+      defense: Math.min(a.Dexterity, a.Wits) + sk.Athletics.dots, init: a.Dexterity + a.Composure, speed: a.Strength + a.Dexterity + 5,
+      // The armor penalty is shown beside Defense and Speed, not taken off the displayed values.
       armorDefense: ar ? ar[3] : 0, armorSpeed: ar ? ar[4] : 0
     };
   }
@@ -1007,7 +1008,7 @@
       return el('div', { class: 'tbl-wrap' }, [t, add]);
     }
     // Armor: one flat type list. Picking a type fills in its rating (general/ballistic) and minimum
-    // Strength, and its Defense and Speed penalties go straight into the character's derived values.
+    // Strength; its Defense and Speed penalties are marked beside those stats rather than subtracted.
     var armorSel = el('select', { class: 'armorsel', 'aria-label': 'Armor type' });
     [['', 'No armor']].concat(ARMOR.map(function (r) { return [r[0], r[0]]; })).forEach(function (o) {
       var op = el('option', { value: o[0], text: o[1] }); if (o[0] === state.armor.type) op.selected = true; armorSel.appendChild(op);
