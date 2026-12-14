@@ -1,0 +1,4 @@
+{% if contentClasses and "canvas-page" in contentClasses %}
+{% set canvasJson = canvasData[page.url] %}
+{% if canvasJson %}<script type="application/json" id="canvas-advanced-data">{{ canvasJson | safe }}</script>{% endif %}
+{% endif %}
