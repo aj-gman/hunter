@@ -716,3 +716,57 @@ body:has(#evidence-board) #globalsearch {
 #evidence-board #legend.collapsed .legend-toggle { top: 3px; right: 3px; }
 #evidence-board #controls .ctl-toggle { order: -1; cursor: pointer; }
 #evidence-board #controls.collapsed > :not(.ctl-toggle) { display: none; }
+
+/* Canvas pages (published Obsidian canvases): the board owns the window.
+   The core layout leaves canvas pages a 20px left margin through a
+   `body:not(:has(.filetree))` selector that never matches (the element is
+   .filetree-wrapper, fixed at 250px), so the file tree sat on top of the
+   board, and it floats the references card over the right edge. */
+body:has(.content.canvas-page) {
+  overflow: hidden;
+}
+body:has(.content.canvas-page) .content.canvas-page,
+html.sc-files-collapsed body:has(.content.canvas-page) .content.canvas-page {
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+/* The board fills the window above a slim policy strip, so nothing floats
+   over the nodes and the page itself never scrolls. */
+body:has(.content.canvas-page) .canvas-wrapper {
+  height: calc(100dvh - 44px);
+  min-height: 0;
+}
+body:has(.content.canvas-page) .content.canvas-page > header {
+  display: none;
+}
+body:has(.content.canvas-page) .sc-reading {
+  display: none !important;
+}
+body:has(.content.canvas-page) .site-footer {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 44px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--background-modifier-border) !important;
+  background: var(--background-primary) !important;
+  text-align: center !important;
+  z-index: 40;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  body:has(.content.canvas-page) .site-footer {
+    font-size: 11px;
+    padding: 0 10px !important;
+  }
+}
