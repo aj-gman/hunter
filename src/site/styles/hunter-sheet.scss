@@ -372,3 +372,7 @@ table.t.cards .clbl,
 }
 /* The value beside an armor rating keeps its own size; only the label changed. */
 .armorline b { font: 400 15px/1.3 "EB Garamond", Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+
+/* A weapon saved before the picker keeps its own numbers and is marked with a small red glow, so a legacy
+   entry is visible at a glance until it is switched to a weapon from the list. */
+table.t.cards tr.wlegacy{box-shadow:0 0 0 1px rgba(181,82,74,.6),0 0 9px rgba(181,82,74,.3)}
