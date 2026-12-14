@@ -895,19 +895,63 @@
     var hwCol = el('div', { class: 'hwrow' }), hCol = el('div', { class: 'hwcol' }), wCol = el('div', { class: 'hwcol' }); hwCol.appendChild(hCol); hwCol.appendChild(wCol);
     // health
     hCol.appendChild(el('h3', { text: 'Health' }));
+    var GLYPH = ['', '/', 'X', '#'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
+    // Damage is taken by type: bashing fills the next empty box, lethal takes a bashing box first, aggravated
+    // takes a lethal box first. Nothing clears on a timer - the 15 minutes, 2 days and one week are rules for
+    // the players - so every box also cycles by hand on a click, to take a hit back or clear it.
+    var hdmg = el('div', { class: 'hdmg' });
+    [['Bashing', 1], ['Lethal', 2], ['Aggravated', 3]].forEach(function (k) {
+      var b = el('button', { type: 'button', class: 'btn small htake', text: k[0], title: 'Take one ' + k[0].toLowerCase() + ' damage', 'aria-label': 'Take one ' + k[0].toLowerCase() + ' damage' });
+      b.addEventListener('click', function () { takeDamage(k[1]); });
+      hdmg.appendChild(b);
+    });
+    hCol.appendChild(hdmg);
     var hb = el('div', { class: 'boxes' }); hCol.appendChild(hb);
-    var GLYPH = ['', '/', 'X', '*'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
+    var hpen = el('div', { class: 'hpen' }), hflag = el('div', { class: 'hflags', role: 'status', 'aria-live': 'polite' });
+    function takeDamage(type) {
+      var n = derived().health, h = state.health, i, at;
+      while (h.length < n) h.push(0);
+      function find(v) { for (var j = 0; j < n; j++) if (h[j] === v) return j; return -1; }
+      if (type === 1) {
+        at = find(0); if (at >= 0) h[at] = 1;
+      } else if (type === 2) {
+        at = find(1); if (at < 0) at = find(0);
+        if (at >= 0) h[at] = 2;
+        else { at = find(2); if (at >= 0) h[at] = 3; }
+      } else {
+        at = find(2); if (at < 0) at = find(1); if (at < 0) at = find(0);
+        if (at >= 0) h[at] = 3;
+      }
+      paintHealth(); changed();
+    }
+    // The last three boxes carry the wound penalty, and the last box decides whether he is on his feet.
+    function healthState() {
+      var n = derived().health, h = state.health;
+      var pen = h[n - 1] ? 3 : (h[n - 2] ? 2 : (h[n - 3] ? 1 : 0));
+      var last = h[n - 1] || 0, flags = [];
+      if (last === 3) flags.push('Dead');
+      else if (last === 2) flags.push('Bleeding out', 'Unconscious');
+      else if (last === 1) flags.push('Unconscious');
+      return { pen: pen, flags: flags };
+    }
     function paintHealth() {
       var d = derived(); hb.textContent = '';
       while (state.health.length < d.health) state.health.push(0);
       for (var i = 0; i < d.health; i++) (function (i) {
-        var b = el('button', { type: 'button', class: 'box s' + state.health[i], text: GLYPH[state.health[i]], 'aria-label': 'Health box ' + (i + 1) + ': ' + NAMES[state.health[i]] });
+        var b = el('button', { type: 'button', class: 'box s' + state.health[i], text: GLYPH[state.health[i]], 'aria-label': 'Health box ' + (i + 1) + ': ' + NAMES[state.health[i]] + '. Click to change' });
         b.addEventListener('click', function () { state.health[i] = (state.health[i] + 1) % 4; paintHealth(); changed(); });
         hb.appendChild(b);
       })(i);
+      var st = healthState();
+      hpen.textContent = st.pen ? 'Wound penalty -' + st.pen : 'No wound penalty';
+      hpen.className = st.pen ? 'hpen on' : 'hpen';
+      hflag.textContent = st.flags.join(' \u00b7 ');
+      hflag.hidden = !st.flags.length;
     }
     refreshers.push(paintHealth);
-    var hhint = el('div', { class: 'hint' }, [document.createTextNode('bashing /, lethal X, aggravated *.')]);
+    hCol.appendChild(hpen);
+    hCol.appendChild(hflag);
+    var hhint = el('div', { class: 'hint' }, [document.createTextNode('bashing /, lethal X, aggravated #. Click a box to change it.')]);
     hCol.appendChild(hhint);
     // willpower
     wCol.appendChild(el('h3', { text: 'Willpower' }));
