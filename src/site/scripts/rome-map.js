@@ -1,5 +1,7 @@
 // Rome map. Published data lives in src/site/_data/romePins.json:
-//   { "pins": [ {name, lat, lng, note?, link?, icon?, glyph?, color?, size?} ], "areas": [ {name, color, points:[[lat,lng],...], note?, link?} ] }
+//   { "pins": [ {name, lat, lng, note?, link?, icon?, glyph?, color?, size?} ],
+//     "areas": [ {name, color, points:[[lat,lng],...], note?, link?}                                    <- freeform polygon
+//              | {name, color, shape:"circle"|"square"|"triangle", center:[lat,lng], radius, rot?, note?, link?} ] }
 // link must start with / or http(s):// (site-relative links need the /hunter/ prefix).
 // icon: dot (default), star, skull, cross, eye, flag, house, warning, question, castle, crown, ghost, sword, drop, book.
 // color: red, green, gold, blue, purple, grey.
@@ -98,9 +100,119 @@
     if (safeLink(p.link)) d.appendChild(el("a", "Open note", { href: p.link }));
     return d;
   }
+  // Regular shapes: stored as a centre plus a radius in metres (rotation in degrees for the square and the
+  // triangle), and turned into the same ring of points the freeform areas use, so everything downstream - drawing,
+  // the overlap hatching, the popup and the export - treats a circle, square or triangle exactly like a polygon.
+  var SHAPES = { circle: 64, square: 4, triangle: 3 };
+  var SHAPE_OFFSET = { circle: 0, square: Math.PI / 4, triangle: -Math.PI / 2 };  // rot 0 = upright square, point-up triangle
+  function offsetLatLng(c, meters, ang) {
+    return [c[0] + (meters * Math.cos(ang)) / 111320, c[1] + (meters * Math.sin(ang)) / (111320 * Math.cos(c[0] * Math.PI / 180))];
+  }
+  function shapePts(a) {
+    var n = has(SHAPES, a.shape) ? SHAPES[a.shape] : 0;
+    if (!n || !Array.isArray(a.center) || !(a.radius > 0)) return a.points || [];
+    var out = [], rot = SHAPE_OFFSET[a.shape] + ((a.rot || 0) * Math.PI) / 180;
+    for (var i = 0; i < n; i++) out.push(offsetLatLng(a.center, a.radius, rot + (i * 2 * Math.PI) / n));
+    return out;
+  }
+  // Per-area opacity, 5-100%. A missing value means 1, so older areas and hand-written data keep their old look.
+  function areaOpacity(a) {
+    var o = a && a.opacity != null ? parseFloat(a.opacity) : 1;
+    return isFinite(o) ? Math.min(1, Math.max(0.05, o)) : 1;
+  }
   function areaStyle(a) {
     var c = colorHex(a.color);
-    return { color: c, weight: 2, fillColor: c, fillOpacity: 0.25 };
+    return { color: c, weight: 2, fillColor: c, fillOpacity: 0.25 * areaOpacity(a) };
+  }
+
+  // ---- published areas: soft muddy patches ----
+  // The stored points stay the exact polygon, but the published map does not draw the outline at all. Each area is
+  // drawn as three blurred copies of its own shape (wide glow, body, uneven inner blobs), so the edge fades into a
+  // stain instead of ending on a line.
+  var AREA_PANES = [["area-halo", 352, 40], ["area-mid", 353, 14], ["area-core", 354, 5], ["area-hatch", 355, 0.8]];
+  function areaPanes() {
+    AREA_PANES.forEach(function (p) {
+      if (map.getPane(p[0])) return;
+      var pane = map.createPane(p[0]);
+      pane.style.zIndex = p[1];
+      pane.style.filter = "blur(" + p[2] + "px)";
+    });
+  }
+  // The same polygon with a small deterministic wobble on every vertex: overlapping copies then cross each other
+  // instead of sitting as rings inside one another, which is what makes the fill look uneven like mud.
+  function blob(pts, amp, seed) {
+    var la = 0, ln = 0, i;
+    for (i = 0; i < pts.length; i++) { la += pts[i][0]; ln += pts[i][1]; }
+    la /= pts.length; ln /= pts.length;
+    return pts.map(function (p, n) {
+      var j = 1 + Math.sin((n + 1) * 12.9898 + seed) * amp;
+      return [la + (p[0] - la) * j, ln + (p[1] - ln) * j];
+    });
+  }
+  function softArea(a, i) {
+    var c = colorHex(a.color), pts = shapePts(a), k = areaOpacity(a);
+    function o(pane, op) { return { pane: pane, stroke: false, fillColor: c, fillOpacity: op * k, interactive: false }; }
+    L.polygon(pts, o("area-halo", 0.15)).addTo(areaLayer);
+    L.polygon(pts, o("area-mid", 0.19)).addTo(areaLayer);
+    L.polygon(blob(pts, 0.07, i * 3 + 1), o("area-mid", 0.12)).addTo(areaLayer);
+    L.polygon(blob(pts, 0.04, i * 5 + 4), o("area-core", 0.11)).addTo(areaLayer);
+    return L.polygon(pts, { pane: "area-core", stroke: false, fillColor: c, fillOpacity: 0.22 * k })
+      .addTo(areaLayer).bindPopup(viewPopup(a)).bindTooltip(a.name, { sticky: true });
+  }
+
+  // ---- where two areas overlap ----
+  // The shared part takes the earlier area's colour as its background with the later area's colour hatched over it.
+  // Nothing is recomputed from the data: each layer is the earlier area's own polygon clipped by the later one with
+  // an SVG clip path, so concave shapes work and two areas that only touch along an edge (no shared area) draw
+  // nothing at all.
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(name, attrs) {
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function bbox(pts) {
+    var b = [90, 180, -90, -180];
+    pts.forEach(function (p) { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); });
+    return b;
+  }
+  function bboxHit(a, b) { return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]; }
+  function drawOverlaps() {
+    var areas = published.areas, clips = [], n = 0;
+    for (var i = 0; i < areas.length; i++) {
+      for (var j = i + 1; j < areas.length; j++) {
+        var A = areas[i], B = areas[j], pa = shapePts(A), pb = shapePts(B);
+        if (!bboxHit(bbox(pa), bbox(pb))) continue;
+        var id = "a" + i + "-" + j;
+        // invisible copy of the later area in the hatch pane: its path is the clip shape for both layers
+        var src = L.polygon(pb, { pane: "area-hatch", stroke: false, fill: false, interactive: false }).addTo(areaLayer);
+        var bg = L.polygon(pa, { pane: "area-hatch", stroke: false, fillColor: colorHex(A.color), fillOpacity: 0.45 * areaOpacity(A), interactive: false }).addTo(areaLayer);
+        var hatch = L.polygon(pa, { pane: "area-hatch", stroke: false, fillColor: "url(#hatch-" + id + ")", fillOpacity: 0.8 * areaOpacity(B), interactive: false }).addTo(areaLayer);
+        var svg = map.getPane("area-hatch").querySelector("svg");
+        if (!svg) { areaLayer.removeLayer(src); areaLayer.removeLayer(bg); areaLayer.removeLayer(hatch); continue; }
+        var defs = svg.querySelector("defs");
+        if (!defs) { defs = svgEl("defs", {}); svg.insertBefore(defs, svg.firstChild); }
+        var pat = svgEl("pattern", { id: "hatch-" + id, width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+        pat.appendChild(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: colorHex(B.color), "stroke-width": 2.2, opacity: 0.95 }));
+        defs.appendChild(pat);
+        var clip = svgEl("clipPath", { id: "clip-" + id, clipPathUnits: "userSpaceOnUse" });
+        var clipPath = svgEl("path", { d: "" });
+        clip.appendChild(clipPath);
+        defs.appendChild(clip);
+        [bg, hatch].forEach(function (ly) { if (ly._path) ly._path.setAttribute("clip-path", "url(#clip-" + id + ")"); });
+        clips.push({ src: src, path: clipPath });
+        n++;
+      }
+    }
+    if (!n) return;
+    function sync() {
+      clips.forEach(function (c) {
+        var srcPath = c.src._path, d = srcPath ? srcPath.getAttribute("d") : "";
+        if (d && c.path.getAttribute("d") !== d) c.path.setAttribute("d", d);
+      });
+    }
+    sync();
+    map.on("zoomend moveend viewreset", function () { requestAnimationFrame(sync); });
   }
 
   var raw = window.ROME_PINS;
@@ -112,9 +224,9 @@
   var pinLayer = L.layerGroup().addTo(map);
 
   if (!editing) {
-    published.areas.forEach(function (a) {
-      L.polygon(a.points, areaStyle(a)).addTo(areaLayer).bindPopup(viewPopup(a)).bindTooltip(a.name, { sticky: true });
-    });
+    areaPanes();
+    published.areas.forEach(function (a, i) { softArea(a, i); });
+    drawOverlaps();
     var focusName = null;
     try { var pm = /[?&]pin=([^&]*)/.exec(location.search); if (pm) focusName = decodeURIComponent(pm[1].replace(/\+/g, " ")); } catch (e) { focusName = null; }
     var focusMarker = null;
@@ -151,14 +263,45 @@
   var bAdd = el("button", "Add pin", { type: "button" });
   var bArea = el("button", "Add area", { type: "button" });
   var bFin = el("button", "Finish area", { type: "button" });
+  var shapeBtns = [["circle", "Add circle"], ["square", "Add square"], ["triangle", "Add triangle"]].map(function (b) {
+    return { shape: b[0], label: b[1], btn: el("button", b[1], { type: "button" }) };
+  });
   var bExp = el("button", "Export (file only)", { type: "button" });
   var bImp = el("button", "Import JSON", { type: "button" });
   var bRes = el("button", "Discard local draft", { type: "button" });
   var file = el("input", "", { type: "file", accept: ".json,application/json" });
   file.style.display = "none"; bFin.style.display = "none";
   var help = el("div", "Edits stay in this browser only. To publish: export, then send the file to Instinct; it is committed only after explicit approval.", { class: "edit-help" });
-  [status, bAdd, bArea, bFin, bExp, bImp, bRes, file, help].forEach(function (x) { bar.appendChild(x); });
+  [status, bAdd, bArea, bFin].concat(shapeBtns.map(function (b) { return b.btn; })).concat([bExp, bImp, bRes, file, help]).forEach(function (x) { bar.appendChild(x); });
   document.body.appendChild(bar);
+
+  // The edit bar is fixed over the top of the map, so a popup opened near the top edge used to slide under it.
+  // These options give every editor popup room for the bar, a width that follows the screen, and a height cap so a
+  // tall form scrolls instead of running off the bottom. Published popups are untouched.
+  function popupOpts() {
+    var top = (bar.offsetHeight || 64) + 26;
+    var maxW = Math.max(240, Math.min(420, window.innerWidth - 48));
+    return {
+      className: "edit-popup",
+      closeOnClick: false,
+      maxWidth: maxW,
+      minWidth: Math.min(320, maxW),
+      maxHeight: Math.max(220, window.innerHeight - top - 70),
+      autoPanPaddingTopLeft: L.point(20, top),
+      autoPanPaddingBottomRight: L.point(20, 20)
+    };
+  }
+  function refreshPopupOpts() {
+    var o = popupOpts();
+    map.eachLayer(function (l) {
+      var p = l.getPopup && l.getPopup();
+      if (!p || !p.options || p.options.className !== "edit-popup") return;
+      p.options.maxWidth = o.maxWidth; p.options.minWidth = o.minWidth; p.options.maxHeight = o.maxHeight;
+      p.options.autoPanPaddingTopLeft = o.autoPanPaddingTopLeft;
+      p.options.autoPanPaddingBottomRight = o.autoPanPaddingBottomRight;
+    });
+  }
+  window.addEventListener("resize", refreshPopupOpts);
 
   function save() {
     dirty = true;
@@ -174,7 +317,7 @@
     Object.keys(map_).forEach(function (k) { var o = el("option", k, { value: k }); if (cur === k) o.selected = true; sel.appendChild(o); });
     return sel;
   }
-  function form(item, kind, remove) {
+  function form(item, kind, remove, pg) {
     var f = el("form", "", { class: "pin-form" });
     var n = el("input", "", { placeholder: "Name", value: item.name || "" });
     var t = el("textarea", "", { placeholder: "Note" }); t.value = item.note || "";
@@ -182,7 +325,15 @@
     var ok = el("button", "Save", { type: "submit" });
     var del = el("button", "Delete", { type: "button" });
     [n, t, l].forEach(function (x) { f.appendChild(x); });
-    var iconName = item.icon || "dot", sel, q, sz;
+    var iconName = item.icon || "dot", sel, q, sz, rad, rot, opq, opv;
+    if (kind === "area" && has(SHAPES, item.shape)) {
+      rad = el("input", "", { type: "number", min: "10", max: "20000", step: "10", value: String(item.radius || 250), title: "Radius in metres, centre to edge" });
+      f.appendChild(el("label", "Radius (m) ")); f.lastChild.appendChild(rad);
+      if (item.shape !== "circle") {
+        rot = el("input", "", { type: "number", min: "0", max: "359", step: "1", value: String(item.rot || 0), title: "Rotation in degrees" });
+        f.appendChild(el("label", "Rotation (degrees) ")); f.lastChild.appendChild(rot);
+      }
+    }
     if (kind === "pin") {
       q = el("input", "", { type: "search", placeholder: "Search icons by name (Lucide)" });
       sel = el("select", "", { size: "6" });
@@ -212,6 +363,12 @@
       b.onclick = function () { cp.value = COLORS[k]; }; sw.appendChild(b);
     });
     f.appendChild(el("label", "Color ")); f.lastChild.appendChild(cp); f.appendChild(sw);
+    if (kind === "area") {
+      opq = el("input", "", { type: "range", min: "5", max: "100", step: "5", value: String(Math.round(areaOpacity(item) * 100)), title: "How strongly this area shows: 5-100%" });
+      opv = el("span", "", { class: "opacity-value" }); opv.textContent = opq.value + "%";
+      f.appendChild(el("label", "Opacity ")); f.lastChild.appendChild(opq); f.lastChild.appendChild(opv);
+      opq.oninput = function () { opv.textContent = opq.value + "%"; if (pg) pg.setStyle({ fillOpacity: 0.25 * (parseInt(opq.value, 10) / 100) }); };
+    }
     if (kind === "pin") {
       sz = el("input", "", { type: "number", min: "1", max: "20", step: "1", value: String(sizeOf(item)), title: "Size 1-20 (10 = default)" });
       f.appendChild(el("label", "Size (1-20, 10 = default) ")); f.lastChild.appendChild(sz);
@@ -233,6 +390,19 @@
         var z = parseInt(sz.value, 10);
         if (z >= 1 && z <= 20 && z !== 10) item.size = z; else delete item.size;
       } else item.color = nm || hex;
+      if (kind === "area" && has(SHAPES, item.shape)) {
+        var rv = parseFloat(rad.value);
+        if (!(rv >= 10 && rv <= 20000)) { alert("Radius must be between 10 and 20000 metres."); return; }
+        item.radius = Math.round(rv);
+        if (rot) {
+          var dv = parseFloat(rot.value), d = isFinite(dv) ? ((Math.round(dv) % 360) + 360) % 360 : 0;
+          if (d) item.rot = d; else delete item.rot;
+        }
+      }
+      if (kind === "area" && opq) {
+        var ov = parseInt(opq.value, 10);
+        if (isFinite(ov) && ov >= 5 && ov < 100) item.opacity = ov / 100; else delete item.opacity;
+      }
       map.closePopup(); save();
     };
     del.onclick = function () { if (confirm("Delete this " + kind + " from the local draft?")) { remove(); map.closePopup(); save(); } };
@@ -244,8 +414,8 @@
   function render() {
     areaLayer.clearLayers(); pinLayer.clearLayers(); handleLayer.clearLayers(); polys = [];
     data.areas.forEach(function (a, i) {
-      var pg = L.polygon(a.points, areaStyle(a)).addTo(areaLayer);
-      pg.bindPopup(function () { return form(a, "area", function () { data.areas.splice(i, 1); }); }, { closeOnClick: false });
+      var pg = L.polygon(shapePts(a), areaStyle(a)).addTo(areaLayer);
+      pg.bindPopup(function () { return form(a, "area", function () { data.areas.splice(i, 1); }, pg); }, popupOpts());
       pg.bindTooltip(a.name, { sticky: true });
       pg.on("popupopen", function () { showHandles(i); });
       pg.on("popupclose", function () { handleLayer.clearLayers(); });
@@ -253,7 +423,7 @@
     });
     data.pins.forEach(function (p, i) {
       var m = L.marker([p.lat, p.lng], { icon: iconFor(p), title: p.name, draggable: true }).addTo(pinLayer);
-      m.bindPopup(function () { return form(p, "pin", function () { data.pins.splice(i, 1); }); });
+      m.bindPopup(function () { return form(p, "pin", function () { data.pins.splice(i, 1); }); }, popupOpts());
       m.on("dragend", function () { var c = m.getLatLng(); p.lat = +c.lat.toFixed(6); p.lng = +c.lng.toFixed(6); save(); });
     });
     setStatus();
@@ -265,6 +435,16 @@
     handleLayer.clearLayers();
     var a = data.areas[i], pts = a.points, vi = L.divIcon({ className: "vertex", iconSize: [22, 22], iconAnchor: [11, 11] });
     var mi = L.divIcon({ className: "vertex mid", iconSize: [16, 16], iconAnchor: [8, 8] });
+    if (has(SHAPES, a.shape)) {
+      // centre handle moves the shape, the small handle on its edge sets the radius; size and rotation also in the popup
+      var cm = L.marker(a.center, { icon: vi, draggable: true, zIndexOffset: 1000, title: "Drag to move" }).addTo(handleLayer);
+      cm.on("drag", function () { a.center = [cm.getLatLng().lat, cm.getLatLng().lng]; polys[i].setLatLngs(shapePts(a)); });
+      cm.on("dragend", function () { a.center = [+cm.getLatLng().lat.toFixed(6), +cm.getLatLng().lng.toFixed(6)]; save(); reopen(i); });
+      var em = L.marker(offsetLatLng(a.center, a.radius, SHAPE_OFFSET[a.shape] + ((a.rot || 0) * Math.PI) / 180), { icon: mi, draggable: true, zIndexOffset: 900, title: "Drag to resize" }).addTo(handleLayer);
+      em.on("drag", function () { a.radius = Math.max(10, Math.round(map.distance(a.center, em.getLatLng()))); polys[i].setLatLngs(shapePts(a)); });
+      em.on("dragend", function () { a.radius = Math.max(10, Math.round(map.distance(a.center, em.getLatLng()))); save(); reopen(i); });
+      return;
+    }
     pts.forEach(function (pt, j) {
       var m = L.marker(pt, { icon: vi, draggable: true, zIndexOffset: 1000 }).addTo(handleLayer);
       m.on("drag", function () { pts[j] = [m.getLatLng().lat, m.getLatLng().lng]; polys[i].setLatLngs(pts); });
@@ -285,10 +465,15 @@
     bAdd.classList.toggle("on", m === "pin"); bAdd.textContent = m === "pin" ? "Click map to place pin" : "Add pin";
     bArea.classList.toggle("on", m === "area"); bArea.textContent = m === "area" ? "Cancel area" : "Add area";
     bFin.style.display = m === "area" ? "" : "none";
+    shapeBtns.forEach(function (b) {
+      b.btn.classList.toggle("on", m === b.shape);
+      b.btn.textContent = m === b.shape ? "Click map to place " + b.shape : b.label;
+    });
     if (m !== "area") { drawPts = []; if (drawLine) { map.removeLayer(drawLine); drawLine = null; } }
   }
   bAdd.onclick = function () { setMode(mode === "pin" ? null : "pin"); };
   bArea.onclick = function () { setMode(mode === "area" ? null : "area"); };
+  shapeBtns.forEach(function (b) { b.btn.onclick = function () { setMode(mode === b.shape ? null : b.shape); }; });
   bFin.onclick = function () {
     if (drawPts.length < 3) { alert("An area needs at least 3 points. Click the map to place them."); return; }
     data.areas.push({ name: "New area", color: "green", points: drawPts.slice() });
@@ -298,6 +483,9 @@
     if (mode === "pin") {
       data.pins.push({ name: "New pin", lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6) });
       setMode(null); save(); pinLayer.getLayers()[data.pins.length - 1].openPopup();
+    } else if (has(SHAPES, mode)) {
+      data.areas.push({ name: "New " + mode, color: "green", shape: mode, center: [+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)], radius: 250 });
+      setMode(null); save(); reopen(data.areas.length - 1);
     } else if (mode === "area") {
       drawPts.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]);
       if (drawLine) map.removeLayer(drawLine);
@@ -314,6 +502,10 @@
   bImp.onclick = function () { file.click(); };
 
   function num(v, lim) { return typeof v === "number" && isFinite(v) && Math.abs(v) <= lim; }
+  function cleanOpacity(a) {
+    var o = parseFloat(a.opacity);
+    return isFinite(o) && o >= 0.05 && o < 1 ? Math.round(o * 100) / 100 : null;
+  }
   function cleanText(it, o) {
     if (typeof it.note === "string" && it.note) o.note = it.note.slice(0, 2000);
     if (safeLink(it.link)) o.link = it.link;
@@ -337,12 +529,22 @@
   function cleanAreas(list) {
     if (!Array.isArray(list) || list.length > 200) throw 0;
     return list.map(function (a) {
-      if (!a || typeof a.name !== "string" || !Array.isArray(a.points) || a.points.length < 3 || a.points.length > 500) throw 0;
+      if (!a || typeof a.name !== "string") throw 0;
+      if (has(SHAPES, a.shape)) {
+        if (!Array.isArray(a.center) || !num(a.center[0], 90) || !num(a.center[1], 180) || !num(a.radius, 100000) || !(a.radius > 0)) throw 0;
+        var so = cleanText(a, { name: a.name.slice(0, 200), color: cleanColor(a.color), shape: a.shape, center: [a.center[0], a.center[1]], radius: a.radius });
+        if (typeof a.rot === "number" && isFinite(a.rot) && ((Math.round(a.rot) % 360) + 360) % 360) so.rot = ((Math.round(a.rot) % 360) + 360) % 360;
+        var sop = cleanOpacity(a); if (sop != null) so.opacity = sop;
+        return so;
+      }
+      if (!Array.isArray(a.points) || a.points.length < 3 || a.points.length > 500) throw 0;
       var pts = a.points.map(function (q) {
         if (!Array.isArray(q) || !num(q[0], 90) || !num(q[1], 180)) throw 0;
         return [q[0], q[1]];
       });
-      return cleanText(a, { name: a.name.slice(0, 200), color: cleanColor(a.color), points: pts });
+      var fo = cleanText(a, { name: a.name.slice(0, 200), color: cleanColor(a.color), points: pts });
+      var fop = cleanOpacity(a); if (fop != null) fo.opacity = fop;
+      return fo;
     });
   }
   file.onchange = function () {
