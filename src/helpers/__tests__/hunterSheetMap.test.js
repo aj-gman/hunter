@@ -272,7 +272,11 @@ describe("Health track", () => {
   const healthBlock = sheet.slice(sheet.indexOf("function takeDamage"), sheet.indexOf("refreshers.push(paintHealth)"));
   it("marks bashing /, lethal X and aggravated #", () => {
     expect(sheet).toMatch(/var GLYPH = \['', '\/', 'X', '#'\]/);
-    expect(sheet).toMatch(/bashing \/, lethal X, aggravated #\. Click a box to change it\./);
+    expect(sheet).not.toMatch(/bashing \/, lethal X, aggravated #\. Click a box to change it\./);
+  });
+  it("puts the wound penalty on the heading line and the buttons under the pips", () => {
+    expect(sheet).toContain("el('div', { class: 'hhead' }, [el('h3', { text: 'Health' }), hpen])");
+    expect(sheet).toMatch(/var hb = el\('div', \{ class: 'boxes' \}\); hCol\.appendChild\(hb\);\s*hCol\.appendChild\(hdmg\);/);
   });
   it("applies damage by type: bashing to an empty box, lethal over bashing, aggravated over lethal", () => {
     expect(healthBlock).toMatch(/if \(type === 1\) \{\s*at = find\(0\); if \(at >= 0\) h\[at\] = 1;/);
