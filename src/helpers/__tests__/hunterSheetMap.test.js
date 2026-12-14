@@ -127,3 +127,27 @@ describe("Armor types", () => {
     expect(sheet).toMatch(/s\.armor = \{ type: str\(\(d\.armor \|\| \{\}\)\.type\), desc: str\(\(d\.armor \|\| \{\}\)\.desc\) \}/);
   });
 });
+
+describe("Weapon card", () => {
+  it("puts the ranged/melee type beside the weapon name", () => {
+    expect(sheet).toMatch(/function weaponRow\(r\)/);
+    expect(sheet).toMatch(/\['melee', 'Melee'\], \['ranged', 'Ranged'\]/);
+    expect(sheet).toMatch(/class: 'wpair'/);
+    expect(sheet).toMatch(/el\('span', \{ class: 'clbl', text: 'Weapon\/Attack' \}\)/);
+  });
+  it("shows range and clip only while the weapon is ranged", () => {
+    expect(sheet).toMatch(/if \(r\.type === 'ranged'\) \{/);
+    expect(sheet).toMatch(/r\.type = typeSel\.value; tr\.replaceWith\(weaponRow\(r\)\)/);
+  });
+  it("shows damage as +N and never stores the plus", () => {
+    expect(sheet).toMatch(/i\.value = v === '' \? '' : '\+' \+ v/);
+    expect(sheet).toMatch(/set\(i\.value\.replace/);
+  });
+  it("keeps Size with its concealability question mark", () => {
+    expect(sheet).toMatch(/1: concealable in anything\. 2: concealable in a long coat\. 3 or more: not concealable\./);
+    expect(sheet).toMatch(/class: 'qmark'/);
+  });
+  it("gives old weapon saves a type: N/A range and clip mean melee", () => {
+    expect(sheet).toMatch(/w\.type = plain\(w\.range\) && plain\(w\.clip\) \? 'melee' : 'ranged'/);
+  });
+});
