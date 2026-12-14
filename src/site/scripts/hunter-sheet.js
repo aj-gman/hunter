@@ -143,12 +143,15 @@
     Object.keys(d.expandedMerits || {}).forEach(function (k) { var t = str(d.expandedMerits[k]); if (t) ords.push({ name: k.replace(/Merit/g, 'Trademark'), dots: 1, desc: t }); });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
-    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', pick: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', mags: '', notes: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', pick: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', mags: '', notes: '', legacy: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(function (x) {
         var o = {}; x = x || {};
         Object.keys(shape).forEach(function (f) { o[f] = typeof shape[f] === 'number' ? num(x[f], 0, 5) : str(x[f]); });
+        // A weapon row saved before the picker has no pick key at all: it keeps its own name and numbers
+        // and is flagged, so the card can show it as a legacy entry rather than mapping it onto the list.
+        if (key === 'weapons' && !('pick' in x)) o.legacy = '1';
         return o;
       }).filter(function (o) { return Object.keys(o).some(function (f) { return o[f] !== '' && o[f] !== 0; }); });
     });
@@ -156,11 +159,10 @@
     var plain = function (v) { var t = str(v).trim(); return t === '' || /^n\/?a$/i.test(t); };
     s.weapons.forEach(function (w) {
       if (w.type !== 'ranged' && w.type !== 'melee') w.type = plain(w.range) && plain(w.clip) ? 'melee' : 'ranged';
-      // A weapon named on the rules list is shown as that weapon, with the list's numbers; anything typed
-      // by hand keeps every value it was saved with and is offered as Custom.
-      var wl = weaponByName(w.pick || w.name);
-      if (wl) { w.pick = wl[1]; w.type = wl[0]; w.damage = wl[2]; w.range = wl[3]; w.clip = wl[4]; w.size = wl[5]; w.strength = wl[6]; }
-      else if (w.pick !== '__custom') w.pick = '';
+      // A weapon from an older save keeps its own name and numbers exactly as saved: it is flagged with a
+      // red glow instead of being mapped onto the list, and he can switch it to a listed weapon if he wants.
+      if (w.legacy) { w.pick = ''; return; }
+      if (w.pick !== '__custom' && !weaponByName(w.pick)) w.pick = '';
     });
     // Tactics: variable length, empty placeholder rows from old fixed-row saves dropped.
     if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
@@ -1109,7 +1111,7 @@
     // Mags stay editable underneath, then the four fire buttons and the notes box. A weapon typed by hand is
     // kept as Custom, with every field editable.
     function weaponRow(r) {
-      var tr = el('tr');
+      var tr = el('tr', r.legacy ? { class: 'wlegacy', title: 'Saved before the weapon list: pick a weapon to replace it' } : {});
       function lab(t) { return el('span', { class: 'clbl', text: t }); }
       function wide(kids) { return el('td', { class: 'wide', 'data-label': '' }, kids); }
       function field2(label, control) { return el('label', { class: 'wf' }, [lab(label), control]); }
@@ -1168,6 +1170,7 @@
         function paintAmmo() {
           var off = clipMax() === null;
           cur.disabled = off; refill.disabled = off;
+          paintRefill();
           [].forEach.call(fireBlock.children, function (b) { b.disabled = off; });
           if (off) { cur.textContent = 'Ammo n/a'; cur.classList.remove('empty'); cur.setAttribute('aria-label', 'Ammo not tracked for this weapon'); return; }
           var n = ammoNow(), out = n <= 0;
@@ -1181,7 +1184,21 @@
           var n = parseInt(v, 10);
           if (!isNaN(n)) setAmmo(n);
         });
-        refill.addEventListener('click', function () { if (clipMax() !== null) setAmmo(clipMax()); });
+        // The reload loads a fresh magazine: it fills the clip and takes one magazine off Mags. With none
+        // left it does nothing, so the card stays in the RELOAD state until a magazine is added.
+        refill.addEventListener('click', function () {
+          if (clipMax() === null) return;
+          var m = parseInt(r.mags, 10);
+          if (isNaN(m) || m <= 0) return;
+          r.mags = String(m - 1);
+          magsInp.value = r.mags;
+          setAmmo(clipMax());
+        });
+        function paintRefill() {
+          var m = parseInt(r.mags, 10), none = isNaN(m) || m <= 0;
+          refill.title = none ? 'No magazines left to load' : 'Load a fresh magazine (' + m + ' left)';
+          refill.setAttribute('aria-label', none ? 'Reload: no magazines left' : 'Reload, uses one magazine');
+        }
         var clipInp = text(function () { return r.clip; }, function (v) { r.clip = v; }, { 'aria-label': 'Clip' });
         clipInp.addEventListener('input', paintAmmo);
         // Mags is a count of spare magazines, capped at three.
@@ -1190,11 +1207,11 @@
         magsInp.addEventListener('input', function () {
           var v = String(magsInp.value).replace(/[^0-9]/g, '');
           if (v !== '' && parseInt(v, 10) > 3) { v = '3'; magsInp.value = v; }
-          r.mags = v; changed();
+          r.mags = v; paintRefill(); changed();
         });
         magsInp.addEventListener('blur', function () {
           if (magsInp.value !== '') magsInp.value = String(Math.min(3, Math.max(0, parseInt(magsInp.value, 10) || 0)));
-          r.mags = magsInp.value; changed();
+          r.mags = magsInp.value; paintRefill(); changed();
         });
         paintAmmo();
         tr.appendChild(wide([stats]));
@@ -1216,7 +1233,9 @@
       });
       pickSel.addEventListener('change', function () {
         var v = pickSel.value, w = weaponByName(v);
-        if (w) { r.pick = w[1]; r.name = w[1]; r.damage = w[2]; r.range = w[3]; r.clip = w[4]; r.size = w[5]; r.strength = w[6]; r.ammo = ''; }
+        // choosing anything from the picker settles a legacy row
+        r.legacy = '';
+        if (w) { r.pick = w[1]; r.name = w[1]; r.damage = w[2]; r.range = w[3]; r.clip = w[4]; r.size = w[5]; r.strength = w[6]; r.ammo = ''; r.mags = ''; }
         else r.pick = v;
         tr.replaceWith(weaponRow(r)); changed();
       });
