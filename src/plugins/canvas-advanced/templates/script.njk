@@ -1,0 +1,360 @@
+<script>
+(function () {
+  var MIN_SCALE = {{ pluginSettings.minScale }};
+  var HIDE_PANELS = {{ "true" if pluginSettings.hidePanels else "false" }};
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  function onReady(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else {
+      fn();
+    }
+  }
+
+  onReady(function () {
+    var wrapper = document.querySelector(".canvas-wrapper");
+    if (!wrapper) return;
+    var canvas = wrapper.querySelector(".canvas");
+    if (!canvas) return;
+
+    // Canvas pages open as a board, not as a column between two panels. The
+    // sidebar-controls classes are the site's own collapsed state, so the
+    // corner buttons still reopen the panels.
+    if (HIDE_PANELS) {
+      document.documentElement.classList.add("sc-files-collapsed", "sc-sidebar-collapsed");
+    }
+
+    // The core viewer initialises in its own timer on the same event, so wait
+    // for it to reveal the wrapper (it removes "hide" when it is done) before
+    // touching the transform. The timeout is a fallback for a failed init.
+    var started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      init();
+    }
+    if (!wrapper.classList.contains("hide")) {
+      setTimeout(start, 0);
+    } else {
+      var observer = new MutationObserver(function () {
+        if (!wrapper.classList.contains("hide")) {
+          observer.disconnect();
+          start();
+        }
+      });
+      observer.observe(wrapper, { attributes: true, attributeFilter: ["class"] });
+      setTimeout(start, 1000);
+    }
+
+    function transform() {
+      var inline = canvas.style.transform || "";
+      var m = inline.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*scale\(([-\d.]+)\)/);
+      if (m) return { x: parseFloat(m[1]), y: parseFloat(m[2]), s: parseFloat(m[3]) };
+      var cm = new DOMMatrixReadOnly(getComputedStyle(canvas).transform);
+      return { x: cm.e, y: cm.f, s: cm.a || 1 };
+    }
+
+    // The core keeps its own scale/position state, so zoom through its own
+    // wheel handler instead of writing the transform directly.
+    function zoomTo(target) {
+      var cur = transform().s;
+      if (!cur || !isFinite(target) || Math.abs(target - cur) < 0.001) return;
+      var rect = wrapper.getBoundingClientRect();
+      wrapper.dispatchEvent(new WheelEvent("wheel", {
+        deltaY: 500 * (1 - target / cur),
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+        bubbles: true,
+        cancelable: true
+      }));
+    }
+
+    function nodeBox(el) {
+      var m = (el.style.transform || "").match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+      if (!m) return null;
+      return {
+        x: parseFloat(m[1]),
+        y: parseFloat(m[2]),
+        w: parseFloat(el.style.width) || el.offsetWidth,
+        h: parseFloat(el.style.height) || el.offsetHeight
+      };
+    }
+
+    function fitScale() {
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      wrapper.querySelectorAll(".canvas-node").forEach(function (el) {
+        var b = nodeBox(el);
+        if (!b) return;
+        minX = Math.min(minX, b.x);
+        minY = Math.min(minY, b.y);
+        maxX = Math.max(maxX, b.x + b.w);
+        maxY = Math.max(maxY, b.y + b.h);
+      });
+      if (!isFinite(minX)) return 1;
+      var cw = maxX - minX + 100;
+      var ch = maxY - minY + 100;
+      return Math.min(wrapper.clientWidth / cw, wrapper.clientHeight / ch, 1) * 0.9;
+    }
+
+    // Opening zoom: fit the board's width, never below the readable floor.
+    // MIN_SCALE 0.1 leaves the core viewer's plain fit-to-window behaviour.
+    function fitWidthScale() {
+      var minX = Infinity, maxX = -Infinity;
+      wrapper.querySelectorAll(".canvas-node").forEach(function (el) {
+        var b = nodeBox(el);
+        if (!b) return;
+        minX = Math.min(minX, b.x);
+        maxX = Math.max(maxX, b.x + b.w);
+      });
+      if (!isFinite(minX)) return 1;
+      return Math.min(wrapper.clientWidth / (maxX - minX + 100), 1);
+    }
+
+    function openScale() {
+      return Math.max(fitWidthScale(), MIN_SCALE);
+    }
+
+    var userMoved = false;
+
+    function init() {
+      applyAdvancedCanvas();
+      zoomTo(openScale());
+      addControls();
+      wrapper.addEventListener("wheel", function () { userMoved = true; }, { passive: true });
+      wrapper.addEventListener("pointerdown", function () { userMoved = true; }, { passive: true });
+      // The core refits to "whole board" on double click; keep that, but at a
+      // readable zoom.
+      wrapper.addEventListener("dblclick", function () { zoomTo(openScale()); });
+      var t;
+      window.addEventListener("resize", function () {
+        clearTimeout(t);
+        t = setTimeout(function () { if (!userMoved) zoomTo(openScale()); }, 200);
+      });
+    }
+
+    function addControls() {
+      if (document.querySelector(".canvas-zoom")) return;
+      var bar = document.createElement("div");
+      bar.className = "canvas-zoom";
+      bar.innerHTML =
+        '<button type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out">\u2212</button>' +
+        '<button type="button" data-zoom="fit" title="Fit the whole board" aria-label="Fit the whole board">Fit</button>' +
+        '<button type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in">+</button>';
+      bar.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var cur = transform().s;
+        if (btn.dataset.zoom === "in") zoomTo(Math.min(cur * 1.25, 5));
+        else if (btn.dataset.zoom === "out") zoomTo(Math.max(cur / 1.25, 0.1));
+        else { userMoved = false; zoomTo(fitScale()); }
+      });
+      document.body.appendChild(bar);
+    }
+
+    /* ---------------- Advanced Canvas style attributes ---------------- */
+
+    function resolveColor(color) {
+      var presets = { "1": "#fb464c", "2": "#e9973f", "3": "#e0de71", "4": "#44cf6e", "5": "#53dfdd", "6": "#a882ff" };
+      if (!color) return null;
+      return color.charAt(0) === "#" ? color : (presets[color] || null);
+    }
+
+    var SHAPE_POINTS = {
+      diamond: "50,0 100,50 50,100 0,50",
+      parallelogram: "14,0 100,0 86,100 0,100",
+      "predefined-process": "0,0 100,0 100,100 0,100",
+      document: "0,0 100,0 100,92 75,100 50,92 25,100 0,92",
+      database: "0,14 50,0 100,14 100,86 50,100 0,86"
+    };
+
+    function addOutline(el, shape) {
+      var points = SHAPE_POINTS[shape];
+      if (!points || el.querySelector(".canvas-shape-outline")) return;
+      var svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", "canvas-shape-outline");
+      svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("preserveAspectRatio", "none");
+      var poly = document.createElementNS(SVG_NS, "polygon");
+      poly.setAttribute("points", points);
+      svg.appendChild(poly);
+      if (shape === "predefined-process") {
+        // Rectangle with a second pair of lines just inside the sides.
+        [8, 92].forEach(function (x) {
+          var line = document.createElementNS(SVG_NS, "line");
+          line.setAttribute("x1", x);
+          line.setAttribute("x2", x);
+          line.setAttribute("y1", 0);
+          line.setAttribute("y2", 100);
+          svg.appendChild(line);
+        });
+      }
+      el.insertBefore(svg, el.firstChild);
+    }
+
+    function applyAdvancedCanvas() {
+      var dataEl = document.getElementById("canvas-advanced-data");
+      if (!dataEl) return;
+      var data;
+      try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+
+      // Geometry comes from the published HTML (always current); the JSON only
+      // carries what the compiler dropped.
+      var nodes = {};
+      wrapper.querySelectorAll(".canvas-node[data-node-id]").forEach(function (el) {
+        var b = nodeBox(el);
+        if (b) nodes[el.dataset.nodeId] = { id: el.dataset.nodeId, x: b.x, y: b.y, width: b.w, height: b.h };
+      });
+
+      (data.nodes || []).forEach(function (node) {
+        var el = wrapper.querySelector('.canvas-node[data-node-id="' + node.id + '"]');
+        if (!el) return;
+        var color = resolveColor(node.color);
+        if (color) {
+          el.style.setProperty("--canvas-color", color);
+          el.classList.add("has-color");
+        }
+        if (typeof node.zIndex === "number") el.style.zIndex = node.zIndex;
+        var style = node.styleAttributes || {};
+        if (style.textAlign) {
+          var text = el.querySelector(".canvas-node-text-content");
+          if (text) text.style.textAlign = style.textAlign;
+        }
+        if (style.shape && style.shape !== "rectangle") {
+          el.classList.add("canvas-shape-" + style.shape);
+          addOutline(el, style.shape);
+        }
+        if (style.border && style.border !== "solid") {
+          el.classList.add("canvas-border-" + style.border);
+        }
+      });
+
+      var edgesSvg = wrapper.querySelector(".canvas-edges-container");
+      (data.edges || []).forEach(function (edge) {
+        var path = wrapper.querySelector('.canvas-edge[data-edge-id="' + edge.id + '"]');
+        if (!path) return;
+        var style = edge.styleAttributes || {};
+        var color = path.getAttribute("stroke") || "#cfcfcf";
+        if (style.path && style.path !== "solid") {
+          path.classList.add("ac-path-" + style.path);
+        }
+        if (style.arrow) {
+          var start = path.getAttribute("marker-start");
+          var end = path.getAttribute("marker-end");
+          if (end) path.setAttribute("marker-end", "url(#" + marker(edgesSvg, style.arrow, color) + ")");
+          if (start) path.setAttribute("marker-start", "url(#" + marker(edgesSvg, style.arrow, color, true) + ")");
+        }
+        if (style.pathfindingMethod && style.pathfindingMethod !== "bezier") {
+          var d = routePath(edge, nodes, path.getAttribute("d"));
+          if (d) path.setAttribute("d", d);
+        }
+      });
+    }
+
+    function attachPoint(node, side) {
+      if (side === "top") return { x: node.x + node.width / 2, y: node.y };
+      if (side === "bottom") return { x: node.x + node.width / 2, y: node.y + node.height };
+      if (side === "left") return { x: node.x, y: node.y + node.height / 2 };
+      return { x: node.x + node.width, y: node.y + node.height / 2 };
+    }
+
+    function nearestSide(node, pt) {
+      var d = {
+        left: Math.abs(pt.x - node.x),
+        right: Math.abs(pt.x - (node.x + node.width)),
+        top: Math.abs(pt.y - node.y),
+        bottom: Math.abs(pt.y - (node.y + node.height))
+      };
+      return Object.keys(d).sort(function (a, b) { return d[a] - d[b]; })[0];
+    }
+
+    function routePath(edge, nodes, current) {
+      var from = nodes[edge.fromNode] || null;
+      var to = nodes[edge.toNode] || null;
+      var startPt = null, endPt = null;
+      if (current) {
+        var m = current.match(/M\s*([-\d.]+)\s+([-\d.]+)/);
+        var tail = current.match(/([-\d.]+)\s+([-\d.]+)\s*$/);
+        if (m) startPt = { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+        if (tail) endPt = { x: parseFloat(tail[1]), y: parseFloat(tail[2]) };
+      }
+      if (!from && startPt) {
+        Object.keys(nodes).forEach(function (id) {
+          if (!from && nearestSide(nodes[id], startPt) && insideBorder(nodes[id], startPt)) from = nodes[id];
+        });
+      }
+      if (!to && endPt) {
+        Object.keys(nodes).forEach(function (id) {
+          if (!to && insideBorder(nodes[id], endPt)) to = nodes[id];
+        });
+      }
+      if (!from || !to) return null;
+      var fromSide = edge.fromSide || (startPt ? nearestSide(from, startPt) : "right");
+      var toSide = edge.toSide || (endPt ? nearestSide(to, endPt) : "left");
+      var a = attachPoint(from, fromSide);
+      var b = attachPoint(to, toSide);
+      var method = (edge.styleAttributes || {}).pathfindingMethod;
+      if (method === "direct") {
+        return "M " + a.x + " " + a.y + " L " + b.x + " " + b.y;
+      }
+      // square, and a-star (approximated with right-angled routing)
+      var stub = 20;
+      var a2 = offset(a, fromSide, stub);
+      var b2 = offset(b, toSide, stub);
+      var horizontal = fromSide === "left" || fromSide === "right";
+      var mid = horizontal ? { x: b2.x, y: a2.y } : { x: a2.x, y: b2.y };
+      return "M " + a.x + " " + a.y + " L " + a2.x + " " + a2.y +
+        " L " + mid.x + " " + mid.y + " L " + b2.x + " " + b2.y +
+        " L " + b.x + " " + b.y;
+    }
+
+    function insideBorder(node, pt) {
+      var pad = 2;
+      var inX = pt.x >= node.x - pad && pt.x <= node.x + node.width + pad;
+      var inY = pt.y >= node.y - pad && pt.y <= node.y + node.height + pad;
+      var onEdge = Math.abs(pt.x - node.x) <= pad || Math.abs(pt.x - (node.x + node.width)) <= pad ||
+        Math.abs(pt.y - node.y) <= pad || Math.abs(pt.y - (node.y + node.height)) <= pad;
+      return inX && inY && onEdge;
+    }
+
+    function offset(pt, side, by) {
+      if (side === "left") return { x: pt.x - by, y: pt.y };
+      if (side === "right") return { x: pt.x + by, y: pt.y };
+      if (side === "top") return { x: pt.x, y: pt.y - by };
+      return { x: pt.x, y: pt.y + by };
+    }
+
+    var MARKERS = {
+      triangle: '<path d="M0,0 L8,4 L0,8 Z" fill="COLOR"/>',
+      "triangle-outline": '<path d="M0,0 L8,4 L0,8 Z" fill="none" stroke="COLOR" stroke-width="1.2"/>',
+      "thin-triangle": '<path d="M0,0.5 L8,4 M0,7.5 L8,4" fill="none" stroke="COLOR" stroke-width="1.2"/>',
+      "halved-triangle": '<path d="M0,0 L8,4 L0,4 Z" fill="COLOR"/>',
+      diamond: '<path d="M0,4 L4,0 L8,4 L4,8 Z" fill="COLOR"/>',
+      "diamond-outline": '<path d="M0,4 L4,0 L8,4 L4,8 Z" fill="none" stroke="COLOR" stroke-width="1.2"/>',
+      circle: '<circle cx="4" cy="4" r="3.2" fill="COLOR"/>',
+      "circle-outline": '<circle cx="4" cy="4" r="3.2" fill="none" stroke="COLOR" stroke-width="1.2"/>',
+      blunt: '<path d="M0,1 L7,4 L0,7" fill="none" stroke="COLOR" stroke-width="1.2"/>'
+    };
+
+    function marker(svg, style, color, start) {
+      var shape = MARKERS[style] || MARKERS.triangle;
+      var id = "ac-" + style + "-" + color.replace(/[^a-z0-9]/gi, "") + (start ? "-start" : "");
+      if (!svg.querySelector("#" + id)) {
+        var defs = svg.querySelector("defs");
+        if (!defs) return "";
+        var m = document.createElementNS(SVG_NS, "marker");
+        m.setAttribute("id", id);
+        m.setAttribute("markerWidth", "8");
+        m.setAttribute("markerHeight", "8");
+        m.setAttribute("refX", start ? "1" : "7");
+        m.setAttribute("refY", "4");
+        m.setAttribute("orient", start ? "auto-start-reverse" : "auto");
+        m.setAttribute("markerUnits", "strokeWidth");
+        m.innerHTML = shape.replace(/COLOR/g, color);
+        defs.appendChild(m);
+      }
+      return id;
+    }
+  });
+})();
+</script>
