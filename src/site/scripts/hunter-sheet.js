@@ -1058,7 +1058,8 @@
         el('label', { class: 'wf' }, [el('span', { class: 'clbl', text: 'Weapon/Attack' }), text(function () { return r.name; }, function (v) { r.name = v; }, { 'aria-label': 'Weapon/Attack' })]),
         el('label', { class: 'wf' }, [el('span', { class: 'clbl', text: 'Type' }), typeSel])])]));
       if (r.type === 'ranged') {
-        tr.appendChild(cell('Range', text(function () { return r.range; }, function (v) { r.range = v; }, { 'aria-label': 'Range' })));
+        // Range bands are distances in yards (metres): the unit is on the card, not only in a tooltip.
+        tr.appendChild(cell('Range', el('div', { class: 'wrange' }, [text(function () { return r.range; }, function (v) { r.range = v; }, { 'aria-label': 'Range, yards / meters' }), el('span', { class: 'unit', text: 'yards / meters' })])));
         tr.appendChild(cell('Clip', text(function () { return r.clip; }, function (v) { r.clip = v; }, { 'aria-label': 'Clip' })));
       }
       tr.appendChild(cell('Damage', plusInput(function () { return r.damage; }, function (v) { r.damage = v; })));
