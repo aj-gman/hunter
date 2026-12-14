@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Gear/Weapons.md","permalink":"/rules/gear/weapons/","updated":"2026-12-14T15:32:29.751+02:00","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rules/Gear/Weapons.md","permalink":"/rules/gear/weapons/","updated":"2026-12-14T15:35:27.295+02:00","dg-note-properties":{}}
 ---
 
 
@@ -45,6 +45,7 @@
 | Civilian flamethrower  | max 4  |   10/30/—   |  30  |     -4     |    3     |  4   |                    Incendiary`***`                     |
 | Military flamethrower  | max 4  |   30/50/—   |  30  |     -5     |    3     |  4   |                    Incendiary`***`                     |
 | Homemade flamethrower  | max 3  |   5/10/—    |  10  |     -2     |    1     |  1   |                    Incendiary`***`                     |
+
 `*` Shotguns have the 9-again quality.
 `**` Take three turns to reload.
 `***` Always inflict the Inferno Tilt *as long as they hit*.
