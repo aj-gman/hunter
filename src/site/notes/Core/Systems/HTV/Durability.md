@@ -2,6 +2,7 @@
 {"dg-publish":true,"dg-path":"Rules/Durability.md","permalink":"/rules/durability/","dg-note-properties":{}}
 ---
 
+[[Core/Systems/HTV/Durability\|Durability]] of an object is relevant in calculating [[Core/Systems/HTV/Combat.canvas\|cover]] damage and penetration.
 
 | Durability | Material                        |
 | ---------- | ------------------------------- |
