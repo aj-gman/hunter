@@ -266,3 +266,43 @@ describe("Field labels", () => {
     expect(sheet).toMatch(/el\('h3', \{ text: 'Equipment' \}\)/);
   });
 });
+
+describe("Health track", () => {
+  const css = read("src/site/styles/hunter-sheet.scss");
+  const healthBlock = sheet.slice(sheet.indexOf("function takeDamage"), sheet.indexOf("refreshers.push(paintHealth)"));
+  it("marks bashing /, lethal X and aggravated #", () => {
+    expect(sheet).toMatch(/var GLYPH = \['', '\/', 'X', '#'\]/);
+    expect(sheet).toMatch(/bashing \/, lethal X, aggravated #\. Click a box to change it\./);
+  });
+  it("applies damage by type: bashing to an empty box, lethal over bashing, aggravated over lethal", () => {
+    expect(healthBlock).toMatch(/if \(type === 1\) \{\s*at = find\(0\); if \(at >= 0\) h\[at\] = 1;/);
+    expect(healthBlock).toMatch(/at = find\(1\); if \(at < 0\) at = find\(0\);/);
+    expect(healthBlock).toMatch(/else \{ at = find\(2\); if \(at >= 0\) h\[at\] = 3; \}/);
+    expect(healthBlock).toMatch(/at = find\(2\); if \(at < 0\) at = find\(1\); if \(at < 0\) at = find\(0\);/);
+  });
+  it("clears nothing on a timer: the marks only change on a click", () => {
+    expect(healthBlock).not.toMatch(/setTimeout|setInterval/);
+    expect(sheet).toMatch(/state\.health\[i\] = \(state\.health\[i\] \+ 1\) % 4/);
+  });
+  it("puts the wound penalty on the last three boxes", () => {
+    expect(sheet).toMatch(/var pen = h\[n - 1\] \? 3 : \(h\[n - 2\] \? 2 : \(h\[n - 3\] \? 1 : 0\)\)/);
+    expect(sheet).toMatch(/Wound penalty -' \+ st\.pen/);
+  });
+  it("flags unconscious, bleeding out and dead from the last box", () => {
+    expect(sheet).toMatch(/if \(last === 3\) flags\.push\('Dead'\);/);
+    expect(sheet).toMatch(/else if \(last === 2\) flags\.push\('Bleeding out', 'Unconscious'\);/);
+    expect(sheet).toMatch(/else if \(last === 1\) flags\.push\('Unconscious'\);/);
+  });
+  it("pulses the wound penalty in red and holds it still under reduced motion", () => {
+    expect(sheet).toMatch(/hpen\.className = st\.pen \? 'hpen on' : 'hpen'/);
+    expect(css).toMatch(/\.hpen\.on\{color:#e08b83;animation:penpulse 1\.6s ease-in-out infinite\}/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.hpen\.on\{animation:none;color:#e08b83\}\}/);
+  });
+  it("prints the marks in black with the damage buttons hidden", () => {
+    expect(css).toMatch(/@media print\{\.hdmg\{display:none\}/);
+    expect(css).toMatch(/\.box\{color:#000;border-color:#000\}/);
+  });
+  it("keeps saved health values on load", () => {
+    expect(sheet).toMatch(/if \(Array\.isArray\(d\.health\)\) s\.health = d\.health\.slice\(0, 30\)\.map\(function \(v\) \{ return num\(v, 0, 3\); \}\);/);
+  });
+});

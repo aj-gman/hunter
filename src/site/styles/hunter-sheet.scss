@@ -376,3 +376,14 @@ table.t.cards .clbl,
 /* A weapon saved before the picker keeps its own numbers and is marked with a small red glow, so a legacy
    entry is visible at a glance until it is switched to a weapon from the list. */
 table.t.cards tr.wlegacy{box-shadow:0 0 0 1px rgba(181,82,74,.6),0 0 9px rgba(181,82,74,.3)}
+
+/* Health: the three damage buttons, the wound penalty that pulses while it applies, and the state flags. */
+.hdmg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
+.hdmg .btn{padding:2px 8px;font-size:12px;letter-spacing:0;text-transform:none}
+.hpen{font-size:11px;color:var(--dim);margin-top:5px}
+.hpen.on{color:#e08b83;animation:penpulse 1.6s ease-in-out infinite}
+@keyframes penpulse{50%{opacity:.45}}
+.hflags{font-size:11px;color:#e08b83;margin-top:2px;letter-spacing:.3px}
+.hflags[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.hpen.on{animation:none;color:#e08b83}}
+@media print{.hdmg{display:none}.hpen.on{animation:none;color:#000}.hflags{color:#000}.box{color:#000;border-color:#000}}

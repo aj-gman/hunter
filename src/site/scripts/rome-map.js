@@ -125,6 +125,20 @@
     return { color: c, weight: 2, fillColor: c, fillOpacity: 0.25 * areaOpacity(a) };
   }
 
+  // ---- mafia territories: one colour marks the whole set ----
+  // 'ndragheta, 'o Pazzo, Magliana, Gambacurta and Casamonica all use this exact colour, so the map can show or hide
+  // them as one group. The stored areas are never touched: only what gets drawn changes.
+  var MAFIA_COLOR = "#871417";
+  var MAFIA_KEY = "hunter-rome-mafia-visible";
+  var mafiaVisible = true;
+  try { if (localStorage.getItem(MAFIA_KEY) === "0") mafiaVisible = false; } catch (e) {}
+  function isMafiaArea(a) { return colorHex(a && a.color) === MAFIA_COLOR; }
+  function hasMafiaAreas(list) { return (list || []).some(isMafiaArea); }
+  function setMafiaVisible(v) {
+    mafiaVisible = !!v;
+    try { localStorage.setItem(MAFIA_KEY, mafiaVisible ? "1" : "0"); } catch (e) {}
+  }
+
   // ---- published areas: soft muddy patches ----
   // The stored points stay the exact polygon, but the published map does not draw the outline at all. Each area is
   // drawn as three blurred copies of its own shape (wide glow, body, uneven inner blobs), so the edge fades into a
@@ -177,8 +191,25 @@
     return b;
   }
   function bboxHit(a, b) { return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]; }
-  function drawOverlaps() {
-    var areas = published.areas, clips = [], n = 0;
+  // The hatching is rebuilt whenever the visible set changes, so its patterns and clip paths are removed with it
+  // instead of piling up in the pane's <defs>: a leftover duplicate id would win over the new one and draw nothing.
+  var clips = [], overlapNodes = [];
+  function clearOverlaps() {
+    overlapNodes.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    overlapNodes = [];
+    clips = [];
+  }
+  function syncOverlaps() {
+    clips.forEach(function (c) {
+      var srcPath = c.src._path, d = srcPath ? srcPath.getAttribute("d") : "";
+      if (d && c.path.getAttribute("d") !== d) c.path.setAttribute("d", d);
+    });
+  }
+  map.on("zoomend moveend viewreset", function () { requestAnimationFrame(syncOverlaps); });
+
+  function drawOverlaps(areas) {
+    areas = areas || published.areas;
+    var n = 0;
     for (var i = 0; i < areas.length; i++) {
       for (var j = i + 1; j < areas.length; j++) {
         var A = areas[i], B = areas[j], pa = shapePts(A), pb = shapePts(B);
@@ -194,25 +225,18 @@
         if (!defs) { defs = svgEl("defs", {}); svg.insertBefore(defs, svg.firstChild); }
         var pat = svgEl("pattern", { id: "hatch-" + id, width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
         pat.appendChild(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: colorHex(B.color), "stroke-width": 2.2, opacity: 0.95 }));
-        defs.appendChild(pat);
+        defs.appendChild(pat); overlapNodes.push(pat);
         var clip = svgEl("clipPath", { id: "clip-" + id, clipPathUnits: "userSpaceOnUse" });
         var clipPath = svgEl("path", { d: "" });
         clip.appendChild(clipPath);
-        defs.appendChild(clip);
+        defs.appendChild(clip); overlapNodes.push(clip);
         [bg, hatch].forEach(function (ly) { if (ly._path) ly._path.setAttribute("clip-path", "url(#clip-" + id + ")"); });
         clips.push({ src: src, path: clipPath });
         n++;
       }
     }
     if (!n) return;
-    function sync() {
-      clips.forEach(function (c) {
-        var srcPath = c.src._path, d = srcPath ? srcPath.getAttribute("d") : "";
-        if (d && c.path.getAttribute("d") !== d) c.path.setAttribute("d", d);
-      });
-    }
-    sync();
-    map.on("zoomend moveend viewreset", function () { requestAnimationFrame(sync); });
+    syncOverlaps();
   }
 
   var raw = window.ROME_PINS;
@@ -223,10 +247,43 @@
   var areaLayer = L.layerGroup().addTo(map);
   var pinLayer = L.layerGroup().addTo(map);
 
+  // Everything visible is redrawn from the current flag, so hiding the mafia territories also drops the hatching
+  // where one of them overlapped a story area, and showing them again puts both back.
+  function visibleAreas() {
+    return published.areas.filter(function (a) { return mafiaVisible || !isMafiaArea(a); });
+  }
+  function renderPublishedAreas() {
+    areaLayer.clearLayers();
+    clearOverlaps();
+    published.areas.forEach(function (a, i) { if (mafiaVisible || !isMafiaArea(a)) softArea(a, i); });
+    drawOverlaps(visibleAreas());
+  }
+  // Top-right box, matching the public-transport control below it. The choice is remembered in this browser.
+  function areaControl() {
+    var Ctl = L.Control.extend({
+      options: { position: "topright" },
+      onAdd: function () {
+        var box = L.DomUtil.create("div", "area-ctl");
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.disableScrollPropagation(box);
+        var t = document.createElement("strong"); t.textContent = "Areas"; box.appendChild(t);
+        var l = document.createElement("label"), c = document.createElement("input");
+        c.type = "checkbox"; c.checked = mafiaVisible; c.id = "area-mafia-toggle";
+        l.appendChild(c);
+        var sw = document.createElement("span"); sw.className = "sw"; sw.style.borderColor = MAFIA_COLOR; l.appendChild(sw);
+        l.appendChild(document.createTextNode("Mafia territories"));
+        c.addEventListener("change", function () { setMafiaVisible(c.checked); renderPublishedAreas(); });
+        box.appendChild(l);
+        return box;
+      }
+    });
+    new Ctl().addTo(map);
+  }
+
   if (!editing) {
     areaPanes();
-    published.areas.forEach(function (a, i) { softArea(a, i); });
-    drawOverlaps();
+    renderPublishedAreas();
+    if (hasMafiaAreas(published.areas)) areaControl();
     var focusName = null;
     try { var pm = /[?&]pin=([^&]*)/.exec(location.search); if (pm) focusName = decodeURIComponent(pm[1].replace(/\+/g, " ")); } catch (e) { focusName = null; }
     var focusMarker = null;
@@ -269,10 +326,15 @@
   var bExp = el("button", "Export (file only)", { type: "button" });
   var bImp = el("button", "Import JSON", { type: "button" });
   var bRes = el("button", "Discard local draft", { type: "button" });
+  var bMafia = el("input", "", { type: "checkbox", title: "Show the mafia territory areas" });
+  bMafia.checked = mafiaVisible;
+  var lblMafia = el("label", "Mafia territories", { class: "edit-toggle" });
+  lblMafia.insertBefore(bMafia, lblMafia.firstChild);
+  bMafia.onchange = function () { setMafiaVisible(bMafia.checked); render(); };
   var file = el("input", "", { type: "file", accept: ".json,application/json" });
   file.style.display = "none"; bFin.style.display = "none";
   var help = el("div", "Edits stay in this browser only. To publish: export, then send the file to Instinct; it is committed only after explicit approval.", { class: "edit-help" });
-  [status, bAdd, bArea, bFin].concat(shapeBtns.map(function (b) { return b.btn; })).concat([bExp, bImp, bRes, file, help]).forEach(function (x) { bar.appendChild(x); });
+  [status, bAdd, bArea, bFin].concat(shapeBtns.map(function (b) { return b.btn; })).concat([lblMafia, bExp, bImp, bRes, file, help]).forEach(function (x) { bar.appendChild(x); });
   document.body.appendChild(bar);
 
   // The edit bar is fixed over the top of the map, so a popup opened near the top edge used to slide under it.
@@ -414,12 +476,13 @@
   function render() {
     areaLayer.clearLayers(); pinLayer.clearLayers(); handleLayer.clearLayers(); polys = [];
     data.areas.forEach(function (a, i) {
+      if (!mafiaVisible && isMafiaArea(a)) { polys[i] = null; return; }
       var pg = L.polygon(shapePts(a), areaStyle(a)).addTo(areaLayer);
       pg.bindPopup(function () { return form(a, "area", function () { data.areas.splice(i, 1); }, pg); }, popupOpts());
       pg.bindTooltip(a.name, { sticky: true });
       pg.on("popupopen", function () { showHandles(i); });
       pg.on("popupclose", function () { handleLayer.clearLayers(); });
-      polys.push(pg);
+      polys[i] = pg;
     });
     data.pins.forEach(function (p, i) {
       var m = L.marker([p.lat, p.lng], { icon: iconFor(p), title: p.name, draggable: true }).addTo(pinLayer);

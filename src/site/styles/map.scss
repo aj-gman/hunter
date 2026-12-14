@@ -45,6 +45,13 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .leaflet-popup-content strong, .leaflet-popup-content a { display: block; }
 .leaflet-interactive:focus { outline: none; }
 
+/* Mafia-territory toggle: same box as the public-transport control it sits above. */
+.area-ctl { background: rgba(28,32,35,.94); padding: 8px 10px; border-radius: 4px; border: 1px solid #3a4145; box-shadow: 0 1px 5px rgba(0,0,0,.6); font: 13px/1.5 system-ui, sans-serif; color: #e8e8e8; }
+.area-ctl strong { display: block; margin-bottom: 2px; }
+.area-ctl label { display: block; cursor: pointer; white-space: nowrap; }
+.area-ctl .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 6px 0 4px; }
+#edit-bar label.edit-toggle { display: inline-flex; align-items: center; gap: 5px; }
+
 .map-nav {
     position: fixed;
     bottom: 14px;
