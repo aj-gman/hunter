@@ -315,10 +315,11 @@ table.t.cards .wsize input{flex:1;min-width:0}
 .wammo-b .btn{padding:4px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
 .wcur{font-variant-numeric:tabular-nums}
 .wrow2{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-.wfireblock{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:4px;justify-content:start}
+/* Narrow card: the four fire buttons sit under the stats as one row (1x4). */
+.wfireblock{display:grid;grid-auto-flow:row;grid-template-columns:repeat(4,auto);gap:4px;justify-content:start}
 .wfireblock .btn{padding:3px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
 @container (min-width:330px){.wtop{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto}}
-@container (min-width:400px){.wrow2{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}}
+@container (min-width:400px){.wrow2{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}.wfireblock{grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:auto auto}}
 /* An empty clip turns the readout into a flashing RELOAD; it still takes a click to type the count. */
 .wcur.empty{color:#e08b83;border-color:#b5524a;animation:reloadflash 1s steps(2,end) infinite}
 @keyframes reloadflash{50%{opacity:.3}}
