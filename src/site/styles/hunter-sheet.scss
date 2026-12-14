@@ -294,3 +294,13 @@ table.t.cards .autoval{display:block;padding:4px 6px;border:1px solid transparen
 .derived .f .valpair{display:inline-flex;align-items:baseline;gap:1px}
 .derived .f.def .defpair .penmark{align-self:start}
 .gcol.flash{box-shadow:0 0 0 2px var(--acc2)}
+
+/* Weapon card: name with its type beside it, a "+N" damage field, and the Size question mark */
+table.t.cards .wpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:4px 6px}
+table.t.cards .wf{display:block;min-width:0}
+.wtype{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px}
+table.t.cards .wsize{display:flex;align-items:center;gap:4px}
+table.t.cards .wsize input{flex:1;min-width:0}
+.qmark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;border:1px solid var(--line);border-radius:50%;font:700 11px/1 Georgia,serif;color:var(--acc2);cursor:help}
+.qmark:hover{border-color:var(--acc2)}
+.qmark:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
