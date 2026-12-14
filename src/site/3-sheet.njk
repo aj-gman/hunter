@@ -1,0 +1,56 @@
+---
+permalink: /sheet/
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter: The Vigil Character Sheet</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles/hunter-sheet.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">HUNTER <small>THE VIGIL 2E</small> <span class="ver">v1.0.5</span><span class="aidisc">Built and maintained with AI tools. <a href="/ai-policy/">AI Policy</a></span></div>
+  <div class="actions">
+    <a class="btn" id="btn-goback" href="#" hidden>Go back</a>
+    <a class="btn" href="/map/">Map of Rome</a>
+    <a class="btn" href="{{ "/" | url }}">Go back to Board</a>
+    <button class="btn" id="btn-load" type="button">Load</button>
+    <button class="btn primary" id="btn-save" type="button">Save</button>
+    <button class="btn" id="btn-new" type="button">New</button>
+    <span id="edit-status" role="status"></span>
+    <span id="io-status" role="status"></span>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="dialog"><h2 id="modal-title">Storage</h2>
+    <button class="btn primary" id="m-cloud" type="button"></button>
+    <button class="btn" id="m-json" type="button"></button>
+    <button class="btn danger" id="m-cancel" type="button">Cancel</button>
+  </div>
+</div>
+<main id="sheet"></main>
+<script src="/sheet-config.js"></script>
+<script src="/scripts/hunter-sheet.js"></script>
+<script>
+(function () {
+  try {
+    if (!document.referrer || history.length <= 1) return;
+    var r = new URL(document.referrer);
+    if (r.origin !== location.origin) return;
+    if (r.pathname.indexOf("/hunter/") !== 0) return;
+    if (r.pathname === location.pathname) return;
+    var b = document.getElementById("btn-goback");
+    b.hidden = false;
+    b.addEventListener("click", function (e) { e.preventDefault(); history.back(); });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
