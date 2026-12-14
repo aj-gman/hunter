@@ -135,8 +135,9 @@ describe("Weapon card", () => {
     expect(sheet).toMatch(/class: 'wpair'/);
     expect(sheet).toMatch(/el\('span', \{ class: 'clbl', text: 'Weapon\/Attack' \}\)/);
   });
-  it("shows range and clip only while the weapon is ranged", () => {
+  it("shows range and clip only while the weapon is ranged, and says the range is in yards/meters", () => {
     expect(sheet).toMatch(/if \(r\.type === 'ranged'\) \{/);
+    expect(sheet).toMatch(/el\('span', \{ class: 'unit', text: 'yards \/ meters' \}\)/);
     expect(sheet).toMatch(/r\.type = typeSel\.value; tr\.replaceWith\(weaponRow\(r\)\)/);
   });
   it("shows damage as +N and never stores the plus", () => {
