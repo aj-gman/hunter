@@ -1,8 +1,12 @@
+{# The index is JSON, so Eleventy's own URL pass never rewrites these links the way
+   it rewrites anchors in the HTML pages. The url filter applies the site path
+   prefix here, otherwise every search result points at /notes/... instead of
+   /hunter/notes/... and lands on a 404. #}
 [{% for post in collections.note | notHidden %}
 {
 		"title": {% if post.data.title %}{{post.data.title | jsonify | safe }}{% else %}{{post.fileSlug | jsonify | safe }}{% endif %},
 		"date":"{{ post.date }}",
-		"url":"{{ post.url }}",
+		"url":"{{ post.url | url }}",
 		"content": {{ post.templateContent | link | stripForSearch | jsonify | safe }},
 		"tags": [{{post.templateContent | link | searchableTags | safe }} {% if post.data.tags %}{% for tag in post.data.tags %}"{{tag|validJson}}"{% if not loop.last %},{% endif %}{% endfor %}{% endif %}]
 }{% if not loop.last %},{% endif %}
