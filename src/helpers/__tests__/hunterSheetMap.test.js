@@ -41,3 +41,27 @@ describe("Map of Rome button", () => {
     expect(read("generate-board.js")).toMatch(/id="maplink"/);
   });
 });
+
+describe("Fixed cell and conspiracy links", () => {
+  const permalink = (p) => {
+    const m = /"permalink":"([^"]+)"/.exec(read(p));
+    return m && m[1];
+  };
+  it("cell shows the Figbirds as a link to its page", () => {
+    const m = /var CELL = \{ title: '([^']*)', url: '([^']*)' \}/.exec(sheet);
+    expect(m).toBeTruthy();
+    expect(m[1]).toBe("the Figbirds");
+    expect(m[2]).toBe(permalink("src/site/notes/Core/Lore (Hunter)/Organizations/Cells/The Figbirds.md"));
+  });
+  it("conspiracy shows Hototogisu as a link to its page", () => {
+    const m = /var CONSPIRACY = \{ title: '([^']*)', url: '([^']*)' \}/.exec(sheet);
+    expect(m).toBeTruthy();
+    expect(m[1]).toBe("Hototogisu");
+    expect(m[2]).toBe(permalink("src/site/notes/Core/Lore (Hunter)/Organizations/Conspiracies/Hototogisu.md"));
+  });
+  it("keeps a 0-5 conspiracy status tracker on the conspiracy line", () => {
+    expect(sheet).toMatch(/conspiracyDots: 0/);
+    expect(sheet).toMatch(/s\.conspiracyDots = num\(d\.conspiracyDots, 0, 5\)/);
+    expect(sheet).toMatch(/dots\(5, function \(\) \{ return state\.conspiracyDots; \}/);
+  });
+});

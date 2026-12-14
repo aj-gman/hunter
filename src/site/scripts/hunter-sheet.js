@@ -14,8 +14,12 @@
   var ASPIRATIONS_URL = SITE + '/rules/character-features/aspirations/';
   var CONDITIONS_URL = SITE + '/rules/character-features/conditions/';
   var TRADEMARKS_URL = SITE + '/rules/character-features/trademarks/';
-  var HEADER_LINKS = { cell: '/lore/organizations/cells/cell/', compact: '/lore/organizations/compacts/compact/', conspiracy: '/lore/organizations/conspiracies/conspiracy/' };
+  var HEADER_LINKS = { compact: '/lore/organizations/compacts/compact/' };
   var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
+  // The campaign's cell and conspiracy are the same for every character, so they are fixed values shown
+  // as links the way the chronicle is. The conspiracy also carries a 0-5 status tracker on the same line.
+  var CELL = { title: 'the Figbirds', url: '/lore/organizations/cells/the-figbirds/' };
+  var CONSPIRACY = { title: 'Hototogisu', url: '/lore/organizations/conspiracies/hototogisu/' };
   // Tactic pages offered by the Tactics dropdown (interim list, identified by their #tactics tag).
   var TACTIC_PAGES = [
     ['Teamwork', '/rules/hunter-abilities/tactics/teamwork/'],
@@ -29,7 +33,7 @@
 
   var state = {};
   function blank() {
-    var s = { format: FORMAT, version: VERSION, header: {}, attributes: {}, skills: {}, merits: [], aspirations: ['', '', ''], aspirationDots: [0, 0, 0], conditions: [], touchstones: [], code: [],
+    var s = { format: FORMAT, version: VERSION, header: {}, conspiracyDots: 0, attributes: {}, skills: {}, merits: [], aspirations: ['', '', ''], aspirationDots: [0, 0, 0], conditions: [], touchstones: [], code: [],
       health: [], willpowerSpent: 0, willpowerRisked: false, integrity: { value: 7, notes: {} }, stats: {}, beats: 0, defenseAttacked: 0,
       endowments: [], tactics: [], weapons: [], armor: {}, equipment: [], safehouse: [], safehouseText: '', diagram: { nodes: [], links: [] }, history: '', personality: '', descText: '', description: {}, portrait: '' };
     ATTRS.forEach(function (g) { g[1].forEach(function (a) { s.attributes[a] = 1; }); });
@@ -116,6 +120,7 @@
       s[key] = d[key].slice(0, 50).map(str).filter(function (v) { return v !== ''; });
     });
     if (Array.isArray(d.health)) s.health = d.health.slice(0, 30).map(function (v) { return num(v, 0, 3); });
+    s.conspiracyDots = num(d.conspiracyDots, 0, 5);
     s.willpowerSpent = num(d.willpowerSpent, 0, 20); s.willpowerRisked = !!d.willpowerRisked;
     if (d.integrity) { s.integrity.value = Math.max(1, num(d.integrity.value, 1, 10)); Object.keys(d.integrity.notes || {}).forEach(function (k) { s.integrity.notes[k] = str(d.integrity.notes[k]); }); }
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
@@ -568,6 +573,19 @@
       if (h[0] === 'chronicle') {
         state.header.chronicle = CHRONICLE.title;
         hdr.appendChild(el('div', { class: 'f' }, [el('span', { text: h[1] }), el('a', { class: 'val', href: SITE + CHRONICLE.url, text: CHRONICLE.title })]));
+        return;
+      }
+      if (h[0] === 'cell') {
+        state.header.cell = CELL.title;
+        hdr.appendChild(el('div', { class: 'f' }, [el('span', { text: h[1] }), el('a', { class: 'val', href: SITE + CELL.url, text: CELL.title })]));
+        return;
+      }
+      if (h[0] === 'conspiracy') {
+        state.header.conspiracy = CONSPIRACY.title;
+        // The status tracker sits on the value's line, right-aligned inside the same field, so the grid is unchanged.
+        hdr.appendChild(el('div', { class: 'f' }, [el('span', { text: h[1] }), el('span', { class: 'valrow' }, [
+          el('a', { class: 'val', href: SITE + CONSPIRACY.url, text: CONSPIRACY.title }),
+          dots(5, function () { return state.conspiracyDots; }, function (v) { state.conspiracyDots = v; }, 'Conspiracy status')])]));
         return;
       }
       var inp = text(function () { return state.header[h[0]]; }, function (v) { state.header[h[0]] = v; });
