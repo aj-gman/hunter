@@ -3,4 +3,4 @@
 ---
 
 #htv 
-The abilities and [[Endowments\|Endowments]] that [[Core/Lore (Hunter)/Hunted/Monsters\|Monsters]] have.
+The abilities and [[Core/Systems/HTV/Hunter Abilities/Endowments/Endowments\|Endowments]] that [[Core/Lore (Hunter)/Hunted/Monsters\|Monsters]] have.

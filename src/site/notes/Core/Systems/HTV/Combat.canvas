@@ -1,0 +1,310 @@
+---
+{"dg-publish":true,"dg-path":"Rules/Combat.canvas","permalink":"/rules/combat.canvas/","contentClasses":"canvas-page","dg-note-properties":{}}
+---
+
+<div id="Combatcanvas" class="canvas-wrapper hide">
+	<svg class="canvas-background">
+		<defs>
+			<pattern id="canvas-grid-Combatcanvas" width="25" height="25" patternUnits="userSpaceOnUse">
+				<circle r="1.5" cx="12.5" cy="12.5"></circle>
+			</pattern>
+		</defs>
+		<rect width="100%" height="100%" fill="url(#canvas-grid-Combatcanvas)"></rect>
+	</svg>
+	<div class="canvas">
+		<svg class="canvas-edges-container" style="position:absolute;width:1px;height:1px;overflow:visible;">
+			<defs><marker id="arrow-44cf6e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+			<path d="M0,0.5 L5,3 L0,5.5" fill="none" stroke="#44cf6e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+		<marker id="arrow-44cf6e-start" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+			<path d="M6,0.5 L1,3 L6,5.5" fill="none" stroke="#44cf6e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+<marker id="arrow-fb464c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+			<path d="M0,0.5 L5,3 L0,5.5" fill="none" stroke="#fb464c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+		<marker id="arrow-fb464c-start" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+			<path d="M6,0.5 L1,3 L6,5.5" fill="none" stroke="#fb464c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+<marker id="arrow-e9973f" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+			<path d="M0,0.5 L5,3 L0,5.5" fill="none" stroke="#e9973f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+		<marker id="arrow-e9973f-start" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+			<path d="M6,0.5 L1,3 L6,5.5" fill="none" stroke="#e9973f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+<marker id="arrow-cfcfcf" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+			<path d="M0,0.5 L5,3 L0,5.5" fill="none" stroke="#cfcfcf" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+		<marker id="arrow-cfcfcf-start" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+			<path d="M6,0.5 L1,3 L6,5.5" fill="none" stroke="#cfcfcf" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+<marker id="arrow-53dfdd" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+			<path d="M0,0.5 L5,3 L0,5.5" fill="none" stroke="#53dfdd" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker>
+		<marker id="arrow-53dfdd-start" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+			<path d="M6,0.5 L1,3 L6,5.5" fill="none" stroke="#53dfdd" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+		</marker><filter x="-0.1" y="-0.1" width="1.2" height="1.3" id="edge-label-bg">
+			<feFlood flood-color="var(--background-primary)" flood-opacity="1" result="bg"/>
+			<feMerge>
+				<feMergeNode in="bg"/>
+				<feMergeNode in="SourceGraphic"/>
+			</feMerge>
+		</filter></defs><path d="M -40 -60 C 10 -60, 10 -60, 60 -60" fill="none" stroke="#44cf6e" stroke-width="2" class="canvas-edge" data-edge-id="d4b4041d2b9fd6af"  marker-end="url(#arrow-44cf6e)" />
+<path d="M -40 -60 C 45.883642214335566 -60, -25.883642214335566 130, 60 130" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="4007ac83278cebaf"  marker-end="url(#arrow-fb464c)" />
+<path d="M -230 400 C -230 456.8506816142076, -196.8506816142076 510, -140 510" fill="none" stroke="#e9973f" stroke-width="2" class="canvas-edge" data-edge-id="9464119535af9fb5"  marker-end="url(#arrow-e9973f)" />
+<path d="M -230 400 C -230 477.64946876830516, -217.64946876830516 572, -140 572" fill="none" stroke="#e9973f" stroke-width="2" class="canvas-edge" data-edge-id="b416118c0db5d55a"  marker-end="url(#arrow-e9973f)" />
+<path d="M -230 400 C -230 572.2049941203798, -312.2049941203797 821, -140 821" fill="none" stroke="#cfcfcf" stroke-width="2" class="canvas-edge" data-edge-id="a637b76ce0b73269"  marker-end="url(#arrow-cfcfcf)" />
+<path d="M -230 400 C -230 584.4277636366065, -233.57223636339347 821, -418 821" fill="none" stroke="#44cf6e" stroke-width="2" class="canvas-edge" data-edge-id="a553d4e33d4f4363"  marker-end="url(#arrow-44cf6e)" />
+<path d="M -230 400 C -230 740.7110212482127, -515.7110212482127 1250, -175 1250" fill="none" stroke="#44cf6e" stroke-width="2" class="canvas-edge" data-edge-id="68dd7d4318f9188c"  marker-end="url(#arrow-44cf6e)" />
+<path d="M -20 1319 C -20 1369, 8 1340, 58 1340" fill="none" stroke="#44cf6e" stroke-width="2" class="canvas-edge" data-edge-id="03f90df77791ec75"  marker-end="url(#arrow-44cf6e)" />
+<path d="M -20 1319 C -20 1382.2332191178023, -5.233219117802314 1456.5, 58 1456.5" fill="none" stroke="#44cf6e" stroke-width="2" class="canvas-edge" data-edge-id="df1ab9b59a5c2b27"  marker-end="url(#arrow-44cf6e)" />
+<path d="M -20 1319 C -20 1432.569714272776, -55.56971427277608 1592, 58 1592" fill="none" stroke="#44cf6e" stroke-width="2" class="canvas-edge" data-edge-id="050ca6e66f57b4c8"  marker-end="url(#arrow-44cf6e)" />
+<path d="M 100 510 C 159.8588339345163 510, 142.1411660654837 400.5, 202 400.5" fill="none" stroke="#e9973f" stroke-width="2" class="canvas-edge" data-edge-id="83627e27bd4e2dce"  marker-end="url(#arrow-e9973f)" />
+<path d="M 800 400.5 C 850 400.5, 830 483, 880 483" fill="none" stroke="#e9973f" stroke-width="2" class="canvas-edge" data-edge-id="236ff6dd502bc127"  marker-end="url(#arrow-e9973f)" />
+<path d="M 100 510 C 150 510, 152 541.5, 202 541.5" fill="none" stroke="#e9973f" stroke-width="2" class="canvas-edge" data-edge-id="0a83ec46c4e99e56"  marker-end="url(#arrow-e9973f)" />
+<path d="M -230 400 C -230 510.9414259868693, -249.05857401313068 645, -360 645" fill="none" stroke="#53dfdd" stroke-width="2" class="canvas-edge" data-edge-id="ebebb323660a9df8"  marker-end="url(#arrow-53dfdd)" />
+<path d="M 100 821 C 164.8444292133102 821, 137.1555707866898 695, 202 695" fill="none" stroke="#cfcfcf" stroke-width="2" class="canvas-edge" data-edge-id="0de8b78092e97ea4"  marker-end="url(#arrow-cfcfcf)" />
+<path d="M 100 821 C 150 821, 152 880, 202 880" fill="none" stroke="#cfcfcf" stroke-width="2" class="canvas-edge" data-edge-id="1bcb4e140ff78ee0"  marker-end="url(#arrow-cfcfcf)" />
+<path d="M 100 821 C 356.04999511814094 821, 471.95000488185906 945, 728 945" fill="none" stroke="#cfcfcf" stroke-width="2" class="canvas-edge" data-edge-id="8dd571161d24f859"  marker-end="url(#arrow-cfcfcf)" />
+<path d="M 960 695 C 1010 695, 990 695, 1040 695" fill="none" stroke="#cfcfcf" stroke-width="2" class="canvas-edge" data-edge-id="be4a7e82b6ba3832"  marker-end="url(#arrow-cfcfcf)" />
+<path d="M 100 821 C 383.58420266298333 821, 444.41579733701667 1150, 728 1150" fill="none" stroke="#cfcfcf" stroke-width="2" class="canvas-edge" data-edge-id="681592cac69b982b"  marker-end="url(#arrow-cfcfcf)" />
+<path d="M -230 400 C -230 488.09086218218096, -311.90913781781904 540, -400 540" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="bad1364fb415785c"  marker-end="url(#arrow-fb464c)" />
+<path d="M -548 540 C -600.8 540, -627.2 540, -680 540" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="973c4982308d31b0"  marker-end="url(#arrow-fb464c)" />
+<path d="M -860 540 C -910 540, -850 540, -900 540" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="c40d7d71d69ef760"  marker-end="url(#arrow-fb464c)" />
+<path d="M -770 510 C -770 433.8517235914036, -641 446.1482764085964, -641 370" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="979ddfe2c5f84511"  marker-end="url(#arrow-fb464c)" />
+<path d="M -474 510 C -474 422.8321160059509, -641 457.1678839940491, -641 370" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="bdac000a8d2d1fa3"  marker-end="url(#arrow-fb464c)" />
+<path d="M -641 310 C -641 260, -680 280, -730 280" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="05d8612a60179916"  marker-end="url(#arrow-fb464c)" />
+<path d="M -641 310 C -641 260, -630 280, -580 280" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="c866d8f0d379b9d0"  marker-end="url(#arrow-fb464c)" />
+		</svg>
+		<div class="canvas-node canvas-node-text " data-node-id="090562c541f4bd9d" style="transform: translate(60px, -150px); width: 460px; height: 180px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIFN1Y2Nlc3MKLSBJbmZsaWN0IGRhbWFnZSBlcXVhbCB0byB0aGUgZGlmZmVyZW5jZSBpbiBzdWNjZXNzZXMgKyB3ZWFwb24gbW9kaWZpZXIKLSBhY2hpZXZlIHlvdXIgaW50ZW50IOKAlCBpbmNsdWRpbmcga2lsbGluZywgaWYgdGhhdCB3YXMgb24gdGhlIHRhYmxlLg=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="8ee28bf38fb9112f" style="transform: translate(60px, 30px); width: 470px; height: 200px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEZhaWx1cmUKLSBZb3UgZG9u4oCZdCBhY2hpZXZlIHlvdXIgaW50ZW50LiAKLSBJZiB0aGUgb3Bwb25lbnQgcm9sbGVkIGEgY29tYmF0IHBvb2wsIHN1ZmZlciBkYW1hZ2UgZXF1YWwgdG8gdGhlIGRpZmZlcmVuY2UgaW4gc3VjY2Vzc2VzICsgb3Bwb25lbnTigJlzIHdlYXBvbiBtb2RpZmllci4KLSBPcHBvbmVudCBlc2NhcGVzIGlmIHRoZXkgd2FudCB0by4="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="79ebcda2ae4c5ea6" style="transform: translate(-420px, -90px); width: 380px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgRG93biAmIERpcnR5IENvbWJhdA=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="f528568b0296ee8f" style="transform: translate(-420px, 340px); width: 380px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgRGV0YWlsZWQgRmlnaHQgU2NlbmU="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="2d542502b67809a9" style="transform: translate(-140px, 480px); width: 240px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgVW5hcm1lZCBBdHRhY2s="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="38b4a941bc48f4f2" style="transform: translate(-468px, -49px); width: 460px; height: 110px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="aWYgdGhlIGNvbWJhdCBpdHNlbGYgaXNuJ3QgaW1wb3J0YW50LCB5b3UgY2FuIGZvcnNha2Ugcm9sbGluZyBmb3IgZXZlcnkgcm91bmQgYnkgb25lIHJvbGwgYmFzZWQgb24gaW50ZW50aW9uLiBJZiBwbGF5ZXJzIGhhdmUgZGlmZmVyZW50IGludGVudGlvbnMsIGVhY2ggaGFzIGEgZGlmZmVyZW50IGRpY2UgcG9vbC4="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="419fa10589cc383d" style="transform: translate(-210px, 393px); width: 340px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="YXR0YWNrcyBhcmUgaW5zdGFudCBhY3Rpb25zLCBtZWFuaW5nIHRoZXkgYXJlIGRvZGdlZCAob3Igbm90KSBvbiB0aGUgc3BvdA=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="bb3dd36d0d09d9f6" style="transform: translate(-580px, 555px); width: 340px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="bm8uIG9mIHN1Y2Nlc3NlcyArIHdlYXBvbiBtb2RpZmllcg=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="93e5329cdc3fda55" style="transform: translate(-548px, 510px); width: 148px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgW1tDb3JlL1N5c3RlbXMvVlRSL0RhbWFnZVx8RGFtYWdlXV0="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="891943e776a49f09" style="transform: translate(202px, 483px); width: 598px; height: 117px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEJpdGUKLSBIdW1hbnMgbXVzdCBiZSBpbiBhIEdyYXBwbGUKLSBNb25zdGVycyBtYXkgaGF2ZSBhIGJvbnVzICgrMSB0byArNCk="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="4d54dca6136340d3" style="transform: translate(202px, 342px); width: 598px; height: 117px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEdyYXBwbGUKLSBUbyBlbnRlciBhIEdyYXBwbGUsIEdSQUIgeW91ciBvcHBvbmVudCAoU3RyZW5ndGggKyBCcmF3bCAtIERlZmVuc2UpCi0gSWYgeW91IHN1Y2NlZWQsIHlvdSBhcmUgaW4gYSBHcmFwcGxlLCByb2xsIFN0cmVuZ3RoICsgQnJhd2wsIGNvbnRlc3RlZAotIFN1Y2Nlc3MvRmFpbHVyZSBkZXRlcm1pbmVzIGltbWVkaWF0ZSBvcHRpb25zIHlvdSBjYW4gdGFrZTs="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="94405bac5bb61703" style="transform: translate(-630px, 615px); width: 270px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgRG9kZ2U="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="6a01586b3dc27bfb" style="transform: translate(-797px, 628px); width: 534px; height: 150px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered" style="text-align: right;">
+			<div class="canvas-node-text-content" data-markdown="LSBubyBvdGhlciBBY3Rpb25zCi0gQXR0YWNrcyBiZWNvbWUgY29udGVzdGVkIGluc3RlYWQgb2YgcmVzaXN0ZWQKLSByb2xsIHdpdGggMnggRGVmZW5zZSwgZWFjaCBzdWNjZXNzIGNhbmNlbHMgMSBBdHRhY2tlciBzdWNjZXNzCi0gYXBwbHkgRGVmZW5zZSBwZW5hbHR5IGZvciBtdWx0aXBsZSBhdHRhY2tlcnMgKmJlZm9yZSogZG91Ymxpbmc="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="116c743cf11bc101" style="transform: translate(-140px, 542px); width: 240px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgTWVsZWUgQXR0YWNr"></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="77c90474776d33d4" style="transform: translate(-190px, 1259px); width: 340px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="c2FjcmlmaWNlIHlvdXIgRGVmZW5zZSB1bnRpbCBuZXh0IHR1cm4="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="73c7e15b7c053a90" style="transform: translate(58px, 1300px); width: 670px; height: 80px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIENoYXJnZQpNb3ZlIHVwIHRvIHR3aWNlIHlvdXIgY2hhcmFjdGVy4oCZcyBTcGVlZCBhbmQgbWFrZSBhbiB1bmFybWVkIG9yIG1lbGVlIGF0dGFjay4="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="9f8fd1e0a1355bff" style="transform: translate(58px, 1410px); width: 670px; height: 93px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEFsbC1vdXQgQXR0YWNrCk1ha2UgYW4gdW5hcm1lZCBvciBtZWxlZSBhdHRhY2sgd2l0aCBhIHR3by1kaWUgYm9udXMu"></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="b1793748fb408854" style="transform: translate(58px, 1524px); width: 670px; height: 136px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEFpbQpLZWVwIGFuIG9wcG9uZW50IGluIHlvdXIgc2lnaHRzIHdpdGggYSByYW5nZWQgd2VhcG9uIHRvIGdhaW4gYSBvbmUtZGllIGJvbnVzIHBlciBjb25zZWN1dGl2ZSBBaW0gYWN0aW9uIG9uIHlvdXIgbmV4dCBhdHRhY2sgYWdhaW5zdCB0aGF0IHRhcmdldCwgdG8gYSBtYXhpbXVtIG9mIHRocmVlIGJvbnVzIGRpY2Uu"></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="6457fbbbb0d53a9b" style="transform: translate(-140px, 791px); width: 240px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgUmFuZ2VkIEF0dGFjaw=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="424e619f94f83535" style="transform: translate(880px, 342px); width: 940px; height: 282px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="LSBCcmVhayBGcmVlOiBUaGUgZ3JhcHBsZSBlbmRzLCBhbmQgeW91ciBjaGFyYWN0ZXIgbWF5IHRha2UgYW5vdGhlciBpbnN0YW50IGFjdGlvbiBpbW1lZGlhdGVseS4gCi0gQ29udHJvbCBXZWFwb24KLSBEYW1hZ2U6IFRyZWF0IHRoZSBncmFwcGxlIGFjdGlvbiBhcyBhbiB1bmFybWVkIGF0dGFjaywgaW5mbGljdGluZyBkYW1hZ2UgZXF1YWwgdG8geW91ciByb2xsZWQgc3VjY2Vzc2VzCi0gRGlzYXJtOiBSZW1vdmUgYSB3ZWFwb24gZnJvbSB0aGUgZ3JhcHBsZSBlbnRpcmVseQotIERyb3AgUHJvbmU6IFRocm93IGFsbCBwYXJ0aWNpcGFudHMgdG8gdGhlIGdyb3VuZC4gUmVxdWlyZXMgQnJlYWsgRnJlZSB0byBzdGFuZCBiYWNrIHVwLgotIEhvbGQ6IEltbW9iaWxpemUgYW4gb3Bwb25lbnQuIEJvdGggY2hhcmFjdGVycyBsb3NlIERlZmVuc2UuCi0gUmVzdHJhaW46IFlvdXIgb3Bwb25lbnQgc3VmZmVycyB0aGUgSW1tb2JpbGl6ZWQgVGlsdC4gUmVxdWlyZXMgSG9sZC4KLSBUYWtlIENvdmVyOiBBbnkgcmFuZ2VkIGF0dGFja3MgYWdhaW5zdCB5b3VyIGNoYXJhY3RlciBhdXRvbWF0aWNhbGx5IGhpdCBoZXIgb3Bwb25lbnQuIExhc3RzIHVudGlsIHlvdXIgbmV4dCB0dXJuLg=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="1c312a35da55e47d" style="transform: translate(202px, 615px); width: 758px; height: 160px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEF1dG9tYXRpYwotIFNob3J0IEJ1cnN0OiAzIGJ1bGxldHMgKzEgYm9udXMgdG8gYXR0YWNrIGFjdGlvbi4gCi0gTWVkaXVtIEJ1cnN0OiAxMCBidWxsZXRzLiArMiBib251cyB0byBhdHRhY2sgYWN0aW9uLiBNdWx0aXBsZSBUYXJnZXRzCi0gTG9uZyBCdXJzdDogVXNlcyAyMCBidWxsZXRzLiArMyBib251cyB0byBhdHRhY2sgYWN0aW9uLiBNdWx0aXBsZSBUYXJnZXRzCi0gTXVsdGlwbGUgVGFyZ2V0czog4oCTMSBwZW5hbHR5IHBlciB0YXJnZXQgYWZ0ZXIgdGhlIGZpcnN0LiBSb2xsIGluZGl2aWR1YWxseSBhZ2FpbnN0IGVhY2ggdGFyZ2V0Lg=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="dedb9d1ee7eabc0a" style="transform: translate(1040px, 610px); width: 422px; height: 170px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIENvdmVyaW5nIEZpcmUKKipEZXh0ZXJpdHkgKyBGaXJlYXJtcywgVXNlcyAxMCBCdWxsZXRzKioKKipDaGFyYWN0ZXJzIGluIEFyZWEgb2YgRWZmZWN0OioqIHRha2UgY292ZXIgd2l0aGluIHJhbmdlIG9mIHRoZWlyIFNwZWVkIG9yIGRyb3AgcHJvbmUsIG90aGVyd2lzZSBzdWZmZXIgZGFtYWdl"></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="89316d8b1879ceff" style="transform: translate(-175px, 1220px); width: 270px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgU3BlY2lhbCBNYW5ldXZlcnM="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="2fc4c99ea9838849" style="transform: translate(728px, 805px); width: 560px; height: 280px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIENvbmNlYWxtZW50CklmIHRoZSB0YXJnZXQgb2YgYSByYW5nZWQgYXR0YWNrIGlzIG9ic2N1cmVkLCB0aGV5IGFyZSBjb25jZWFsZWQuIEFwcGxpZXMgYSBwZW5hbHR5IHRvIHRoZSBzaG9vdGVy4oCZcyBkaWNlIHBvb2wuCi0gQmFyZWx5OiAtMQotIFBhcnRpYWxseTogLTIKLSBTdWJzdGFudGlhbGx5OiAtMwotIFNob290aW5nIGZyb20gQ29uY2VhbG1lbnQ6IC0xIHRvIC0yIHwgaWYgeW91IGNob29zZSB0byBpZ25vcmUgaXQsIHlvdSBsb3NlIHlvdXIgb3duIGNvbmNlYWxtZW50IHVudGlsIG5leHQgdHVybg=="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="b97f7a698c436604" style="transform: translate(728px, 1050px); width: 598px; height: 200px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIENvdmVyCklmIGEgdGFyZ2V04oCZcyBlbnRpcmVseSBoaWRkZW4gYnkgYSBzdWJzdGFudGlhbCBvYmplY3QsIHRoZXkgaGF2ZSBmb3VuZCBjb3Zlci4KLSBUb3VnaCAtIFtbQ29yZS9TeXN0ZW1zL0hUVi9EdXJhYmlsaXR5XHxEdXJhYmlsaXR5XV0gPiBXZWFwb24gTW9kaWZpZXIsIGNhbid0IHBlbmV0cmF0ZQotIE90aGVyd2lzZSwgRGFtYWdlIFJvbGwgLSBEdXJhYmlsaXR5LCBib3RoIG9iamVjdCBhbmQgdGFyZ2V0IHRha2UgZGFtYWdl"></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="96f8a2601eb9b8f7" style="transform: translate(202px, 821px); width: 243px; height: 118px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIFJhbmdlCi0gTWVkaXVtIFJhbmdlOiAtMQotIExvbmcgUmFuZ2U6IC0y"></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="0ba9a6f716fae0d4" style="transform: translate(-678px, 791px); width: 260px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgU3BlY2lmaWVkIFRhcmdldHM="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="dcafaa74f4cd1484" style="transform: translate(-940px, 821px); width: 677px; height: 190px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered" style="text-align: center;">
+			<div class="canvas-node-text-content" data-markdown="LSBBcm0gKOKAkzIpOiBJZiBkYW1hZ2UgZXhjZWVkcyB2aWN0aW3igJlzIFN0YW1pbmEsIGluZmxpY3RzIEFybSBXcmFjayBUaWx0LiAKLSBMZWcgKOKAkzIpOiBJZiBkYW1hZ2UgZXhjZWVkcyB2aWN0aW3igJlzIFN0YW1pbmEsIGluZmxpY3RzIExlZyBXcmFjayBUaWx0LiAKLSBIZWFkICjigJMzKTogSWYgZGFtYWdlIGVxdWFscyBvciBleGNlZWRzIHZpY3RpbeKAmXMgU2l6ZSwgaW5mbGljdHMgU3R1bm5lZCBUaWx0LgotIEhlYXJ0ICjigJMzKTogSWYgZGFtYWdlIGVxdWFscyBvciBleGNlZWRzIDUsIHRoZSBhdHRhY2sgcGllcmNlcyB0aGUgdmljdGlt4oCZcyBoZWFydC4KLSBIYW5kICjigJM0KTogSWYgdGhlIGF0dGFjayBkZWFscyBhbnkgZGFtYWdlLCBpbmZsaWN0cyBBcm0gV3JhY2sgVGlsdC4KLSBFeWUgKOKAkzUpOiBJZiB0aGUgYXR0YWNrIGRlYWxzIGFueSBkYW1hZ2UsIGluZmxpY3RzIEJsaW5kZWQgVGlsdC4="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="583a881cc12b6cda" style="transform: translate(-860px, 510px); width: 180px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMgQXJtb3I="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="2a9453449b5875f5" style="transform: translate(-1380px, 434px); width: 480px; height: 212px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEJhbGxpc3RpYwplYWNoIHBvaW50IHR1cm5zIGxldGhhbCAoZnJvbSBmaXJlYXJtcykgaW50byBiYXNoaW5nLCAxOjEKIyMjIEdlbmVyYWwKZWFjaCBwb2ludCByZWR1Y2VzIGluY29taW5nIGRhbWFnZSBieSBvbmUgcG9pbnQsIHN0YXJ0aW5nIGZyb20gbW9zdCBzZXZlcmU="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="09fbb9f883bfb44b" style="transform: translate(-752px, 310px); width: 222px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="IyMjIEFybW9yIFBpZXJjaW5n"></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="05e3e95639e04352" style="transform: translate(-990px, 250px); width: 260px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="aWYgYXR0YWNraW5nIHNvbWVvbmUgd2VhcmluZyBhcm1vciwgc3Vic3RyYWN0IGZyb20gYXJtb3I="></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="48c223cb973a544d" style="transform: translate(-580px, 250px); width: 260px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown="aWYgYXR0YWNraW5nIG9iamVjdC9jb3Zlciwgc3Vic3RyYWN0IGZyb20gW1tDb3JlL1N5c3RlbXMvSFRWL0R1cmFiaWxpdHlcfER1cmFiaWxpdHldXQ=="></div>
+		</div>
+	</div>
+</div>
+	</div>
+</div>
