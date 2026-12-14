@@ -112,7 +112,11 @@
     }
 
     function openScale() {
-      return Math.max(fitWidthScale(), MIN_SCALE);
+      // Fit-to-width on a phone would open below the core viewer's 0.3 text
+      // threshold, which hides every node label, so narrow screens open at a
+      // readable zoom instead and pan.
+      var floor = window.innerWidth < 700 ? Math.max(MIN_SCALE, 0.5) : MIN_SCALE;
+      return Math.max(fitWidthScale(), floor);
     }
 
     var userMoved = false;
