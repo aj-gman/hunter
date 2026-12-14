@@ -101,8 +101,9 @@ describe("Armor types", () => {
     expect(sheet).toMatch(/\['Plate', '2\/4', 3, -2, -3\]/);
     expect(sheet).not.toMatch(/Availability/);
     expect(sheet).not.toMatch(/Coverage/);
-    expect(sheet).toMatch(/armorCell\('Rating', 'general \/ ballistic'\)/);
-    expect(sheet).toMatch(/armorCell\('Strength', 'minimum required'\)/);
+    expect(sheet).toMatch(/'Rating', aRating, 'Rating: general \/ ballistic'/);
+    expect(sheet).toMatch(/'Strength', aStr, 'Minimum Strength required'/);
+    expect(sheet).toMatch(/Rating is general \/ ballistic\. Strength is the minimum required\./);
   });
   it("applies the Defense and Speed penalties to the derived values", () => {
     expect(sheet).toMatch(/defense: Math\.min\(a\.Dexterity, a\.Wits\) \+ sk\.Athletics\.dots \+ \(ar \? ar\[3\] : 0\)/);
