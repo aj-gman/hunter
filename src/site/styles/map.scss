@@ -23,11 +23,21 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .pin-form { display: flex; flex-direction: column; gap: 6px; min-width: 200px; }
 .pin-form input, .pin-form textarea { font: inherit; padding: 4px; background: #111; color: #e8e0d0; border: 1px solid #555; }
 .edit-help { flex-basis: 100%; font-size: 12px; color: #b9b19f; }
+/* editor popups: the form uses the popup's width instead of a cramped column, and the controls wrap on narrow screens */
+.edit-popup .leaflet-popup-content { margin: 12px 14px; }
+.edit-popup .pin-form input:not([type=color]), .edit-popup .pin-form textarea, .edit-popup .pin-form select { width: 100%; box-sizing: border-box; }
+.edit-popup .pin-form input[type=color] { width: 44px; flex: 0 0 auto; padding: 0; }
+.edit-popup .pin-form label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.edit-popup .pin-form label input[type=number] { flex: 1 1 90px; width: auto; }
+.edit-popup .pin-form label input[type=range] { flex: 1 1 120px; width: auto; }
+.edit-popup .pin-form .swatches { flex-wrap: wrap; }
+.edit-popup .opacity-value { margin-left: auto; color: #b9b19f; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   #edit-bar { left: 52px; right: 6px; top: 6px; gap: 4px; padding: 4px; font-size: 11px; }
   #edit-bar button { padding: 5px 7px; }
   .edit-help { font-size: 10px; }
   .leaflet-popup-content { margin: 10px; }
+  .edit-popup .leaflet-popup-content { margin: 8px 10px; }
 }
 .vertex { background: #e8e0d0; border: 2px solid #232323; border-radius: 50%; box-sizing: border-box; cursor: move; }
 .vertex.mid { background: rgba(232,224,208,.45); border-width: 1px; cursor: copy; }
