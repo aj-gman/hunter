@@ -14,6 +14,7 @@
   var ASPIRATIONS_URL = SITE + '/rules/character-features/aspirations/';
   var CONDITIONS_URL = SITE + '/rules/character-features/conditions/';
   var TRADEMARKS_URL = SITE + '/rules/character-features/trademarks/';
+  var DURABILITY_URL = SITE + '/rules/durability/';
   var HEADER_LINKS = { compact: '/lore/organizations/compacts/compact/' };
   var CHRONICLE = { title: 'NO GODS, NO MASTERS', url: '/rome/no-gods-no-masters/' };
   // The campaign's cell and conspiracy are the same for every character, so they are fixed values shown
@@ -30,6 +31,16 @@
   var ENDOW_N = 12, WEAPON_N = 5, EQUIP_N = 6, SAFE_N = 4;
   var EXP_MERITS = ['Allies', 'Mentor', 'Alternate Identity', 'Resources', 'Contacts', 'Status', 'Fame', 'Other'];
   var DESC = [['age', 'Age'], ['dob', 'Date of Birth'], ['hair', 'Hair'], ['eyes', 'Eyes'], ['race', 'Race'], ['nationality', 'Nationality'], ['height', 'Height'], ['weight', 'Weight'], ['sex', 'Sex']];
+  // One flat armor list: type, rating (general/ballistic: the number before the slash is general,
+  // the one after is ballistic), minimum Strength, then the Defense and Speed penalties it applies.
+  var ARMOR = [
+    ['Reinforced clothing', '0/1', 1, 0, 0],
+    ['Kevlar vest', '3/1', 1, 0, 0],
+    ['Flak jacket', '4/2', 1, -1, 0],
+    ['Full riot gear', '5/3', 2, -2, -1],
+    ['Leather (hard)', '0/2', 2, -1, 0],
+    ['Chainmail', '1/3', 3, -2, -2],
+    ['Plate', '2/4', 3, -2, -3]];
 
   var state = {};
   function blank() {
@@ -45,6 +56,8 @@
   }
   function fill(arr, n, v) { for (var i = 0; i < n; i++) arr.push(typeof v === 'function' ? v() : v); }
   function num(v, lo, hi) { v = parseInt(v, 10); if (isNaN(v)) v = lo; return Math.max(lo, Math.min(hi, v)); }
+  // A whole number or null: equipment Structure adds two typed fields, so a blank or wordy field means no value.
+  function numOrNull(v) { var n = parseInt(v, 10); return isNaN(n) ? null : n; }
 
   // Merge a loaded object onto a blank sheet so missing fields never break rendering.
   function validate(d) {
@@ -92,7 +105,7 @@
     Object.keys(d.expandedMerits || {}).forEach(function (k) { var t = str(d.expandedMerits[k]); if (t) ords.push({ name: k.replace(/Merit/g, 'Trademark'), dots: 1, desc: t }); });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
-    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '', cost: '' }], ['equipment', { name: '', durability: '', structure: '', size: '', cost: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', notes: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(function (x) {
@@ -101,6 +114,9 @@
         return o;
       }).filter(function (o) { return Object.keys(o).some(function (f) { return o[f] !== '' && o[f] !== 0; }); });
     });
+    // Older weapon saves carry no type: range and clip filled with anything but "N/A" means ranged.
+    var plain = function (v) { var t = str(v).trim(); return t === '' || /^n\/?a$/i.test(t); };
+    s.weapons.forEach(function (w) { if (w.type !== 'ranged' && w.type !== 'melee') w.type = plain(w.range) && plain(w.clip) ? 'melee' : 'ranged'; });
     // Tactics: variable length, empty placeholder rows from old fixed-row saves dropped.
     if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
       return { name: str(x && x.name), pool: str(x && x.pool), desc: str(x && x.desc) };
@@ -126,7 +142,7 @@
     Object.keys(d.stats || {}).forEach(function (k) { s.stats[k] = str(d.stats[k]); });
     if (s.stats.experience !== '') s.stats.experience = String(num(s.stats.experience, 0, 99));
     s.beats = num(d.beats, 0, 5); s.defenseAttacked = num(d.defenseAttacked, 0, 99);
-    Object.keys(d.armor || {}).forEach(function (k) { s.armor[k] = str(d.armor[k]); });
+    s.armor = { type: str((d.armor || {}).type), desc: str((d.armor || {}).desc) };
     Object.keys(d.description || {}).forEach(function (k) { s.description[k] = str(d.description[k]); });
     s.portrait = typeof d.portrait === 'string' && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]*$/.test(d.portrait) && d.portrait.length <= 666000 ? d.portrait : '';
     s.descText = str(d.descText); s.personality = str(d.personality);
@@ -166,6 +182,14 @@
   function sec(title, kids, cls) { var s = el('section', { class: 'sec ' + (cls || '') }, [el('h2', { text: title })]); kids.forEach(function (k) { s.appendChild(k); }); return s; }
   function text(get, set, attrs) { var i = el('input', Object.assign({ type: 'text', autocomplete: 'off' }, attrs || {})); i.value = get() || ''; i.addEventListener('input', function () { set(i.value); changed(); }); return i; }
   function area(get, set, attrs) { var i = el('textarea', attrs || {}); i.value = get() || ''; i.addEventListener('input', function () { set(i.value); changed(); }); return i; }
+  // A notes box that starts a few lines tall and grows to fit what is typed, so a long note never sits
+  // behind a scrollbar inside a two-line box.
+  function growArea(i) {
+    function fit() { i.style.height = 'auto'; i.style.height = i.scrollHeight + 2 + 'px'; }
+    i.addEventListener('input', fit);
+    requestAnimationFrame(fit);
+    return i;
+  }
   // A group of single-line rows merged into one multiline block; stored as one array entry per line.
   function lines(get, set, attrs) {
     var i = el('textarea', attrs || {});
@@ -257,12 +281,18 @@
   function field(label, input) { var l = el('label', { class: 'f' }); l.appendChild(document.createTextNode(label)); l.appendChild(input); return l; }
 
   // ---------- derived values ----------
+  function armorRow(name) { for (var i = 0; i < ARMOR.length; i++) if (ARMOR[i][0] === name) return ARMOR[i]; return null; }
+  // The armor's Strength penalty: one die off Brawl and Weaponry while the character is below its minimum.
+  function armorStrengthShort() { var ar = armorRow(state.armor && state.armor.type); return ar && state.attributes.Strength < ar[2] ? 1 : 0; }
   function derived() {
     var a = state.attributes, sk = state.skills, size = num(state.stats.size, 1, 20) || 5;
     if (!state.stats.size) size = 5;
+    var ar = armorRow(state.armor && state.armor.type);
     return {
       size: size, health: a.Stamina + size, willpower: a.Resolve + a.Composure,
-      defense: Math.min(a.Dexterity, a.Wits) + sk.Athletics.dots, init: a.Dexterity + a.Composure, speed: a.Strength + a.Dexterity + 5
+      defense: Math.min(a.Dexterity, a.Wits) + sk.Athletics.dots, init: a.Dexterity + a.Composure, speed: a.Strength + a.Dexterity + 5,
+      // The armor penalty is shown beside Defense and Speed, not taken off the displayed values.
+      armorDefense: ar ? ar[3] : 0, armorSpeed: ar ? ar[4] : 0
     };
   }
   var refreshers = [];
@@ -276,6 +306,8 @@
     var vals = {}, d = derived();
     Object.keys(state.attributes).forEach(function (k) { vals[k.toLowerCase()] = state.attributes[k]; });
     SKILLS.forEach(function (g) { var pen = parseInt(g[1].match(/-(\d+)/)[1], 10); g[2].forEach(function (k) { var n = state.skills[k] ? state.skills[k].dots : 0; vals[k.toLowerCase()] = n > 0 ? n : -pen; }); });
+    // Armor above the character's Strength takes a die from Brawl and Weaponry pools.
+    if (armorStrengthShort()) { vals.brawl -= 1; vals.weaponry -= 1; }
     vals.willpower = d.willpower; vals.defense = d.defense; vals.initiative = d.init; vals['initiative mod'] = d.init; vals.speed = d.speed; vals.size = d.size; vals.health = d.health; vals.integrity = state.integrity.value;
     var parts = t.split(/([+-])/), sign = 1, total = 0, seen = false, expectTerm = true;
     for (var i = 0; i < parts.length; i++) {
@@ -595,6 +627,22 @@
     var hdrSec = sec('Hunter: The Vigil', [el('div', { class: 'hdrtop' }, [el('div', { class: 'hdrwrap' }, [hdr])])]);
     hdrSec.classList.add('hdrsec'); portraitNote(hdrSec);
 
+    // Armor penalties are applied automatically and marked beside the stat they hit: a small
+    // superscript with the amount, in red. Clicking it (or pressing Enter on it) opens the armor.
+    function penMark(kind) {
+      var a = el('a', { class: 'penmark', href: '#armor', title: 'Armor penalty applied here, go to the armor', 'aria-label': 'Armor penalty applied to ' + kind + ', go to the armor' });
+      a.addEventListener('click', function (e) { e.preventDefault(); showArmor(); });
+      return a;
+    }
+    function showArmor() {
+      showPage(1);
+      var t = document.getElementById('armor');
+      if (!t) return;
+      t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      t.classList.add('flash');
+      setTimeout(function () { t.classList.remove('flash'); }, 1400);
+    }
+
     // attributes with their skills right under them, one column per category
     var attr = el('div', { class: 'attr' });
     for (var c = 0; c < 3; c++) (function (c) {
@@ -602,7 +650,14 @@
       var ag = ATTRS[c], sg = SKILLS[c];
       col.appendChild(el('h3', { text: ag[0] }));
       ag[1].forEach(function (name) {
-        col.appendChild(el('div', { class: 'row' }, [el('span', { class: 'nm', text: name }), dots(5, function () { return state.attributes[name]; }, function (v) { state.attributes[name] = Math.max(1, v); refresh(); }, name)]));
+        var row = el('div', { class: 'row' }, [el('span', { class: 'nm', text: name }), dots(5, function () { return state.attributes[name]; }, function (v) { state.attributes[name] = Math.max(1, v); refresh(); }, name)]);
+        if (name === 'Strength') {
+          // Below the armor's minimum Strength, Brawl and Weaponry pools drop by one.
+          var penStr = penMark('Strength');
+          row.appendChild(penStr);
+          refreshers.push(function () { var n = armorStrengthShort(); penStr.textContent = n ? '-' + n : ''; penStr.hidden = !n; });
+        }
+        col.appendChild(row);
       });
       var unsk = el('h3', { text: sg[0] + ' Skills' });
       // unskilled penalty (3 mental, 1 physical, 1 social): shown per skill, only while the skill has no dots
@@ -825,21 +880,29 @@
     // derived stats: Speed, Defense and Initiative Mod are shown as their auto values; Size, Armor stay fillable
     var der = el('div', { class: 'derived' });
     var autos = {};
-    function autoField(label, key) { var v = el('span', { class: 'autoval' }); der.appendChild(field(label, v)); autos[key] = v; }
+    function autoField(label, key, pen) { var v = el('span', { class: 'autoval' }); der.appendChild(field(label, pen ? el('span', { class: 'valpair' }, [v, pen]) : v)); autos[key] = v; }
     var sizeLab = field('Size', text(function () { return state.stats.size; }, function (v) { state.stats.size = v; refresh(); }, {}));
     var sizeAuto = el('span', { class: 'auto' }); sizeLab.appendChild(sizeAuto); der.appendChild(sizeLab);
     der.appendChild(field('Armor', text(function () { return state.stats.armor; }, function (v) { state.stats.armor = v; }, {})));
-    autoField('Speed', 'speed');
+    var penSpeed = penMark('Speed');
+    autoField('Speed', 'speed', penSpeed);
     autoField('Initiative Mod', 'init');
     // Defense: X / Y. Y is the auto value; X is the current defense after being attacked (typeable, never above Y).
     var defMax = el('span', { class: 'autoval' });
     var defNow = el('input', { type: 'number', min: 0, max: 99, 'aria-label': 'Current defense after being attacked' });
-    var defLab = field('Defense', el('span', { class: 'defpair' }, [defNow, el('span', { class: 'slash', text: '/' }), defMax])); defLab.classList.add('def'); autos.defense = defMax;
+    var penDef = penMark('Defense');
+    var defLab = field('Defense', el('span', { class: 'defpair' }, [defNow, el('span', { class: 'slash', text: '/' }), defMax, penDef])); defLab.classList.add('def'); autos.defense = defMax;
     function setDef(v) { var d = derived(); state.defenseAttacked = num(d.defense - num(v, 0, d.defense), 0, 99); refresh(); changed(); }
     defNow.addEventListener('change', function () { setDef(defNow.value); });
     defLab.appendChild(el('div', { class: 'defnote', text: 'current defense after being attacked' }));
     der.appendChild(defLab);
-    refreshers.push(function () { var d = derived(); sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = d.defense; defNow.value = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init; });
+    refreshers.push(function () {
+      var d = derived();
+      sizeAuto.textContent = 'adult human: 5'; autos.speed.textContent = d.speed; autos.defense.textContent = d.defense;
+      defNow.value = Math.max(0, d.defense - state.defenseAttacked); autos.init.textContent = d.init;
+      penSpeed.textContent = d.armorSpeed ? String(d.armorSpeed) : ''; penSpeed.hidden = !d.armorSpeed;
+      penDef.textContent = d.armorDefense ? String(d.armorDefense) : ''; penDef.hidden = !d.armorDefense;
+    });
     right.appendChild(el('div', { class: 'condtop' }, [der]));
     // integrity
     right.appendChild(el('h3', { text: 'Integrity' }));
@@ -922,11 +985,32 @@
     root.appendChild(el('div', { class: 'twocol et' }, [endowSec, collapsible(tacSec)]));
 
     // combat
-    function table(cols, rows, keys, label, cls) {
+    // opts.auto[key] makes a column computed instead of typed: it shows the returned value, never stores one.
+    // opts.link[key] makes that column's label a link to the page that explains it.
+    function table(cols, rows, keys, label, cls, opts) {
+      opts = opts || {};
+      var live = [];
+      function paintAuto() { live.forEach(function (x) { x.v.textContent = opts.auto[x.k](x.row); }); }
+      // The first field takes the whole card; the rest pair up two to a line, so an odd count
+      // gives its last field the full width instead of leaving an empty half beside it.
+      var wide = {};
+      if (keys.length > 1 && (keys.length - 1) % 2 === 1) wide[keys[keys.length - 1]] = true;
       var t = el('table', { class: 't' + (cls ? ' ' + cls : '') }); t.appendChild(el('thead', {}, [el('tr', {}, cols.map(function (c) { return el('th', { text: c }); }).concat([el('th', {})]))]));
       var tb = el('tbody');
       function addTr(r) {
-        var tr = el('tr', {}, keys.map(function (k, ci) { return el('td', { 'data-label': cols[ci] }, [text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] }) ]); }));
+        var tr = el('tr', {}, keys.map(function (k, ci) {
+          var td = el('td', { 'data-label': cols[ci], class: (ci === 0 || wide[k] || (opts.wide && opts.wide[k])) ? 'wide' : '' });
+          if (opts.auto && opts.auto[k]) { var v = el('span', { class: 'autoval' }); live.push({ v: v, row: r, k: k }); td.appendChild(v); return td; }
+          if (opts.link && opts.link[k]) { td.removeAttribute('data-label'); td.appendChild(el('span', { class: 'clbl' }, [el('a', { href: opts.link[k], text: cols[ci] })])); }
+          if (opts.area && opts.area[k]) {
+            td.appendChild(growArea(area(function () { return r[k]; }, function (v) { r[k] = v; }, { rows: opts.area[k].rows || 2, 'aria-label': cols[ci] })));
+            return td;
+          }
+          var inp = text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] });
+          if (opts.auto) inp.addEventListener('input', paintAuto);
+          td.appendChild(inp);
+          return td;
+        }));
         var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove ' + label + ' row' });
         rm.addEventListener('click', function () { var i = rows.indexOf(r); if (i >= 0) rows.splice(i, 1); tr.remove(); changed(); });
         tr.appendChild(el('td', {}, [rm])); tb.appendChild(tr);
@@ -934,16 +1018,138 @@
       rows.forEach(addTr);
       t.appendChild(tb);
       var add = el('button', { type: 'button', class: 'btn small addrow', text: '+ ' + label });
-      add.addEventListener('click', function () { var r = {}; keys.forEach(function (k) { r[k] = ''; }); rows.push(r); addTr(r); changed(); });
+      add.addEventListener('click', function () { var r = {}; keys.forEach(function (k) { if (!(opts.auto && opts.auto[k])) r[k] = ''; }); rows.push(r); addTr(r); changed(); });
+      if (opts.auto) { paintAuto(); refreshers.push(paintAuto); }
       return el('div', { class: 'tbl-wrap' }, [t, add]);
     }
-    var armor = el('div', { class: 'grid g2' });
-    ['rating', 'strength', 'defense', 'speed'].forEach(function (k) { armor.appendChild(field(k.charAt(0).toUpperCase() + k.slice(1), text(function () { return state.armor[k]; }, function (v) { state.armor[k] = v; }))); });
-    var armorWrap = el('div', {}, [el('h3', { text: 'Armor' }), armor, field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }))]);
+    // Armor: one flat type list. Picking a type fills in its rating (general/ballistic) and minimum
+    // Strength; its Defense and Speed penalties are marked beside those stats rather than subtracted.
+    var armorSel = el('select', { class: 'armorsel', 'aria-label': 'Armor type' });
+    [['', 'No armor']].concat(ARMOR.map(function (r) { return [r[0], r[0]]; })).forEach(function (o) {
+      var op = el('option', { value: o[0], text: o[1] }); if (o[0] === state.armor.type) op.selected = true; armorSel.appendChild(op);
+    });
+    armorSel.addEventListener('change', function () { state.armor.type = armorSel.value; refresh(); changed(); });
+    // Everything the type decides is shown as one compact line of derived values, so the module keeps
+    // only the choice and the player's own note.
+    var armorLine = el('div', { class: 'armorline' });
+    var aRating = el('b'), aStr = el('b'), aDef = el('b'), aSpd = el('b');
+    [['Rating', aRating, 'Rating: general / ballistic'], ['Strength', aStr, 'Minimum Strength required'], ['Defense', aDef, 'Defense penalty'], ['Speed', aSpd, 'Speed penalty']].forEach(function (p) {
+      armorLine.appendChild(el('span', { title: p[2] }, [document.createTextNode(p[0]), p[1]]));
+    });
+    refreshers.push(function () {
+      var r = armorRow(state.armor.type);
+      aRating.textContent = r ? r[1] : '';
+      aStr.textContent = r ? String(r[2]) : '';
+      aDef.textContent = r ? String(r[3]) : '';
+      aSpd.textContent = r ? String(r[4]) : '';
+    });
+    var armorWrap = el('div', { id: 'armor' }, [el('h3', { text: 'Armor' }), field('Type', armorSel), armorLine, el('div', { class: 'hint armornote', text: 'Rating is general / ballistic. Strength is the minimum required.' }), field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }, { rows: 2 }))]);
     // Gear: Weapon, Armor and Equipment as three side-by-side columns (rows become small cards so every column is kept)
-    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength', 'Cost'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength', 'cost'], 'Weapon', 'cards')]);
+    // Damage reads as +N: the plus is shown, never stored.
+    function plusInput(get, set) {
+      var i = el('input', { type: 'text', autocomplete: 'off', 'aria-label': 'Damage' });
+      function show() { var v = String(get() || '').replace(/^\s*\+/, '').trim(); i.value = v === '' ? '' : '+' + v; }
+      show();
+      i.addEventListener('input', function () { set(i.value.replace(/^\s*\+/, '').trim()); changed(); });
+      i.addEventListener('blur', show);
+      return i;
+    }
+    // Size carries the concealability note on a "?" beside it.
+    function sizeQuestion() {
+      var note = '1: concealable in anything. 2: concealable in a long coat. 3 or more: not concealable.';
+      return el('span', { class: 'qmark', role: 'note', tabindex: '0', title: note, 'aria-label': 'Size. ' + note, text: '?' });
+    }
+    // A weapon card, as sketched: name with its ranged/melee type; then Range (in yards/metres), Clip,
+    // the Current readout and the reset button on one line; then Damage, Size and Strength with the four
+    // fire buttons beside them (single over short burst, medium burst over long burst); then a notes box.
+    function weaponRow(r) {
+      var tr = el('tr');
+      function lab(t) { return el('span', { class: 'clbl', text: t }); }
+      function wide(kids) { return el('td', { class: 'wide', 'data-label': '' }, kids); }
+      function field2(label, control) { return el('label', { class: 'wf' }, [lab(label), control]); }
+      var typeSel = el('select', { class: 'wtype', 'aria-label': 'Weapon type' });
+      [['melee', 'Melee'], ['ranged', 'Ranged']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === r.type) op.selected = true; typeSel.appendChild(op); });
+      var nameInp = text(function () { return r.name; }, function (v) { r.name = v; }, { 'aria-label': 'Weapon/Attack' });
+      tr.appendChild(wide([el('div', { class: 'wpair' }, [
+        field2('Weapon/Attack', nameInp),
+        field2('Type', typeSel)])]));
+      var stats = el('div', { class: 'w3' }, [
+        field2('Damage', plusInput(function () { return r.damage; }, function (v) { r.damage = v; })),
+        el('label', { class: 'wf' }, [lab('Size'), el('div', { class: 'wsize' }, [text(function () { return r.size; }, function (v) { r.size = v; }, { 'aria-label': 'Size' }), sizeQuestion()])]),
+        field2('Strength', text(function () { return r.strength; }, function (v) { r.strength = v; }, { 'aria-label': 'Strength' }))]);
+      if (r.type === 'ranged') {
+        // Ammo lives with the weapon and is saved with the character, so a reload mid-session survives a
+        // save and a reload of the page. The full clip is the first number in the Clip field ("17+1" -> 17).
+        var maxAmmo = function () { var n = parseInt(String(r.clip || ''), 10); return isNaN(n) || n < 0 ? 0 : n; };
+        var ammoNow = function () { var n = parseInt(r.ammo, 10); return isNaN(n) ? maxAmmo() : Math.max(0, n); };
+        var cur = el('button', { type: 'button', class: 'btn small wcur', 'aria-live': 'polite', title: 'Rounds left: click to set' });
+        var refill = el('button', { type: 'button', class: 'btn small wref', text: '\u21bb', 'aria-label': 'Reset the clip to full', title: 'Reset to the full clip' });
+        function paintAmmo() {
+          var n = ammoNow(), out = n <= 0;
+          cur.textContent = out ? 'RELOAD' : 'Current ' + n;
+          cur.classList.toggle('empty', out);
+          cur.setAttribute('aria-label', out ? 'Out of ammo, reload. Click to set the rounds' : 'Current ammo ' + n + '. Click to set the rounds');
+        }
+        function setAmmo(n) { r.ammo = String(Math.max(0, n)); paintAmmo(); changed(); }
+        cur.addEventListener('click', function () {
+          var v = window.prompt('Rounds left in ' + (r.name || 'this weapon'), String(ammoNow()));
+          if (v === null) return;
+          var n = parseInt(v, 10);
+          if (!isNaN(n)) setAmmo(n);
+        });
+        refill.addEventListener('click', function () { setAmmo(maxAmmo()); });
+        var clipInp = text(function () { return r.clip; }, function (v) { r.clip = v; }, { 'aria-label': 'Clip' });
+        clipInp.addEventListener('input', paintAmmo);
+        paintAmmo();
+        tr.appendChild(wide([el('div', { class: 'wtop' }, [
+          el('label', { class: 'wf' }, [el('span', { class: 'clbl' }, [document.createTextNode('Range'), el('span', { class: 'unit', text: 'yards / meters' })]),
+            text(function () { return r.range; }, function (v) { r.range = v; }, { 'aria-label': 'Range, yards / meters' })]),
+          field2('Clip', clipInp),
+          el('div', { class: 'wammo-b' }, [cur]),
+          el('div', { class: 'wammo-b' }, [refill])])]));
+        var fireBlock = el('div', { class: 'wfireblock' });
+        [['Single fire', 1], ['Short burst', 3], ['Medium burst', 10], ['Long burst', 20]].forEach(function (b) {
+          var fire = el('button', { type: 'button', class: 'btn small wfire', text: b[0], title: 'Fire: ' + b[1] + ' round' + (b[1] > 1 ? 's' : '') });
+          fire.addEventListener('click', function () { setAmmo(ammoNow() - b[1]); });
+          fireBlock.appendChild(fire);
+        });
+        tr.appendChild(wide([el('div', { class: 'wrow2' }, [stats, fireBlock])]));
+      } else {
+        tr.appendChild(wide([stats]));
+      }
+      tr.appendChild(wide([field2('Notes', area(function () { return r.notes; }, function (v) { r.notes = v; }, { rows: 2, 'aria-label': 'Weapon notes' }))]));
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove Weapon row' });
+      rm.addEventListener('click', function () { var i = state.weapons.indexOf(r); if (i >= 0) state.weapons.splice(i, 1); tr.remove(); changed(); });
+      tr.appendChild(el('td', {}, [rm]));
+      typeSel.addEventListener('change', function () { r.type = typeSel.value; tr.replaceWith(weaponRow(r)); changed(); });
+      return tr;
+    }
+    function weaponTable() {
+      var t = el('table', { class: 't cards' }), tb = el('tbody');
+      state.weapons.forEach(function (r) { tb.appendChild(weaponRow(r)); });
+      t.appendChild(tb);
+      var add = el('button', { type: 'button', class: 'btn small addrow', text: '+ Weapon' });
+      add.addEventListener('click', function () {
+        var r = { name: '', type: 'melee', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', notes: '' };
+        state.weapons.push(r); tb.appendChild(weaponRow(r)); changed();
+      });
+      return el('div', { class: 'tbl-wrap' }, [t, add]);
+    }
+    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), weaponTable()]);
     armorWrap.className = 'gcol';
-    var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), table(['Name', 'Durability', 'Structure', 'Size', 'Cost', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'cost', 'notes'], 'Item', 'cards')]);
+    // Equipment cards are packed tighter than the weapon ones: the module carries six short items and
+    // reads as a list, so each card keeps one label over one value with no spare padding between them.
+    // Durability and Size sit side by side because Structure is worked out from the two of them; Structure
+    // comes after them and Notes runs the full width as a box that grows with what is typed.
+    var eqTable = table(['Name', 'Durability', 'Size', 'Structure', 'Notes'], state.equipment, ['name', 'durability', 'size', 'structure', 'notes'], 'Item', 'cards eqcards', {
+      link: { durability: DURABILITY_URL },
+      // Structure is not typed: an object's Structure is its Size plus its Durability.
+      auto: { structure: function (r) { var sz = numOrNull(r.size), du = numOrNull(r.durability); return sz === null || du === null ? '' : String(sz + du); } },
+      wide: { notes: true },
+      area: { notes: { rows: 3 } }
+    });
+    eqTable.className = 'tbl-wrap eqwrap';
+    var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), eqTable]);
     root.appendChild(sec('Gear', [el('div', { class: 'gear3' }, [wcol, armorWrap, ecol])]));
     // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, notes; page 3 = description, personality, history; page 4 = safehouse
     // page 1 ends after the Trademarks block (the stat formula line lives inside the Condition section now)

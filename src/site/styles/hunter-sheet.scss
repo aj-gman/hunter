@@ -198,8 +198,26 @@ table.t.cards,table.t.cards tbody{display:block}table.t.cards thead{display:none
 table.t.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;border:1px solid var(--line);padding:6px;margin-bottom:6px}
 table.t.cards td{display:block;padding:0;min-width:0}
 table.t.cards td::before{content:attr(data-label);display:block;font:400 10px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
-table.t.cards td:first-child,table.t.cards td[data-label="Notes"],table.t.cards td:last-child{grid-column:1/-1}
-table.t.cards td:last-child{justify-self:end}
+table.t.cards td.wide{grid-column:1/-1}
+table.t.cards td:last-child{grid-column:1/-1;justify-self:end}
+table.t.cards td:last-child::before,table.t.cards td[data-label=""]::before{display:none}
+/* a column label that links to its rules page, and a value the sheet works out itself */
+table.t.cards .clbl{display:block;font:400 10px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+table.t.cards .clbl a{color:var(--acc2);text-decoration:none}
+table.t.cards .clbl a:hover{text-decoration:underline}
+table.t.cards .autoval{display:block;padding:4px 6px;border:1px solid transparent;font:15px/1.35 "EB Garamond",Georgia,serif;color:var(--ink)}
+/* Equipment cards read as tight as the armor module: one label over one value, short gaps, no spare padding */
+table.t.cards.eqcards tr{position:relative;gap:1px 6px;padding:3px 4px;margin-bottom:4px}
+table.t.cards.eqcards td::before{font-size:9px;letter-spacing:.5px;line-height:1.25}
+table.t.cards.eqcards .clbl{font-size:9px;letter-spacing:.5px;line-height:1.25}
+table.t.cards.eqcards input[type=text],table.t.cards.eqcards textarea{padding:1px 5px;font-size:14px;line-height:1.3}
+table.t.cards.eqcards textarea{min-height:48px;resize:vertical}
+table.t.cards.eqcards .autoval{padding:1px 5px;font-size:14px;line-height:1.3}
+/* the remove control sits in the card's top corner, so no card ends on an empty row */
+table.t.cards.eqcards td:last-child{position:absolute;top:1px;right:2px;padding:0;justify-self:auto}
+table.t.cards.eqcards td:first-child{padding-right:26px}
+table.t.cards.eqcards .btn.small.danger{padding:0 4px;font-size:11px;line-height:1.35}
+.eqwrap .addrow{margin-top:4px;padding:2px 8px;font-size:13px}
 @media (max-width:900px){.gear3{grid-template-columns:1fr}}
 
 /* Page 4: Safehouse */
@@ -273,3 +291,48 @@ table.t.cards td:last-child{justify-self:end}
 .hwcol .spec{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;background:#0b0f0e;border:1.5px solid var(--acc2);border-radius:2px;cursor:pointer;position:relative;display:inline-block}
 .hwcol .spec:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .hwcol .spec:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Armor: one flat type list with read-only cells; a penalty in effect is tinted red */
+.armorsel{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px}
+/* Armor: one compact line of derived values under the type choice */
+.armorline{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.armorline b{font:400 15px/1.3 "EB Garamond",Georgia,serif;letter-spacing:0;text-transform:none;color:var(--ink);margin-left:5px}
+.armornote{margin:0 0 6px;font-size:11px}
+/* An applied armor penalty: a small red superscript beside the stat, keyboard-reachable, opening the armor */
+.penmark{display:inline-block;margin-left:3px;font:700 11px/1 "EB Garamond",Georgia,serif;color:var(--red);letter-spacing:0;text-decoration:none;vertical-align:super;cursor:pointer;border-radius:2px}
+.penmark:hover{text-decoration:underline}
+.penmark:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.penmark[hidden]{display:none}
+.derived .f .valpair{display:inline-flex;align-items:baseline;gap:1px}
+.derived .f.def .defpair .penmark{align-self:start}
+.gcol.flash{box-shadow:0 0 0 2px var(--acc2)}
+
+/* Weapon card: name with its type beside it, a "+N" damage field, and the Size question mark */
+table.t.cards .wpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:4px 6px}
+table.t.cards .wf{display:block;min-width:0}
+.wtype{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px}
+table.t.cards .wsize{display:flex;align-items:center;gap:4px}
+table.t.cards .wsize input{flex:1;min-width:0}
+.qmark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;border:1px solid var(--line);border-radius:50%;font:700 11px/1 Georgia,serif;color:var(--acc2);cursor:help}
+.qmark:hover{border-color:var(--acc2)}
+.qmark:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}
+.clbl .unit{margin-left:6px;font-size:10px;font-style:italic;letter-spacing:0;text-transform:none;color:var(--dim)}
+/* ranged weapon: Range, Clip, Current and reset on one line; stats with the 2x2 fire block beside them.
+   The card is narrow inside the three-column gear layout and wide when the gear stacks, so the
+   arrangement follows the card's own width, not the window's. */
+.gcol{container-type:inline-size}
+.wtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 6px;align-items:end}
+.wammo-b{display:flex;align-items:flex-end}
+.wammo-b .btn{padding:4px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.wcur{font-variant-numeric:tabular-nums}
+.wrow2{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+/* Narrow card: the four fire buttons sit under the stats as one row (1x4). */
+.wfireblock{display:grid;grid-auto-flow:row;grid-template-columns:repeat(4,auto);gap:4px;justify-content:start}
+.wfireblock .btn{padding:3px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
+@container (min-width:330px){.wtop{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto}}
+@container (min-width:400px){.wrow2{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}.wfireblock{grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:auto auto}}
+/* An empty clip turns the readout into a flashing RELOAD; it still takes a click to type the count. */
+.wcur.empty{color:#e08b83;border-color:#b5524a;animation:reloadflash 1s steps(2,end) infinite}
+@keyframes reloadflash{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.wcur.empty{animation:none;color:#e08b83;border-color:#b5524a}}
