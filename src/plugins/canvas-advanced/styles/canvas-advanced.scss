@@ -61,15 +61,33 @@
   border-style: dotted;
 }
 
-/* An invisible border hides the outline only: the node keeps its card
-   background, as it does in Obsidian, so text behind it never shows through. */
-.canvas-node.canvas-border-invisible {
+/* An invisible border means plain text on the canvas: no outline, no fill and
+   no shadow, on the node and on its container, which is where the card
+   background lives. A node that overlaps a neighbour, or that an edge runs
+   behind, therefore never paints a box over it. Groups keep their fill, as
+   they do in Obsidian. */
+.canvas-node.canvas-border-invisible:not(.canvas-node-group),
+.canvas-node.canvas-border-invisible:not(.canvas-node-group) .canvas-node-container {
   border-color: transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
   box-shadow: none !important;
 }
 
 .canvas-node.canvas-border-invisible .canvas-shape-outline polygon {
   stroke: none;
+  fill: transparent;
+}
+
+/* A text node with no border style at all is plain text too: that is the
+   default node in Obsidian, and the Advanced Canvas data carries no border
+   for it. Coloured nodes and nodes with a drawn border keep their chrome. */
+.canvas-node.canvas-node-text:not([class*="canvas-border-"]):not(.has-color),
+.canvas-node.canvas-node-text:not([class*="canvas-border-"]):not(.has-color) .canvas-node-container {
+  border-color: transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* Text stays inside the drawn shape. */
