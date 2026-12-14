@@ -181,11 +181,17 @@ describe("Weapon card", () => {
     expect(sheet).toMatch(/class: 'w3 wammorow'/);
     expect(sheet).toMatch(/\[\['Single fire', 1\], \['Short burst', 3\], \['Medium burst', 10\], \['Long burst', 20\]\]/);
   });
-  it("still turns an empty clip into a flashing RELOAD, refilled from the clip", () => {
+  it("still turns an empty clip into a flashing RELOAD", () => {
     expect(sheet).toMatch(/cur\.textContent = out \? 'RELOAD' : 'Ammo ' \+ n/);
     expect(sheet).toMatch(/cur\.classList\.toggle\('empty', out\)/);
-    expect(sheet).toMatch(/refill\.addEventListener\('click', function \(\) \{ if \(clipMax\(\) !== null\) setAmmo\(clipMax\(\)\); \}\)/);
     expect(sheet).toMatch(/r\.ammo = String\(Math\.max\(0, n\)\)/);
+  });
+  it("spends one magazine on a reload, and does nothing at zero", () => {
+    expect(sheet).toMatch(/var m = parseInt\(r\.mags, 10\);\s*if \(isNaN\(m\) \|\| m <= 0\) return;/);
+    expect(sheet).toMatch(/r\.mags = String\(m - 1\);/);
+    expect(sheet).toMatch(/magsInp\.value = r\.mags;/);
+    expect(sheet).toMatch(/setAmmo\(clipMax\(\)\);/);
+    expect(sheet).toMatch(/refill\.title = none \? 'No magazines left to load'/);
   });
   it("does not track ammo for a weapon whose clip is not a number", () => {
     expect(sheet).toMatch(/cur\.textContent = 'Ammo n\/a'/);
@@ -213,10 +219,15 @@ describe("Weapon card", () => {
   it("gives old weapon saves a type: N/A range and clip mean melee", () => {
     expect(sheet).toMatch(/w\.type = plain\(w\.range\) && plain\(w\.clip\) \? 'melee' : 'ranged'/);
   });
-  it("shows a weapon named on the list as that weapon on load, with the list's numbers", () => {
-    expect(sheet).toMatch(/var wl = weaponByName\(w\.pick \|\| w\.name\)/);
-    expect(sheet).toMatch(/if \(wl\) \{ w\.pick = wl\[1\]; w\.type = wl\[0\];/);
-    expect(sheet).toMatch(/else if \(w\.pick !== '__custom'\) w\.pick = '';/);
+  it("keeps a weapon saved before the picker exactly as saved, flagged rather than mapped", () => {
+    expect(sheet).toMatch(/if \(key === 'weapons' && !\('pick' in x\)\) o\.legacy = '1';/);
+    expect(sheet).toMatch(/if \(w\.legacy\) \{ w\.pick = ''; return; \}/);
+    expect(sheet).not.toMatch(/weaponByName\(w\.pick \|\| w\.name\)/);
+  });
+  it("marks a legacy weapon with a red glow and clears it once a weapon is picked", () => {
+    expect(sheet).toMatch(/var tr = el\('tr', r\.legacy \? \{ class: 'wlegacy'/);
+    expect(sheet).toMatch(/r\.legacy = '';/);
+    expect(read("src/site/styles/hunter-sheet.scss")).toMatch(/table\.t\.cards tr\.wlegacy\{box-shadow:0 0 0 1px rgba\(181,82,74,\.6\)/);
   });
   it("keeps the fire block on the card's own width: 1x4 narrow, 2x2 wide", () => {
     expect(css()).toMatch(/\.wfireblock\{display:grid;grid-auto-flow:row;grid-template-columns:repeat\(4,auto\)/);
