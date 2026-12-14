@@ -19,23 +19,6 @@
     var remember = {{ "true" if pluginSettings.remember else "false" }};
     var classes = { files: "sc-files-collapsed", sidebar: "sc-sidebar-collapsed" };
 
-    // Marks the page while a toggle animates so the content glides (CSS gates
-    // the margin transition on this class), then nudges resizable-panes to
-    // re-measure once the panels have settled.
-    var glideTimer = null;
-    function glide() {
-      root.classList.remove("sc-settled");
-      root.classList.add("sc-animating");
-      if (glideTimer) clearTimeout(glideTimer);
-      glideTimer = setTimeout(function () {
-        root.classList.remove("sc-animating");
-        // Once a collapsed panel has faded out it is removed from the layout,
-        // so resizable-panes stops reserving room for it and the content expands.
-        root.classList.add("sc-settled");
-        window.dispatchEvent(new Event("resize"));
-      }, 450);
-    }
-
     function sync() {
       document.querySelectorAll(".sc-toggle").forEach(function (btn) {
         btn.setAttribute("aria-pressed", String(root.classList.contains(classes[btn.dataset.scPanel])));
@@ -47,9 +30,6 @@
       if (!btn) return;
       root.classList.toggle(classes[btn.dataset.scPanel]);
       sync();
-      // resizable-panes only re-measures on resize, so nudge it to reflow the content
-      glide();
-      window.dispatchEvent(new Event("resize"));
       if (!remember) return;
       try {
         localStorage.setItem("sidebar-controls", JSON.stringify({
@@ -60,59 +40,6 @@
     });
 
     sync();
-    root.classList.add("sc-settled");
-
-    // Reading mode: a button at the top of the page that closes both sidebars.
-    // Spacebar or scrolling back to the top exits and restores the previous state.
-    (function () {
-      if (!document.querySelector(".sc-toggle")) return;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "sc-reading";
-      btn.setAttribute("data-note", "Reading mode closes both sidebars. To exit reading mode, press Spacebar or scroll back up to the top of the page");
-      btn.textContent = "Reading mode";
-      document.body.appendChild(btn);
-
-      var active = false, scrolled = false, before = null;
-
-      function atTop() { return (window.scrollY || document.documentElement.scrollTop) < 40; }
-      function update() { btn.classList.toggle("sc-reading-show", !active && atTop()); }
-      function reflow() { sync(); glide(); window.dispatchEvent(new Event("resize")); }
-
-      function enter() {
-        before = { files: root.classList.contains(classes.files), sidebar: root.classList.contains(classes.sidebar) };
-        active = true; scrolled = false;
-        root.classList.add(classes.files, classes.sidebar);
-        if (document.activeElement) document.activeElement.blur();
-        reflow(); update();
-      }
-      function exit() {
-        if (!active) return;
-        active = false;
-        root.classList.toggle(classes.files, before.files);
-        root.classList.toggle(classes.sidebar, before.sidebar);
-        reflow(); update();
-      }
-
-      btn.addEventListener("click", enter);
-      window.addEventListener("scroll", function () {
-        var y = window.scrollY || document.documentElement.scrollTop;
-        if (active) {
-          if (y > 80) scrolled = true;
-          else if (scrolled && y <= 2) exit();
-        }
-        update();
-      }, { passive: true });
-      document.addEventListener("keydown", function (evt) {
-        if (!active || (evt.key !== " " && evt.code !== "Space")) return;
-        if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
-        var t = evt.target;
-        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-        evt.preventDefault();
-        exit();
-      });
-      update();
-    })();
   })();
 </script>
 {% endif %}
