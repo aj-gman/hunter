@@ -53,7 +53,7 @@
       "name": "The Safehouse",
       "lat": 41.917755,
       "lng": 12.524684,
-      "note": "Place of residence for our Hunters.",
+      "note": "Place of residence for our Hunters. Possibly burnt.",
       "link": "https://aj-gman.github.io/hunter/rome/locations/the-safehouse/",
       "icon": "home",
       "glyph": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
@@ -144,70 +144,6 @@
   ],
   "areas": [
     {
-      "name": "The Vatican's Reach",
-      "color": "gold",
-      "points": [
-        [
-          41.909174,
-          12.438602
-        ],
-        [
-          41.90595,
-          12.438893
-        ],
-        [
-          41.899466,
-          12.434462
-        ],
-        [
-          41.894356,
-          12.436734
-        ],
-        [
-          41.89033,
-          12.439098
-        ],
-        [
-          41.888798,
-          12.443902
-        ],
-        [
-          41.887009,
-          12.457467
-        ],
-        [
-          41.890777,
-          12.467423
-        ],
-        [
-          41.896402,
-          12.475179
-        ],
-        [
-          41.90611,
-          12.480674
-        ],
-        [
-          41.91537,
-          12.478012
-        ],
-        [
-          41.919201,
-          12.466593
-        ],
-        [
-          41.919137,
-          12.451225
-        ],
-        [
-          41.912496,
-          12.439204
-        ]
-      ],
-      "note": "The entire region tightly covered by the Vatican. While beyond this area the Vatican still has influence, there is little to no supernatural presence behind these invisible walls.",
-      "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/malleus-maleficarum/"
-    },
-    {
       "name": "Roman Forum",
       "color": "#9e4541",
       "points": [
@@ -276,6 +212,121 @@
         ]
       ],
       "note": "Via dei Condotti is a busy and elegant street in the heart of Rome. Often referred to as Italy’s Rodeo Drive, it is the home of the country's most famous fashion houses, including Versace, Gucci, and Dolce & Gabbana."
+    },
+    {
+      "name": "The Vatican's Reach",
+      "color": "gold",
+      "shape": "circle",
+      "center": [
+        41.9033,
+        12.453486
+      ],
+      "radius": 2500,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/malleus-maleficarum/",
+      "opacity": 0.45,
+      "note": "Very few monsters exist in this space."
+    },
+    {
+      "name": "'ndragheta Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.939319,
+        12.584853
+      ],
+      "radius": 600,
+      "note": "San Basilio.\nNeighborhood in Municipio IV heavily associated with the drug trade, especially linked to the 'ndragheta.",
+      "opacity": 0.5
+    },
+    {
+      "name": "'o Pazzo Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.86317,
+        12.548794
+      ],
+      "radius": 2700,
+      "opacity": 0.5,
+      "note": "Tuscolano, Appio, Cinecittà and Casilino."
+    },
+    {
+      "name": "'ndragheta Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.869944,
+        12.646036
+      ],
+      "radius": 1200,
+      "note": "Heavily-fortified territory of the 'ndragheta."
+    },
+    {
+      "name": "'o Pazzo Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.964084,
+        12.410091
+      ],
+      "radius": 4000,
+      "note": "ruled by a lieutenant, Bennato",
+      "opacity": 0.5
+    },
+    {
+      "name": "Magliana Band Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.832607,
+        12.470598
+      ],
+      "radius": 1200,
+      "opacity": 0.2
+    },
+    {
+      "name": "Magliana Band Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.839257,
+        12.399615
+      ],
+      "radius": 2000,
+      "opacity": 0.4
+    },
+    {
+      "name": "Gambacurta Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.924313,
+        12.439527
+      ],
+      "radius": 1400,
+      "opacity": 0.5
+    },
+    {
+      "name": "Casamonica Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.848018,
+        12.576084
+      ],
+      "radius": 2000,
+      "opacity": 0.5
+    },
+    {
+      "name": "'ndragheta Territory",
+      "color": "#871417",
+      "shape": "circle",
+      "center": [
+        41.904154,
+        12.460888
+      ],
+      "radius": 250,
+      "opacity": 0.5
     }
   ]
 }
