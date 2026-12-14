@@ -306,6 +306,20 @@ table.t.cards .wsize input{flex:1;min-width:0}
 .qmark:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}
 .clbl .unit{margin-left:6px;font-size:10px;font-style:italic;letter-spacing:0;text-transform:none;color:var(--dim)}
-.wammo{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.wammo .btn{padding:3px 8px;font-size:12px;letter-spacing:0;text-transform:none}
+/* ranged weapon: Range, Clip, Current and reset on one line; stats with the 2x2 fire block beside them.
+   The card is narrow inside the three-column gear layout and wide when the gear stacks, so the
+   arrangement follows the card's own width, not the window's. */
+.gcol{container-type:inline-size}
+.wtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 6px;align-items:end}
+.wammo-b{display:flex;align-items:flex-end}
+.wammo-b .btn{padding:4px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
 .wcur{font-variant-numeric:tabular-nums}
+.wrow2{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.wfireblock{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:4px;justify-content:start}
+.wfireblock .btn{padding:3px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
+@container (min-width:330px){.wtop{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto}}
+@container (min-width:400px){.wrow2{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}}
+/* An empty clip turns the readout into a flashing RELOAD; it still takes a click to type the count. */
+.wcur.empty{color:#e08b83;border-color:#b5524a;animation:reloadflash 1s steps(2,end) infinite}
+@keyframes reloadflash{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.wcur.empty{animation:none;color:#e08b83;border-color:#b5524a}}
