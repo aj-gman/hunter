@@ -1013,20 +1013,21 @@
       var op = el('option', { value: o[0], text: o[1] }); if (o[0] === state.armor.type) op.selected = true; armorSel.appendChild(op);
     });
     armorSel.addEventListener('change', function () { state.armor.type = armorSel.value; refresh(); changed(); });
-    function armorCell(label, sub) {
-      var v = el('span', { class: 'autoval' });
-      var f = el('label', { class: 'f armorf' }, [el('span', { class: 'lbl', text: label }), v, el('span', { class: 'sublab', text: sub })]);
-      return { f: f, v: v };
-    }
-    var aRating = armorCell('Rating', 'general / ballistic'), aStr = armorCell('Strength', 'minimum required'), aDef = armorCell('Defense', 'penalty'), aSpd = armorCell('Speed', 'penalty');
+    // Everything the type decides is shown as one compact line of derived values, so the module keeps
+    // only the choice and the player's own note.
+    var armorLine = el('div', { class: 'armorline' });
+    var aRating = el('b'), aStr = el('b'), aDef = el('b'), aSpd = el('b');
+    [['Rating', aRating, 'Rating: general / ballistic'], ['Strength', aStr, 'Minimum Strength required'], ['Defense', aDef, 'Defense penalty'], ['Speed', aSpd, 'Speed penalty']].forEach(function (p) {
+      armorLine.appendChild(el('span', { title: p[2] }, [document.createTextNode(p[0]), p[1]]));
+    });
     refreshers.push(function () {
       var r = armorRow(state.armor.type);
-      aRating.v.textContent = r ? r[1] : '';
-      aStr.v.textContent = r ? String(r[2]) : '';
-      aDef.v.textContent = r ? String(r[3]) : '';
-      aSpd.v.textContent = r ? String(r[4]) : '';
+      aRating.textContent = r ? r[1] : '';
+      aStr.textContent = r ? String(r[2]) : '';
+      aDef.textContent = r ? String(r[3]) : '';
+      aSpd.textContent = r ? String(r[4]) : '';
     });
-    var armorWrap = el('div', { id: 'armor' }, [el('h3', { text: 'Armor' }), field('Type', armorSel), el('div', { class: 'grid g2 armorgrid' }, [aRating.f, aStr.f, aDef.f, aSpd.f]), field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }))]);
+    var armorWrap = el('div', { id: 'armor' }, [el('h3', { text: 'Armor' }), field('Type', armorSel), armorLine, el('div', { class: 'hint armornote', text: 'Rating is general / ballistic. Strength is the minimum required.' }), field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }, { rows: 2 }))]);
     // Gear: Weapon, Armor and Equipment as three side-by-side columns (rows become small cards so every column is kept)
     var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength'], 'Weapon', 'cards')]);
     armorWrap.className = 'gcol';
