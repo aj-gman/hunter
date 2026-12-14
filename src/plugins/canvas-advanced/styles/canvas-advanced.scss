@@ -145,3 +145,68 @@
   stroke: var(--canvas-color);
   stroke-width: 2;
 }
+
+/* ------------------------------------------------------------------
+   Node text density: match Obsidian's canvas, where a text node is a
+   compact block. The note theme's reading sizes (18px, 27px lines, wide
+   paragraph and heading margins, pre-wrap) make every node overflow its
+   box, which the canvas viewer then clips or scrolls.
+   ------------------------------------------------------------------ */
+body:has(.content.canvas-page) .canvas-node-text-content {
+  padding: 7px 10px;
+  font-size: 16px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content > :first-child {
+  margin-top: 0 !important;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content > :last-child {
+  margin-bottom: 0 !important;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content h1,
+body:has(.content.canvas-page) .canvas-node-text-content h2,
+body:has(.content.canvas-page) .canvas-node-text-content h3,
+body:has(.content.canvas-page) .canvas-node-text-content h4,
+body:has(.content.canvas-page) .canvas-node-text-content h5,
+body:has(.content.canvas-page) .canvas-node-text-content h6 {
+  margin: 0 0 4px !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+  font-size: 1.15em;
+  border-bottom: none;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content h1 { font-size: 1.35em; }
+body:has(.content.canvas-page) .canvas-node-text-content h2 { font-size: 1.2em; }
+
+body:has(.content.canvas-page) .canvas-node-text-content p {
+  margin: 0 0 6px !important;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content ul,
+body:has(.content.canvas-page) .canvas-node-text-content ol {
+  margin: 0 0 6px !important;
+  padding-left: 1.1em !important;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content li {
+  margin: 0 !important;
+  line-height: 1.35;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content li > p {
+  margin: 0 !important;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content hr {
+  margin: 6px 0 !important;
+}
+
+body:has(.content.canvas-page) .canvas-node-text-content blockquote {
+  margin: 0 0 6px !important;
+  padding-left: 8px !important;
+}
