@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter (HUB).md","permalink":"/rules/hunter-hub/","tags":["htv"],"updated":"2026-12-14T15:01:32.110+02:00","dg-note-properties":{"tags":["htv"]}}
+{"dg-publish":true,"dg-path":"Rules/Hunter (HUB).md","permalink":"/rules/hunter-hub/","tags":["#htv","#endowment","#tactics"],"updated":"2026-12-14T17:55:59.253+02:00","dg-note-properties":{"tags":["#htv","#endowment","#tactics"]}}
 ---
 
 

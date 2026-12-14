@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Combat.canvas","permalink":"/rules/combat.canvas/","contentClasses":"canvas-page","updated":"2026-12-14T15:00:10.570+02:00","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rules/Combat.canvas","permalink":"/rules/combat.canvas/","contentClasses":"canvas-page","updated":"2026-12-14T17:55:53.419+02:00","dg-note-properties":{}}
 ---
 
 <div id="Combatcanvas" class="canvas-wrapper hide">
@@ -75,7 +75,14 @@
 <path d="M -641 310 C -641 260, -680 280, -730 280" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="05d8612a60179916"  marker-end="url(#arrow-fb464c)" />
 <path d="M -641 310 C -641 260, -630 280, -580 280" fill="none" stroke="#fb464c" stroke-width="2" class="canvas-edge" data-edge-id="c866d8f0d379b9d0"  marker-end="url(#arrow-fb464c)" />
 		</svg>
-		<div class="canvas-node canvas-node-text " data-node-id="090562c541f4bd9d" style="transform: translate(60px, -150px); width: 460px; height: 180px; ">
+		<div class="canvas-node canvas-node-text " data-node-id="34a615f184a0e463" style="transform: translate(-315px, -228px); width: 260px; height: 60px; ">
+	<div class="canvas-node-container">
+		<div class="canvas-node-content markdown-rendered">
+			<div class="canvas-node-text-content" data-markdown=""></div>
+		</div>
+	</div>
+</div>
+<div class="canvas-node canvas-node-text " data-node-id="090562c541f4bd9d" style="transform: translate(60px, -150px); width: 460px; height: 180px; ">
 	<div class="canvas-node-container">
 		<div class="canvas-node-content markdown-rendered">
 			<div class="canvas-node-text-content" data-markdown="IyMjIFN1Y2Nlc3MKLSBJbmZsaWN0IGRhbWFnZSBlcXVhbCB0byB0aGUgZGlmZmVyZW5jZSBpbiBzdWNjZXNzZXMgKyB3ZWFwb24gbW9kaWZpZXIKLSBhY2hpZXZlIHlvdXIgaW50ZW50IOKAlCBpbmNsdWRpbmcga2lsbGluZywgaWYgdGhhdCB3YXMgb24gdGhlIHRhYmxlLg=="></div>
