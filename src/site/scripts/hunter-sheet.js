@@ -182,6 +182,14 @@
   function sec(title, kids, cls) { var s = el('section', { class: 'sec ' + (cls || '') }, [el('h2', { text: title })]); kids.forEach(function (k) { s.appendChild(k); }); return s; }
   function text(get, set, attrs) { var i = el('input', Object.assign({ type: 'text', autocomplete: 'off' }, attrs || {})); i.value = get() || ''; i.addEventListener('input', function () { set(i.value); changed(); }); return i; }
   function area(get, set, attrs) { var i = el('textarea', attrs || {}); i.value = get() || ''; i.addEventListener('input', function () { set(i.value); changed(); }); return i; }
+  // A notes box that starts a few lines tall and grows to fit what is typed, so a long note never sits
+  // behind a scrollbar inside a two-line box.
+  function growArea(i) {
+    function fit() { i.style.height = 'auto'; i.style.height = i.scrollHeight + 2 + 'px'; }
+    i.addEventListener('input', fit);
+    requestAnimationFrame(fit);
+    return i;
+  }
   // A group of single-line rows merged into one multiline block; stored as one array entry per line.
   function lines(get, set, attrs) {
     var i = el('textarea', attrs || {});
@@ -991,9 +999,13 @@
       var tb = el('tbody');
       function addTr(r) {
         var tr = el('tr', {}, keys.map(function (k, ci) {
-          var td = el('td', { 'data-label': cols[ci], class: (ci === 0 || wide[k]) ? 'wide' : '' });
+          var td = el('td', { 'data-label': cols[ci], class: (ci === 0 || wide[k] || (opts.wide && opts.wide[k])) ? 'wide' : '' });
           if (opts.auto && opts.auto[k]) { var v = el('span', { class: 'autoval' }); live.push({ v: v, row: r, k: k }); td.appendChild(v); return td; }
           if (opts.link && opts.link[k]) { td.removeAttribute('data-label'); td.appendChild(el('span', { class: 'clbl' }, [el('a', { href: opts.link[k], text: cols[ci] })])); }
+          if (opts.area && opts.area[k]) {
+            td.appendChild(growArea(area(function () { return r[k]; }, function (v) { r[k] = v; }, { rows: opts.area[k].rows || 2, 'aria-label': cols[ci] })));
+            return td;
+          }
           var inp = text(function () { return r[k]; }, function (v) { r[k] = v; }, { 'aria-label': cols[ci] });
           if (opts.auto) inp.addEventListener('input', paintAuto);
           td.appendChild(inp);
@@ -1127,10 +1139,14 @@
     armorWrap.className = 'gcol';
     // Equipment cards are packed tighter than the weapon ones: the module carries six short items and
     // reads as a list, so each card keeps one label over one value with no spare padding between them.
-    var eqTable = table(['Name', 'Durability', 'Structure', 'Size', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'notes'], 'Item', 'cards eqcards', {
+    // Durability and Size sit side by side because Structure is worked out from the two of them; Structure
+    // comes after them and Notes runs the full width as a box that grows with what is typed.
+    var eqTable = table(['Name', 'Durability', 'Size', 'Structure', 'Notes'], state.equipment, ['name', 'durability', 'size', 'structure', 'notes'], 'Item', 'cards eqcards', {
       link: { durability: DURABILITY_URL },
       // Structure is not typed: an object's Structure is its Size plus its Durability.
-      auto: { structure: function (r) { var sz = numOrNull(r.size), du = numOrNull(r.durability); return sz === null || du === null ? '' : String(sz + du); } }
+      auto: { structure: function (r) { var sz = numOrNull(r.size), du = numOrNull(r.durability); return sz === null || du === null ? '' : String(sz + du); } },
+      wide: { notes: true },
+      area: { notes: { rows: 3 } }
     });
     eqTable.className = 'tbl-wrap eqwrap';
     var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), eqTable]);
