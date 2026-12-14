@@ -74,13 +74,21 @@ describe("Gear without Cost", () => {
     expect(sheet).toMatch(/auto: \{ structure: function \(r\)/);
     expect(sheet).toMatch(/String\(sz \+ du\)/);
     expect(sheet).not.toMatch(/\['equipment', \{[^}]*structure/);
-    expect(sheet).toMatch(/'name', 'durability', 'structure', 'size', 'notes'\], 'Item', 'cards eqcards', \{/);
+    expect(sheet).toMatch(/'name', 'durability', 'size', 'structure', 'notes'\], 'Item', 'cards eqcards', \{/);
   });
   it("equipment cards carry the compact card class and the tight wrapper", () => {
     expect(sheet).toMatch(/eqTable\.className = 'tbl-wrap eqwrap'/);
     const css = read("src/site/styles/hunter-sheet.scss");
     expect(css).toMatch(/table\.t\.cards\.eqcards tr\{[^}]*gap:1px 6px[^}]*padding:3px 4px[^}]*margin-bottom:4px\}/);
     expect(css).toMatch(/\.eqwrap \.addrow\{margin-top:4px/);
+  });
+  it("puts Durability and Size together with Structure after them, and Notes as a growing box", () => {
+    expect(sheet).toMatch(/\['Name', 'Durability', 'Size', 'Structure', 'Notes'\]/);
+    expect(sheet).toMatch(/wide: \{ notes: true \}/);
+    expect(sheet).toMatch(/area: \{ notes: \{ rows: 3 \} \}/);
+    expect(sheet).toMatch(/function growArea\(i\)/);
+    expect(sheet).toMatch(/i\.style\.height = i\.scrollHeight \+ 2 \+ 'px'/);
+    expect(read("src/site/styles/hunter-sheet.scss")).toMatch(/table\.t\.cards\.eqcards textarea\{min-height:48px;resize:vertical\}/);
   });
   it("keeps no Availability field on equipment", () => {
     expect(sheet).not.toMatch(/Availability/i);
