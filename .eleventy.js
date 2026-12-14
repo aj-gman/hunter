@@ -231,6 +231,10 @@ function computeAnchorAttributes(filePath, linkTitle) {
   }
 }
 
+// The site's subdirectory on GitHub Pages. Every generated URL carries it, so
+// build-time code that writes its own URLs (canvas nodes) reads it here too.
+const SITE_PATH_PREFIX = "/hunter/";
+
 const tagRegex = /(^|\s|\>)(#[^\s!@#$%^&*()=+\.,\[{\]};:'"?><]+)(?!([^<]*>))/g;
 
 const markdownFileTypeRegex = /\.(md|markdown)$/i;
@@ -767,6 +771,31 @@ module.exports = function(eleventyConfig) {
     );
   }
 
+  // Canvas node HTML is created by the canvas-markdown transform below, which
+  // runs after Eleventy's own URL pass (@11ty/eleventy/html-transformer) has
+  // already rewritten the page's internal links to their prefixed URLs. An
+  // anchor created afterwards keeps the bare permalink, so the site's path
+  // prefix is applied here, the same prefix Eleventy gives note-body links.
+  const canvasBasePath = `/${SITE_PATH_PREFIX.split("/").filter(Boolean).join("/")}`;
+
+  function prefixCanvasHrefs(html) {
+    if (!html || canvasBasePath === "/") return html;
+    return html.replace(
+      /(<a\s[^>]*?\shref=")(\/[^"#][^"]*)(")/gi,
+      function(match, before, href, after) {
+        if (href.startsWith("//")) return match;
+        if (
+          href === canvasBasePath ||
+          href.startsWith(`${canvasBasePath}/`) ||
+          href.startsWith(`${canvasBasePath}?`)
+        ) {
+          return match;
+        }
+        return `${before}${canvasBasePath}${href}${after}`;
+      }
+    );
+  }
+
   // Render markdown in canvas text nodes at build time
   eleventyConfig.addTransform("canvas-markdown", function(str) {
     if (!str || !str.includes('data-markdown="')) {
@@ -790,6 +819,8 @@ module.exports = function(eleventyConfig) {
             const renderedParsed = parse(rendered);
             transformCalloutBlockquotes(renderedParsed.querySelectorAll("blockquote"));
             rendered = renderedParsed.innerHTML;
+            // Links in a node need the same site path prefix as note-body links
+            rendered = prefixCanvasHrefs(rendered);
             textNode.innerHTML = rendered;
             textNode.removeAttribute('data-markdown');
           } catch (e) {
@@ -935,7 +966,7 @@ module.exports = function(eleventyConfig) {
   userEleventySetup(eleventyConfig);
 
   return {
-    pathPrefix: "/hunter/",
+    pathPrefix: SITE_PATH_PREFIX,
     dir: {
       input: "src/site",
       output: "dist",

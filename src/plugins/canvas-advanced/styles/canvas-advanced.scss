@@ -61,15 +61,15 @@
   border-style: dotted;
 }
 
+/* An invisible border hides the outline only: the node keeps its card
+   background, as it does in Obsidian, so text behind it never shows through. */
 .canvas-node.canvas-border-invisible {
   border-color: transparent !important;
-  background: transparent !important;
   box-shadow: none !important;
 }
 
 .canvas-node.canvas-border-invisible .canvas-shape-outline polygon {
   stroke: none;
-  fill: transparent;
 }
 
 /* Text stays inside the drawn shape. */
