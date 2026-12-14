@@ -105,7 +105,7 @@
     Object.keys(d.expandedMerits || {}).forEach(function (k) { var t = str(d.expandedMerits[k]); if (t) ords.push({ name: k.replace(/Merit/g, 'Trademark'), dots: 1, desc: t }); });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
-    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', damage: '', range: '', clip: '', size: '', strength: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', damage: '', range: '', clip: '', size: '', strength: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(function (x) {
@@ -114,6 +114,9 @@
         return o;
       }).filter(function (o) { return Object.keys(o).some(function (f) { return o[f] !== '' && o[f] !== 0; }); });
     });
+    // Older weapon saves carry no type: range and clip filled with anything but "N/A" means ranged.
+    var plain = function (v) { var t = str(v).trim(); return t === '' || /^n\/?a$/i.test(t); };
+    s.weapons.forEach(function (w) { if (w.type !== 'ranged' && w.type !== 'melee') w.type = plain(w.range) && plain(w.clip) ? 'melee' : 'ranged'; });
     // Tactics: variable length, empty placeholder rows from old fixed-row saves dropped.
     if (Array.isArray(d.tactics)) s.tactics = d.tactics.slice(0, 30).map(function (x) {
       return { name: str(x && x.name), pool: str(x && x.pool), desc: str(x && x.desc) };
@@ -1030,7 +1033,55 @@
     });
     var armorWrap = el('div', { id: 'armor' }, [el('h3', { text: 'Armor' }), field('Type', armorSel), armorLine, el('div', { class: 'hint armornote', text: 'Rating is general / ballistic. Strength is the minimum required.' }), field('Description', area(function () { return state.armor.desc; }, function (v) { state.armor.desc = v; }, { rows: 2 }))]);
     // Gear: Weapon, Armor and Equipment as three side-by-side columns (rows become small cards so every column is kept)
-    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), table(['Weapon/Attack', 'Damage', 'Range', 'Clip', 'Size', 'Strength'], state.weapons, ['name', 'damage', 'range', 'clip', 'size', 'strength'], 'Weapon', 'cards')]);
+    // Damage reads as +N: the plus is shown, never stored.
+    function plusInput(get, set) {
+      var i = el('input', { type: 'text', autocomplete: 'off', 'aria-label': 'Damage' });
+      function show() { var v = String(get() || '').replace(/^\s*\+/, '').trim(); i.value = v === '' ? '' : '+' + v; }
+      show();
+      i.addEventListener('input', function () { set(i.value.replace(/^\s*\+/, '').trim()); changed(); });
+      i.addEventListener('blur', show);
+      return i;
+    }
+    // Size carries the concealability note on a "?" beside it.
+    function sizeQuestion() {
+      var note = '1: concealable in anything. 2: concealable in a long coat. 3 or more: not concealable.';
+      return el('span', { class: 'qmark', role: 'note', tabindex: '0', title: note, 'aria-label': 'Size. ' + note, text: '?' });
+    }
+    // A weapon: name with its ranged/melee type beside it; range and clip only while ranged;
+    // damage as +N; size with the concealability note; Strength last.
+    function weaponRow(r) {
+      var tr = el('tr');
+      function cell(label, input, wide) { return el('td', { 'data-label': label, class: wide ? 'wide' : '' }, [input]); }
+      var typeSel = el('select', { class: 'wtype', 'aria-label': 'Weapon type' });
+      [['melee', 'Melee'], ['ranged', 'Ranged']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === r.type) op.selected = true; typeSel.appendChild(op); });
+      tr.appendChild(el('td', { class: 'wide', 'data-label': '' }, [el('div', { class: 'wpair' }, [
+        el('label', { class: 'wf' }, [el('span', { class: 'clbl', text: 'Weapon/Attack' }), text(function () { return r.name; }, function (v) { r.name = v; }, { 'aria-label': 'Weapon/Attack' })]),
+        el('label', { class: 'wf' }, [el('span', { class: 'clbl', text: 'Type' }), typeSel])])]));
+      if (r.type === 'ranged') {
+        tr.appendChild(cell('Range', text(function () { return r.range; }, function (v) { r.range = v; }, { 'aria-label': 'Range' })));
+        tr.appendChild(cell('Clip', text(function () { return r.clip; }, function (v) { r.clip = v; }, { 'aria-label': 'Clip' })));
+      }
+      tr.appendChild(cell('Damage', plusInput(function () { return r.damage; }, function (v) { r.damage = v; })));
+      tr.appendChild(cell('Size', el('div', { class: 'wsize' }, [text(function () { return r.size; }, function (v) { r.size = v; }, { 'aria-label': 'Size' }), sizeQuestion()])));
+      tr.appendChild(cell('Strength', text(function () { return r.strength; }, function (v) { r.strength = v; }, { 'aria-label': 'Strength' }), true));
+      var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove Weapon row' });
+      rm.addEventListener('click', function () { var i = state.weapons.indexOf(r); if (i >= 0) state.weapons.splice(i, 1); tr.remove(); changed(); });
+      tr.appendChild(el('td', {}, [rm]));
+      typeSel.addEventListener('change', function () { r.type = typeSel.value; tr.replaceWith(weaponRow(r)); changed(); });
+      return tr;
+    }
+    function weaponTable() {
+      var t = el('table', { class: 't cards' }), tb = el('tbody');
+      state.weapons.forEach(function (r) { tb.appendChild(weaponRow(r)); });
+      t.appendChild(tb);
+      var add = el('button', { type: 'button', class: 'btn small addrow', text: '+ Weapon' });
+      add.addEventListener('click', function () {
+        var r = { name: '', type: 'melee', damage: '', range: '', clip: '', size: '', strength: '' };
+        state.weapons.push(r); tb.appendChild(weaponRow(r)); changed();
+      });
+      return el('div', { class: 'tbl-wrap' }, [t, add]);
+    }
+    var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), weaponTable()]);
     armorWrap.className = 'gcol';
     var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), table(['Name', 'Durability', 'Structure', 'Size', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'notes'], 'Item', 'cards', {
       link: { durability: DURABILITY_URL },
