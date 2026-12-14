@@ -133,16 +133,30 @@ describe("Weapon card", () => {
     expect(sheet).toMatch(/function weaponRow\(r\)/);
     expect(sheet).toMatch(/\['melee', 'Melee'\], \['ranged', 'Ranged'\]/);
     expect(sheet).toMatch(/class: 'wpair'/);
-    expect(sheet).toMatch(/el\('span', \{ class: 'clbl', text: 'Weapon\/Attack' \}\)/);
+    expect(sheet).toMatch(/lab\('Weapon\/Attack'\), nameInp/);
   });
   it("shows range and clip only while the weapon is ranged, and says the range is in yards/meters", () => {
     expect(sheet).toMatch(/if \(r\.type === 'ranged'\) \{/);
-    expect(sheet).toMatch(/el\('span', \{ class: 'unit', text: 'yards \/ meters' \}\)/);
+    expect(sheet).toMatch(/document\.createTextNode\('Range'\), el\('span', \{ class: 'unit', text: 'yards \/ meters' \}\)/);
     expect(sheet).toMatch(/r\.type = typeSel\.value; tr\.replaceWith\(weaponRow\(r\)\)/);
   });
   it("shows damage as +N and never stores the plus", () => {
     expect(sheet).toMatch(/i\.value = v === '' \? '' : '\+' \+ v/);
     expect(sheet).toMatch(/set\(i\.value\.replace/);
+  });
+  it("puts Damage, Size and Strength on one row", () => {
+    expect(sheet).toMatch(/class: 'w3'/);
+    expect(sheet).toMatch(/lab\('Damage'\), plusInput/);
+    expect(sheet).toMatch(/lab\('Size'\)/);
+    expect(sheet).toMatch(/lab\('Strength'\)/);
+  });
+  it("tracks current ammo with a reset and the four fire buttons", () => {
+    expect(sheet).toMatch(/\['Single fire', 1\], \['Short burst', 3\], \['Medium burst', 10\], \['Long burst', 20\]/);
+    expect(sheet).toMatch(/cur\.textContent = 'Current ' \+ ammoNow\(\)/);
+    expect(sheet).toMatch(/refill\.addEventListener\('click', function \(\) \{ setAmmo\(maxAmmo\(\)\); \}\)/);
+    expect(sheet).toMatch(/setAmmo\(ammoNow\(\) - b\[1\]\)/);
+    expect(sheet).toMatch(/r\.ammo = String\(Math\.max\(0, n\)\)/);
+    expect(sheet).toMatch(/ammo: ''/);
   });
   it("keeps Size with its concealability question mark", () => {
     expect(sheet).toMatch(/1: concealable in anything\. 2: concealable in a long coat\. 3 or more: not concealable\./);
