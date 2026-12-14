@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rome/NO GODS, NO MASTERS.md","permalink":"/rome/no-gods-no-masters/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rome/NO GODS, NO MASTERS.md","permalink":"/rome/no-gods-no-masters/","updated":"2026-12-07T18:01:01.703+02:00","dg-note-properties":{}}
 ---
 
 ## Summary

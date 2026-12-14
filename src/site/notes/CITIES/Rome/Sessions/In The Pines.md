@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rome/Sessions/In The Pines.md","permalink":"/rome/sessions/in-the-pines/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rome/Sessions/In The Pines.md","permalink":"/rome/sessions/in-the-pines/","updated":"2026-12-07T18:16:00.772+02:00","dg-note-properties":{}}
 ---
 
 **Campaign:** [[CITIES/Rome/NO GODS, NO MASTERS\|NO GODS, NO MASTERS]]

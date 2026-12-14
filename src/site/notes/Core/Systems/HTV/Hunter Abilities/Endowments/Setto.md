@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Endowments/Setto.md","permalink":"/rules/hunter-abilities/endowments/setto/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Endowments/Setto.md","permalink":"/rules/hunter-abilities/endowments/setto/","updated":"2026-11-27T16:51:05.778+02:00","dg-note-properties":{}}
 ---
 
 #htv #endowment 

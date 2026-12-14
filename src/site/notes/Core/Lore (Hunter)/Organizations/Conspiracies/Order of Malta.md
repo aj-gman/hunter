@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Lore/Organizations/Conspiracies/Order of Malta.md","permalink":"/lore/organizations/conspiracies/order-of-malta/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Lore/Organizations/Conspiracies/Order of Malta.md","permalink":"/lore/organizations/conspiracies/order-of-malta/","updated":"2026-12-06T16:24:11.606+02:00","dg-note-properties":{}}
 ---
 
 >[!caution]- This page is adapted from Wikipedia

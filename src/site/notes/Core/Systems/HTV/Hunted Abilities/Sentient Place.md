@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Sentient Place.md","permalink":"/rules/hunted-abilities/sentient-place/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rules/Hunted Abilities/Sentient Place.md","permalink":"/rules/hunted-abilities/sentient-place/","updated":"2026-12-04T11:41:44.044+02:00","dg-note-properties":{}}
 ---
 
 A specific type of #location  in [[Core/Systems/HTV/Hunter (HUB)\|Hunter (HUB)]] #htv.

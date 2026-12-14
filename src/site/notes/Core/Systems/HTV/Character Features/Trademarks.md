@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Character Features/Trademarks.md","permalink":"/rules/character-features/trademarks/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rules/Character Features/Trademarks.md","permalink":"/rules/character-features/trademarks/","updated":"2026-12-04T11:51:59.453+02:00","dg-note-properties":{}}
 ---
 
 [[Core/Homebrew\|Homebrew]] influenced by [Neon City Overdrive](https://www.perilplanet.com/neon-city-overdrive/)[^1].

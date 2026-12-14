@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Lore/Hunted/The Vampire.md","permalink":"/lore/hunted/the-vampire/","dg-note-properties":{"kind":"board"}}
+{"dg-publish":true,"dg-path":"Lore/Hunted/The Vampire.md","permalink":"/lore/hunted/the-vampire/","updated":"2026-11-30T14:19:51.282+02:00","dg-note-properties":{"kind":"board"}}
 ---
 
 *a.k.a. Lick, Leech, Blankbody, Type 5, Rot, Nightfolk*

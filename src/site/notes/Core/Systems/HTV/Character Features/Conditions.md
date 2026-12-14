@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Character Features/Conditions.md","permalink":"/rules/character-features/conditions/","tags":["htv","rules"],"dg-note-properties":{"tags":["htv","rules"]}}
+{"dg-publish":true,"dg-path":"Rules/Character Features/Conditions.md","permalink":"/rules/character-features/conditions/","tags":["htv","rules"],"updated":"2026-12-04T12:13:11.678+02:00","dg-note-properties":{"tags":["htv","rules"]}}
 ---
 
 #htv #vtr

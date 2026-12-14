@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Character Features/Tilt.md","permalink":"/rules/character-features/tilt/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rules/Character Features/Tilt.md","permalink":"/rules/character-features/tilt/","updated":"2026-12-04T12:06:43.995+02:00","dg-note-properties":{}}
 ---
 
 #htv #vtr 

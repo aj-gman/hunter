@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rome/Locations/Rome.md","permalink":"/rome/locations/rome/","tags":["htv","location"],"dg-note-properties":{"tags":["htv","location"]}}
+{"dg-publish":true,"dg-path":"Rome/Locations/Rome.md","permalink":"/rome/locations/rome/","tags":["htv","location"],"updated":"2026-12-11T11:18:15.955+02:00","dg-note-properties":{"tags":["htv","location"]}}
 ---
 
 >[!caution]- This page is adapted from Wikipedia

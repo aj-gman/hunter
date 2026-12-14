@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rome/Locations/Vatican City.md","permalink":"/rome/locations/vatican-city/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rome/Locations/Vatican City.md","permalink":"/rome/locations/vatican-city/","updated":"2026-12-06T16:15:44.763+02:00","dg-note-properties":{}}
 ---
 
 The territory of the Vatican is part of the _Mons Vaticanus_ ([Vatican Hill](https://en.wikipedia.org/wiki/Vatican_Hill "Vatican Hill")), and of the adjacent former Vatican Fields, where [St. Peter's Basilica](https://en.wikipedia.org/wiki/St._Peter's_Basilica "St. Peter's Basilica"), the [Apostolic Palace](https://en.wikipedia.org/wiki/Apostolic_Palace "Apostolic Palace"), the [Sistine Chapel](https://en.wikipedia.org/wiki/Sistine_Chapel "Sistine Chapel"), and museums were built, along with various other buildings. 

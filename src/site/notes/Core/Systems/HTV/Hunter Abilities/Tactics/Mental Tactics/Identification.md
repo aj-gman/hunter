@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Identification.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/identification/","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rules/Hunter Abilities/Tactics/Mental Tactics/Identification.md","permalink":"/rules/hunter-abilities/tactics/mental-tactics/identification/","updated":"2026-11-27T16:51:20.007+02:00","dg-note-properties":{}}
 ---
 
 #tactics 
