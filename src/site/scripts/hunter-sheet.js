@@ -1125,11 +1125,15 @@
     }
     var wcol = el('div', { class: 'gcol' }, [el('h3', { text: 'Weapon' }), weaponTable()]);
     armorWrap.className = 'gcol';
-    var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), table(['Name', 'Durability', 'Structure', 'Size', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'notes'], 'Item', 'cards', {
+    // Equipment cards are packed tighter than the weapon ones: the module carries six short items and
+    // reads as a list, so each card keeps one label over one value with no spare padding between them.
+    var eqTable = table(['Name', 'Durability', 'Structure', 'Size', 'Notes'], state.equipment, ['name', 'durability', 'structure', 'size', 'notes'], 'Item', 'cards eqcards', {
       link: { durability: DURABILITY_URL },
       // Structure is not typed: an object's Structure is its Size plus its Durability.
       auto: { structure: function (r) { var sz = numOrNull(r.size), du = numOrNull(r.durability); return sz === null || du === null ? '' : String(sz + du); } }
-    })]);
+    });
+    eqTable.className = 'tbl-wrap eqwrap';
+    var ecol = el('div', { class: 'gcol' }, [el('h3', { text: 'Equipment' }), eqTable]);
     root.appendChild(sec('Gear', [el('div', { class: 'gear3' }, [wcol, armorWrap, ecol])]));
     // pages, as in the original 2-page sheet: page 1 = identity, attributes/skills, vitals, traits; page 2 = endowments, tactics, combat, equipment, notes; page 3 = description, personality, history; page 4 = safehouse
     // page 1 ends after the Trademarks block (the stat formula line lives inside the Condition section now)
