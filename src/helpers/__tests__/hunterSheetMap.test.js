@@ -105,9 +105,10 @@ describe("Armor types", () => {
     expect(sheet).toMatch(/'Strength', aStr, 'Minimum Strength required'/);
     expect(sheet).toMatch(/Rating is general \/ ballistic\. Strength is the minimum required\./);
   });
-  it("applies the Defense and Speed penalties to the derived values", () => {
-    expect(sheet).toMatch(/defense: Math\.min\(a\.Dexterity, a\.Wits\) \+ sk\.Athletics\.dots \+ \(ar \? ar\[3\] : 0\)/);
-    expect(sheet).toMatch(/speed: a\.Strength \+ a\.Dexterity \+ 5 \+ \(ar \? ar\[4\] : 0\)/);
+  it("keeps the displayed Defense and Speed unlowered, marking the penalty beside them", () => {
+    expect(sheet).toMatch(/defense: Math\.min\(a\.Dexterity, a\.Wits\) \+ sk\.Athletics\.dots, init:/);
+    expect(sheet).toMatch(/speed: a\.Strength \+ a\.Dexterity \+ 5,/);
+    expect(sheet).toMatch(/armorDefense: ar \? ar\[3\] : 0, armorSpeed: ar \? ar\[4\] : 0/);
   });
   it("drops Brawl and Weaponry by one while Strength is under the armor's minimum", () => {
     expect(sheet).toMatch(/function armorStrengthShort\(\)/);
