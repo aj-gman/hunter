@@ -22,7 +22,7 @@ Soon after WWI **in late 1922 Rome witnessed the rise of [Italian Fascism](https
 In terms of **government**, The city, or _comune_ (commune), of Rome is governed by a popularly elected communal council, a communal committee (an executive body), and a mayor. The council is responsible for such [amenities](https://www.britannica.com/dictionary/amenities) as police protection, health services, transportation, and certain aspects of public assistance. 
 
 In terms of **geography**, [[CITIES/Rome/Locations/Rome\|Rome]]'s [seven hills](https://en.wikipedia.org/wiki/Seven_hills_of_Rome) surround the geographical heart of Ancient Rome, within [the Servian Wall](https://en.wikipedia.org/wiki/Servian_Wall). The [Tiber](https://en.wikipedia.org/wiki/Tiber) river crosses through the heart of [[CITIES/Rome/Locations/Rome\|Rome]], making way for [beautiful bridges](https://en.wikipedia.org/wiki/List_of_bridges_in_Rome) and long stretches of [walkable waterfront](https://en.wikipedia.org/wiki/Lungotevere).
-![Pasted image 20261206231031.png\|434](/img/user/Pasted%20image%2020261206231031.png)
+![loc-romewalls.png\|434](/img/user/Pictures/loc-romewalls.png)
 
 There are 15 _municipi_ (sing.: _municipio_) in the city; each _municipio_ is governed by a president and a council who are elected directly by its residents every five years.
 
