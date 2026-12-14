@@ -1,0 +1,390 @@
+{
+ "metadata": {
+  "version": "1.0-1.0",
+  "frontmatter": {
+   "dg-publish": true
+  }
+ },
+ "nodes": [
+  {
+   "id": "090562c541f4bd9d",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "8ee28bf38fb9112f",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "79ebcda2ae4c5ea6",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "f528568b0296ee8f",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "2d542502b67809a9",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "38b4a941bc48f4f2",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "419fa10589cc383d",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "bb3dd36d0d09d9f6",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "93e5329cdc3fda55",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "891943e776a49f09",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "4d54dca6136340d3",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "94405bac5bb61703",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "6a01586b3dc27bfb",
+   "styleAttributes": {
+    "border": "invisible",
+    "textAlign": "right"
+   }
+  },
+  {
+   "id": "116c743cf11bc101",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "77c90474776d33d4",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "73c7e15b7c053a90",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "9f8fd1e0a1355bff",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "b1793748fb408854",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "6457fbbbb0d53a9b",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "424e619f94f83535",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "1c312a35da55e47d",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "dedb9d1ee7eabc0a",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "89316d8b1879ceff",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "2fc4c99ea9838849",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "b97f7a698c436604",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "96f8a2601eb9b8f7",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "0ba9a6f716fae0d4",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "dcafaa74f4cd1484",
+   "styleAttributes": {
+    "border": "invisible",
+    "textAlign": "center"
+   }
+  },
+  {
+   "id": "583a881cc12b6cda",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "2a9453449b5875f5",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "09fbb9f883bfb44b",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  },
+  {
+   "id": "05e3e95639e04352",
+   "styleAttributes": {
+    "border": "invisible"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "d4b4041d2b9fd6af",
+   "fromNode": "79ebcda2ae4c5ea6",
+   "toNode": "090562c541f4bd9d",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "4007ac83278cebaf",
+   "fromNode": "79ebcda2ae4c5ea6",
+   "toNode": "8ee28bf38fb9112f",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "9464119535af9fb5",
+   "fromNode": "f528568b0296ee8f",
+   "toNode": "2d542502b67809a9",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "b416118c0db5d55a",
+   "fromNode": "f528568b0296ee8f",
+   "toNode": "116c743cf11bc101",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "a637b76ce0b73269",
+   "fromNode": "f528568b0296ee8f",
+   "toNode": "6457fbbbb0d53a9b",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "a553d4e33d4f4363",
+   "fromNode": "f528568b0296ee8f",
+   "toNode": "0ba9a6f716fae0d4",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "68dd7d4318f9188c",
+   "fromNode": "f528568b0296ee8f",
+   "toNode": "89316d8b1879ceff",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "03f90df77791ec75",
+   "fromNode": "77c90474776d33d4",
+   "toNode": "73c7e15b7c053a90",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "df1ab9b59a5c2b27",
+   "fromNode": "77c90474776d33d4",
+   "toNode": "9f8fd1e0a1355bff",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "050ca6e66f57b4c8",
+   "fromNode": "77c90474776d33d4",
+   "toNode": "b1793748fb408854",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "83627e27bd4e2dce",
+   "fromNode": "2d542502b67809a9",
+   "toNode": "4d54dca6136340d3",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "236ff6dd502bc127",
+   "fromNode": "4d54dca6136340d3",
+   "toNode": "424e619f94f83535",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "0a83ec46c4e99e56",
+   "fromNode": "2d542502b67809a9",
+   "toNode": "891943e776a49f09",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "ebebb323660a9df8",
+   "fromNode": "f528568b0296ee8f",
+   "toNode": "94405bac5bb61703",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "0de8b78092e97ea4",
+   "fromNode": "6457fbbbb0d53a9b",
+   "toNode": "1c312a35da55e47d",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "1bcb4e140ff78ee0",
+   "fromNode": "6457fbbbb0d53a9b",
+   "toNode": "96f8a2601eb9b8f7",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "8dd571161d24f859",
+   "fromNode": "6457fbbbb0d53a9b",
+   "toNode": "2fc4c99ea9838849",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "681592cac69b982b",
+   "fromNode": "6457fbbbb0d53a9b",
+   "toNode": "b97f7a698c436604",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "bad1364fb415785c",
+   "fromNode": "f528568b0296ee8f",
+   "toNode": "93e5329cdc3fda55",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "979ddfe2c5f84511",
+   "fromNode": "583a881cc12b6cda",
+   "toNode": "09fbb9f883bfb44b",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "bdac000a8d2d1fa3",
+   "fromNode": "93e5329cdc3fda55",
+   "toNode": "09fbb9f883bfb44b",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "05d8612a60179916",
+   "fromNode": "09fbb9f883bfb44b",
+   "toNode": "05e3e95639e04352",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  },
+  {
+   "id": "c866d8f0d379b9d0",
+   "fromNode": "09fbb9f883bfb44b",
+   "toNode": "48c223cb973a544d",
+   "styleAttributes": {
+    "pathfindingMethod": "square"
+   }
+  }
+ ]
+}

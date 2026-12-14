@@ -105,6 +105,20 @@
         "src/plugins/sidebar-controls/templates/footer.njk",
         "src/plugins/sidebar-controls/templates/head.njk"
       ]
+    },
+    "canvas-advanced": {
+      "enabled": true,
+      "installedAt": "2026-12-14T11:30:00.000Z",
+      "files": [
+        "src/plugins/canvas-advanced/garden-plugin.json",
+        "src/plugins/canvas-advanced/styles/canvas-advanced.scss",
+        "src/plugins/canvas-advanced/templates/data.njk",
+        "src/plugins/canvas-advanced/templates/script.njk"
+      ],
+      "settings": {
+        "minScale": 0.1,
+        "hidePanels": true
+      }
     }
   }
 }

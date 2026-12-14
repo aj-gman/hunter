@@ -1,0 +1,30 @@
+{
+  "id": "canvas-advanced",
+  "name": "Advanced Canvas",
+  "version": "1.0.0",
+  "description": "Reads Advanced JSON Canvas style attributes (node shape, border and text alignment; edge path, arrow and pathfinding) and renders them in published canvases. Also gives canvas pages the whole window instead of a column between the side panels.",
+  "author": "Calin Gutu",
+  "slots": {
+    "notes.afterContent": "templates/data.njk",
+    "notes.footer": "templates/script.njk"
+  },
+  "styles": [
+    "styles/canvas-advanced.scss"
+  ],
+  "settings": [
+    {
+      "key": "minScale",
+      "name": "Smallest opening zoom",
+      "description": "Canvas pages open at the board's fit-to-width zoom. This is only a floor for boards wider than that; 0.1 means 10% and leaves the opening view alone.",
+      "type": "number",
+      "default": 0.1
+    },
+    {
+      "key": "hidePanels",
+      "name": "Close the side panels on canvas pages",
+      "description": "Start with the file tree and the right sidebar closed so the board fills the window. The corner buttons still open them.",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}
