@@ -304,3 +304,5 @@ table.t.cards .wsize input{flex:1;min-width:0}
 .qmark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;border:1px solid var(--line);border-radius:50%;font:700 11px/1 Georgia,serif;color:var(--acc2);cursor:help}
 .qmark:hover{border-color:var(--acc2)}
 .qmark:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.wrange{display:flex;flex-direction:column;gap:2px}
+table.t.cards .unit{font-size:10px;font-style:italic;letter-spacing:0;text-transform:none;color:var(--dim)}
