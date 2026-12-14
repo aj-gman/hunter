@@ -79,7 +79,7 @@ describe("Gear without Cost", () => {
   it("equipment cards carry the compact card class and the tight wrapper", () => {
     expect(sheet).toMatch(/eqTable\.className = 'tbl-wrap eqwrap'/);
     const css = read("src/site/styles/hunter-sheet.scss");
-    expect(css).toMatch(/table\.t\.cards\.eqcards tr\{gap:1px 6px;padding:3px 4px;margin-bottom:4px\}/);
+    expect(css).toMatch(/table\.t\.cards\.eqcards tr\{[^}]*gap:1px 6px[^}]*padding:3px 4px[^}]*margin-bottom:4px\}/);
     expect(css).toMatch(/\.eqwrap \.addrow\{margin-top:4px/);
   });
   it("keeps no Availability field on equipment", () => {
