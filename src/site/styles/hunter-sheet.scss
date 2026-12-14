@@ -23,7 +23,7 @@ a.btn{text-decoration:none;display:inline-block}
 .cols>.sec{height:100%}
 input[type=text],input[type=number],textarea{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px}
 input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertical;min-height:54px}
-.f{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}.f input{display:block;margin-top:2px;text-transform:none;letter-spacing:0}
+.f{display:block}.f input{display:block;margin-top:2px}
 .f a.lbl{color:inherit;text-decoration:none}.f a.lbl:hover{color:var(--acc2);text-decoration:underline}
 .f a.val{display:block;margin-top:2px;font-size:15px;color:var(--acc2);letter-spacing:0;text-transform:none}
 .f .valrow{display:flex;align-items:center;gap:8px;margin-top:2px;min-width:0}
@@ -51,7 +51,7 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .dot{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--acc2);background:transparent;padding:0;cursor:pointer}
 .dot.on{background:var(--acc2)}.dot:focus-visible{outline:2px solid var(--ink)}
 .attr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
-.attr .row{gap:4px}.attr .row .nm{font-variant:small-caps;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attr .dot{width:13px;height:13px}
+.attr .row{gap:4px}.attr .row .nm{letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attr .dot{width:13px;height:13px}
 .spec{width:16px;height:16px;accent-color:var(--acc2)}
 .box{width:20px;height:20px;border:1.5px solid var(--acc2);background:transparent;color:var(--ink);padding:0;font:700 14px/1 sans-serif;cursor:pointer;border-radius:2px;text-align:center}
 .boxes{display:flex;flex-wrap:wrap;gap:3px}
@@ -61,7 +61,6 @@ input:focus,textarea:focus{outline:1px solid var(--acc2)}textarea{resize:vertica
 .condtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
 .condtop .derived{grid-template-columns:repeat(2,minmax(0,1fr))}
 .derived{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 8px;margin-top:6px}
-.derived .f{font-size:10px;letter-spacing:.5px}
 .derived .f input[type=text],.derived .f input[type=number]{display:inline-block;margin:0 0 0 4px;width:3.4em;padding:1px 4px}
 .sec .f input[type=number]{width:4em}
 .derived .autoval{display:inline-block;margin:0 0 0 4px;font-size:14px}
@@ -197,19 +196,19 @@ table.t{width:100%;border-collapse:collapse}table.t th{font:400 11px "Marcellus 
 table.t.cards,table.t.cards tbody{display:block}table.t.cards thead{display:none}
 table.t.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;border:1px solid var(--line);padding:6px;margin-bottom:6px}
 table.t.cards td{display:block;padding:0;min-width:0}
-table.t.cards td::before{content:attr(data-label);display:block;font:400 10px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+table.t.cards td::before{content:attr(data-label);display:block}
 table.t.cards td.wide{grid-column:1/-1}
 table.t.cards td:last-child{grid-column:1/-1;justify-self:end}
 table.t.cards td:last-child::before,table.t.cards td[data-label=""]::before{display:none}
 /* a column label that links to its rules page, and a value the sheet works out itself */
-table.t.cards .clbl{display:block;font:400 10px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+table.t.cards .clbl{display:block}
 table.t.cards .clbl a{color:var(--acc2);text-decoration:none}
 table.t.cards .clbl a:hover{text-decoration:underline}
 table.t.cards .autoval{display:block;padding:4px 6px;border:1px solid transparent;font:15px/1.35 "EB Garamond",Georgia,serif;color:var(--ink)}
 /* Equipment cards read as tight as the armor module: one label over one value, short gaps, no spare padding */
 table.t.cards.eqcards tr{position:relative;gap:1px 6px;padding:3px 4px;margin-bottom:4px}
-table.t.cards.eqcards td::before{font-size:9px;letter-spacing:.5px;line-height:1.25}
-table.t.cards.eqcards .clbl{font-size:9px;letter-spacing:.5px;line-height:1.25}
+table.t.cards.eqcards td::before{line-height:1.25}
+table.t.cards.eqcards .clbl{line-height:1.25}
 table.t.cards.eqcards input[type=text],table.t.cards.eqcards textarea{padding:1px 5px;font-size:14px;line-height:1.3}
 table.t.cards.eqcards textarea{min-height:48px;resize:vertical}
 table.t.cards.eqcards .autoval{padding:1px 5px;font-size:14px;line-height:1.3}
@@ -218,6 +217,8 @@ table.t.cards.eqcards td:last-child{position:absolute;top:1px;right:2px;padding:
 table.t.cards.eqcards td:first-child{padding-right:26px}
 table.t.cards.eqcards .btn.small.danger{padding:0 4px;font-size:11px;line-height:1.35}
 .eqwrap .addrow{margin-top:4px;padding:2px 8px;font-size:13px}
+/* The three gear column headings are set in caps; the field labels under them are not. */
+.gcol>h3{text-transform:uppercase}
 @media (max-width:900px){.gear3{grid-template-columns:1fr}}
 
 /* Page 4: Safehouse */
@@ -242,7 +243,7 @@ table.t.cards.eqcards .btn.small.danger{padding:0 4px;font-size:11px;line-height
 .dgwrap{position:relative}
 .dgpop{position:absolute;z-index:6;min-width:210px;padding:10px;background:var(--panel2);border:1px solid var(--acc);box-shadow:0 4px 16px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
 .dgpop[hidden]{display:none}
-.dgf{display:flex;flex-direction:column;gap:2px;font:400 11px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+.dgf{display:flex;flex-direction:column;gap:2px}
 .dgf input[type=text],.dgf select{background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:14px inherit;border-radius:2px;width:100%}
 .dgf input[type=color]{width:100%;height:28px;padding:0;border:1px solid var(--line);background:#121615;cursor:pointer}
 .dgrow{display:flex;gap:6px}
@@ -268,7 +269,7 @@ table.t.cards.eqcards .btn.small.danger{padding:0 4px;font-size:11px;line-height
 .vitrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px 26px;align-items:start}
 .vitrow .xpstrip,.vitrow .hwrow{display:contents}
 .vitrow .beatgrp{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.vitrow .beatgrp .nm{font:400 12px "Marcellus SC",serif;letter-spacing:2px;color:var(--dim);text-transform:none;line-height:1.35}
+.vitrow .beatgrp .nm{line-height:1.35}
 .vitrow .hwcol{gap:4px}
 .vitrow .hwcol h3{margin:0;line-height:1.35}
 .vitrow .hwcol .hint{font-size:11px;line-height:1.35;margin-top:4px}
@@ -277,7 +278,7 @@ table.t.cards.eqcards .btn.small.danger{padding:0 4px;font-size:11px;line-height
 
 /* fix 4: Condition stats as an even 3-column grid, labels on one line, values aligned with the inputs */
 .condtop .derived{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin-top:0}
-.condtop .derived .f{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:nowrap;font-size:10px;letter-spacing:.3px}
+.condtop .derived .f{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:nowrap}
 .condtop .derived .f input[type=text],.condtop .derived .f input[type=number]{height:26px;box-sizing:border-box;width:3.6em}
 .condtop .derived .autoval{height:26px;line-height:26px;padding:0 5px;min-width:1.2em}
 .condtop .derived .f.def{grid-column:auto}
@@ -295,7 +296,7 @@ table.t.cards.eqcards .btn.small.danger{padding:0 4px;font-size:11px;line-height
 /* Armor: one flat type list with read-only cells; a penalty in effect is tinted red */
 .armorsel{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px}
 /* Armor: one compact line of derived values under the type choice */
-.armorline{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.armorline{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 4px}
 .armorline b{font:400 15px/1.3 "EB Garamond",Georgia,serif;letter-spacing:0;text-transform:none;color:var(--ink);margin-left:5px}
 .armornote{margin:0 0 6px;font-size:11px}
 /* An applied armor penalty: a small red superscript beside the stat, keyboard-reachable, opening the armor */
@@ -307,32 +308,71 @@ table.t.cards.eqcards .btn.small.danger{padding:0 4px;font-size:11px;line-height
 .derived .f.def .defpair .penmark{align-self:start}
 .gcol.flash{box-shadow:0 0 0 2px var(--acc2)}
 
-/* Weapon card: name with its type beside it, a "+N" damage field, and the Size question mark */
-table.t.cards .wpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:4px 6px}
+/* Weapon card: a Melee/Ranged choice and the weapon list, then the stats the list fills, the ammo strip
+   and the fire buttons. The card is narrow inside the three-column gear layout and wide when the gear
+   stacks, so the fire block follows the card's own width, not the window's. */
+table.t.cards .wpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:4px 6px}
 table.t.cards .wf{display:block;min-width:0}
-.wtype{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px}
+.wtype{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px;min-width:0}
 table.t.cards .wsize{display:flex;align-items:center;gap:4px}
 table.t.cards .wsize input{flex:1;min-width:0}
 .qmark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;border:1px solid var(--line);border-radius:50%;font:700 11px/1 Georgia,serif;color:var(--acc2);cursor:help}
 .qmark:hover{border-color:var(--acc2)}
 .qmark:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}
+/* Ranged keeps Range, Damage, Size and Strength on one row; melee drops Range and uses .w3. */
+/* Range takes a little more of the row: "200/400/800" is the longest value the list holds. */
+.w4{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:4px 6px}
+/* The Range label carries its unit on a second line, so the four boxes line up at the bottom of the row
+   rather than each label deciding where its input starts. */
+table.t.cards .w4 .wf{display:flex;flex-direction:column;justify-content:flex-end}
 .clbl .unit{margin-left:6px;font-size:10px;font-style:italic;letter-spacing:0;text-transform:none;color:var(--dim)}
-/* ranged weapon: Range, Clip, Current and reset on one line; stats with the 2x2 fire block beside them.
-   The card is narrow inside the three-column gear layout and wide when the gear stacks, so the
-   arrangement follows the card's own width, not the window's. */
+.w4 .clbl .unit{display:block;margin-left:0}
 .gcol{container-type:inline-size}
-.wtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 6px;align-items:end}
-.wammo-b{display:flex;align-items:flex-end}
+/* Clip, Ammo with its reload, and Mags under the stats. */
+.wammorow{align-items:end}
+.wammo-b{display:flex;align-items:center;gap:4px;min-width:0}
 .wammo-b .btn{padding:4px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.wammo-b .wcur{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .wcur{font-variant-numeric:tabular-nums}
-.wrow2{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-/* Narrow card: the four fire buttons sit under the stats as one row (1x4). */
+/* A stat the weapon list fills is shown, not typed. */
+table.t.cards input[readonly]{color:#c6cec9;border-color:#2f3a36;cursor:default}
+/* Narrow card: the four fire buttons sit under the ammo strip as one row (1x4). */
 .wfireblock{display:grid;grid-auto-flow:row;grid-template-columns:repeat(4,auto);gap:4px;justify-content:start}
 .wfireblock .btn{padding:3px 8px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
-@container (min-width:330px){.wtop{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto}}
-@container (min-width:400px){.wrow2{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}.wfireblock{grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:auto auto}}
+.wfireblock .btn:disabled{opacity:.45;cursor:not-allowed}
+@container (min-width:400px){.wfireblock{grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:auto auto}}
 /* An empty clip turns the readout into a flashing RELOAD; it still takes a click to type the count. */
 .wcur.empty{color:#e08b83;border-color:#b5524a;animation:reloadflash 1s steps(2,end) infinite}
 @keyframes reloadflash{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.wcur.empty{animation:none;color:#e08b83;border-color:#b5524a}}
+
+/* One field-label style for the whole sheet: same size, same weight, sentence case, no tracking.
+   It comes last so it settles every module at once: page 1, the armor block, weapons, equipment,
+   the derived-stat rows and the print view all read from this rule. Section headings keep their
+   display font; these are the labels over the fields. */
+.f,
+.derived .f,
+.condtop .derived .f,
+table.t.cards td::before,
+table.t.cards .clbl,
+.armorline,
+.vitrow .beatgrp .nm,
+.hwcol h3,
+.aspcol h3,
+.itemed .f,
+.dgf {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+/* The value beside an armor rating keeps its own size; only the label changed. */
+.armorline b { font: 400 15px/1.3 "EB Garamond", Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+
+/* A weapon saved before the picker keeps its own numbers and is marked with a small red glow, so a legacy
+   entry is visible at a glance until it is switched to a weapon from the list. */
+table.t.cards tr.wlegacy{box-shadow:0 0 0 1px rgba(181,82,74,.6),0 0 9px rgba(181,82,74,.3)}

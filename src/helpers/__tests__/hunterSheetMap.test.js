@@ -147,44 +147,70 @@ describe("Armor types", () => {
 });
 
 describe("Weapon card", () => {
-  it("puts the ranged/melee type beside the weapon name", () => {
-    expect(sheet).toMatch(/function weaponRow\(r\)/);
+  const css = () => read("src/site/styles/hunter-sheet.scss");
+  it("picks the type first, then the weapon from the rules list", () => {
+    expect(sheet).toMatch(/var WEAPONS = \[/);
+    expect(sheet).toMatch(/function weaponByName\(n\)/);
     expect(sheet).toMatch(/\['melee', 'Melee'\], \['ranged', 'Ranged'\]/);
-    expect(sheet).toMatch(/class: 'wpair'/);
-    expect(sheet).toMatch(/field2\('Weapon\/Attack', nameInp\)/);
+    expect(sheet).toMatch(/class: 'wpick'/);
+    expect(sheet).toMatch(/WEAPONS\.filter\(function \(w\) \{ return w\[0\] === r\.type; \}\)/);
+    expect(sheet).toMatch(/\['__custom', 'Custom \/ typed'\]/);
   });
-  it("shows range and clip only while the weapon is ranged, and says the range is in yards/meters", () => {
-    expect(sheet).toMatch(/if \(r\.type === 'ranged'\) \{/);
+  it("keeps the rules list in one table, both types", () => {
+    expect(sheet).toMatch(/\['ranged', 'Rifle', '4', '200\/400\/800', '5', '2', '-5', ''\]/);
+    expect(sheet).toMatch(/\['melee', 'Fire Axe', '3', '', '', '3', '3', '9-again, two-handed'\]/);
+    expect((sheet.match(/^    \['melee', '/gm) || []).length).toBe(18);
+    expect((sheet.match(/^    \['ranged', '/gm) || []).length).toBe(16);
+  });
+  it("fills Range, Damage, Size and Strength from the chosen weapon, on one row", () => {
+    expect(sheet).toMatch(/r\.pick = w\[1\]; r\.name = w\[1\]; r\.damage = w\[2\]; r\.range = w\[3\]; r\.clip = w\[4\]; r\.size = w\[5\]; r\.strength = w\[6\]/);
+    expect(sheet).toMatch(/class: r\.type === 'ranged' \? 'w4' : 'w3'/);
+    expect(css()).toMatch(/\.w4\{display:grid;grid-template-columns:minmax\(0,1\.3fr\) repeat\(3,minmax\(0,1fr\)\)/);
     expect(sheet).toMatch(/document\.createTextNode\('Range'\), el\('span', \{ class: 'unit', text: 'yards \/ meters' \}\)/);
-    expect(sheet).toMatch(/r\.type = typeSel\.value; tr\.replaceWith\(weaponRow\(r\)\)/);
   });
-  it("shows damage as +N and never stores the plus", () => {
-    expect(sheet).toMatch(/i\.value = v === '' \? '' : '\+' \+ v/);
-    expect(sheet).toMatch(/set\(i\.value\.replace/);
+  it("shows a listed weapon's stats read-only so the card cannot drift from the rules", () => {
+    expect(sheet).toMatch(/var listed = !!weaponByName\(r\.pick\)/);
+    expect(sheet).toMatch(/if \(listed\) \{ i\.readOnly = true; i\.title = label \+ ': from the weapon list'; \}/);
+    expect(sheet).toMatch(/if \(listed\) \{ dmg\.readOnly = true;/);
+    expect(css()).toMatch(/table\.t\.cards input\[readonly\]\{color:#c6cec9;border-color:#2f3a36;cursor:default\}/);
   });
-  it("puts Damage, Size and Strength on one row", () => {
-    expect(sheet).toMatch(/class: 'w3'/);
-    expect(sheet).toMatch(/field2\('Damage', plusInput/);
-    expect(sheet).toMatch(/lab\('Size'\)/);
-    expect(sheet).toMatch(/field2\('Strength'/);
+  it("keeps Clip, Ammo and Mags editable under the stats, then the fire buttons", () => {
+    expect(sheet).toMatch(/field2\('Clip', clipInp\)/);
+    expect(sheet).toMatch(/lab\('Ammo'\)/);
+    expect(sheet).toMatch(/field2\('Mags', magsInp\)/);
+    expect(sheet).toMatch(/class: 'w3 wammorow'/);
+    expect(sheet).toMatch(/\[\['Single fire', 1\], \['Short burst', 3\], \['Medium burst', 10\], \['Long burst', 20\]\]/);
   });
-  it("tracks current ammo with a reset and the four fire buttons", () => {
-    expect(sheet).toMatch(/\['Single fire', 1\], \['Short burst', 3\], \['Medium burst', 10\], \['Long burst', 20\]/);
-    expect(sheet).toMatch(/cur\.textContent = out \? 'RELOAD' : 'Current ' \+ n/);
+  it("still turns an empty clip into a flashing RELOAD", () => {
+    expect(sheet).toMatch(/cur\.textContent = out \? 'RELOAD' : 'Ammo ' \+ n/);
     expect(sheet).toMatch(/cur\.classList\.toggle\('empty', out\)/);
-    expect(sheet).toMatch(/refill\.addEventListener\('click', function \(\) \{ setAmmo\(maxAmmo\(\)\); \}\)/);
-    expect(sheet).toMatch(/setAmmo\(ammoNow\(\) - b\[1\]\)/);
     expect(sheet).toMatch(/r\.ammo = String\(Math\.max\(0, n\)\)/);
-    expect(sheet).toMatch(/ammo: ''/);
   });
-  it("puts Range, Clip, Current and the reset on one line, and the fire block beside the stats", () => {
-    expect(sheet).toMatch(/class: 'wtop'/);
-    expect(sheet).toMatch(/class: 'wrow2'/);
-    expect(sheet).toMatch(/class: 'wfireblock'/);
+  it("spends one magazine on a reload, and does nothing at zero", () => {
+    expect(sheet).toMatch(/var m = parseInt\(r\.mags, 10\);\s*if \(isNaN\(m\) \|\| m <= 0\) return;/);
+    expect(sheet).toMatch(/r\.mags = String\(m - 1\);/);
+    expect(sheet).toMatch(/magsInp\.value = r\.mags;/);
+    expect(sheet).toMatch(/setAmmo\(clipMax\(\)\);/);
+    expect(sheet).toMatch(/refill\.title = none \? 'No magazines left to load'/);
   });
-  it("keeps a notes box per weapon, saved with the character", () => {
+  it("does not track ammo for a weapon whose clip is not a number", () => {
+    expect(sheet).toMatch(/cur\.textContent = 'Ammo n\/a'/);
+    expect(sheet).toMatch(/cur\.disabled = off; refill\.disabled = off/);
+  });
+  it("caps Mags at three", () => {
+    expect(sheet).toMatch(/min: '0', max: '3', step: '1', 'aria-label': 'Mags'/);
+    expect(sheet).toMatch(/if \(v !== '' && parseInt\(v, 10\) > 3\) \{ v = '3'; magsInp\.value = v; \}/);
+  });
+  it("keeps a hand-typed weapon as Custom, with a name field and every stat editable", () => {
+    expect(sheet).toMatch(/if \(!listed\) tr\.appendChild\(wide\(\[field2\('Name'/);
+    expect(sheet).toMatch(/r\.type = typeSel\.value;/);
+    expect(sheet).toMatch(/r\.pick = '';/);
+  });
+  it("leaves melee with Damage, Size and Strength only, and notes on both types", () => {
+    expect(sheet).toMatch(/if \(r\.type !== 'ranged'\) \{\s*tr\.appendChild\(wide\(\[stats\]\)\);/);
     expect(sheet).toMatch(/field2\('Notes', area/);
     expect(sheet).toMatch(/notes: ''/);
+    expect(sheet).toMatch(/mags: ''/);
   });
   it("keeps Size with its concealability question mark", () => {
     expect(sheet).toMatch(/1: concealable in anything\. 2: concealable in a long coat\. 3 or more: not concealable\./);
@@ -192,5 +218,51 @@ describe("Weapon card", () => {
   });
   it("gives old weapon saves a type: N/A range and clip mean melee", () => {
     expect(sheet).toMatch(/w\.type = plain\(w\.range\) && plain\(w\.clip\) \? 'melee' : 'ranged'/);
+  });
+  it("keeps a weapon saved before the picker exactly as saved, flagged rather than mapped", () => {
+    expect(sheet).toMatch(/if \(key === 'weapons' && !\('pick' in x\)\) o\.legacy = '1';/);
+    expect(sheet).toMatch(/if \(w\.legacy\) \{ w\.pick = ''; return; \}/);
+    expect(sheet).not.toMatch(/weaponByName\(w\.pick \|\| w\.name\)/);
+  });
+  it("marks a legacy weapon with a red glow and clears it once a weapon is picked", () => {
+    expect(sheet).toMatch(/var tr = el\('tr', r\.legacy \? \{ class: 'wlegacy'/);
+    expect(sheet).toMatch(/r\.legacy = '';/);
+    expect(read("src/site/styles/hunter-sheet.scss")).toMatch(/table\.t\.cards tr\.wlegacy\{box-shadow:0 0 0 1px rgba\(181,82,74,\.6\)/);
+  });
+  it("keeps the fire block on the card's own width: 1x4 narrow, 2x2 wide", () => {
+    expect(css()).toMatch(/\.wfireblock\{display:grid;grid-auto-flow:row;grid-template-columns:repeat\(4,auto\)/);
+    expect(css()).toMatch(/@container \(min-width:400px\)\{\.wfireblock\{grid-auto-flow:column;grid-template-rows:repeat\(2,auto\)/);
+  });
+});
+
+
+describe("Field labels", () => {
+  const css = read("src/site/styles/hunter-sheet.scss");
+  it("uses one label style everywhere: 11px, regular weight, sentence case, no tracking", () => {
+    const block = /\.f,\n\.derived \.f,\n\.condtop \.derived \.f,\ntable\.t\.cards td::before,\ntable\.t\.cards \.clbl,\n\.armorline,[\s\S]*?\}/.exec(css);
+    expect(block).toBeTruthy();
+    const rule = block[0];
+    expect(rule).toMatch(/font-size: 11px/);
+    expect(rule).toMatch(/font-weight: 400/);
+    expect(rule).toMatch(/letter-spacing: 0/);
+    expect(rule).toMatch(/text-transform: none/);
+    expect(rule).toMatch(/font-family: "EB Garamond"/);
+  });
+  it("leaves no uppercase transform or small-caps font on a label", () => {
+    expect(css).not.toMatch(/\.armorline\{[^}]*text-transform:uppercase/);
+    expect(css).not.toMatch(/^\.f\{[^}]*text-transform:uppercase/m);
+    expect(css).not.toMatch(/table\.t\.cards (?:td::before|\.clbl)\{[^}]*"Marcellus SC"/);
+    expect(css).not.toMatch(/\.vitrow \.beatgrp \.nm\{font:[^}]*Marcellus/);
+  });
+  it("keeps the three gear headings in caps", () => {
+    expect(css).toMatch(/\.gcol>h3\{text-transform:uppercase\}/);
+  });
+  it("keeps the armor values at their own size", () => {
+    expect(css).toMatch(/\.armorline b \{ font: 400 15px\/1\.3 "EB Garamond"/);
+  });
+  it("names the three gear columns Weapons, Armor and Equipment", () => {
+    expect(sheet).toMatch(/el\('h3', \{ text: 'Weapons' \}\)/);
+    expect(sheet).toMatch(/el\('h3', \{ text: 'Armor' \}\)/);
+    expect(sheet).toMatch(/el\('h3', \{ text: 'Equipment' \}\)/);
   });
 });
