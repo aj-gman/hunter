@@ -893,8 +893,9 @@
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
     var hwCol = el('div', { class: 'hwrow' }), hCol = el('div', { class: 'hwcol' }), wCol = el('div', { class: 'hwcol' }); hwCol.appendChild(hCol); hwCol.appendChild(wCol);
-    // health
-    hCol.appendChild(el('h3', { text: 'Health' }));
+    // health: the heading carries the wound penalty on its right, then the boxes, then the damage buttons
+    var hpen = el('div', { class: 'hpen' });
+    hCol.appendChild(el('div', { class: 'hhead' }, [el('h3', { text: 'Health' }), hpen]));
     var GLYPH = ['', '/', 'X', '#'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
     // Damage is taken by type: bashing fills the next empty box, lethal takes a bashing box first, aggravated
     // takes a lethal box first. Nothing clears on a timer - the 15 minutes, 2 days and one week are rules for
@@ -905,9 +906,9 @@
       b.addEventListener('click', function () { takeDamage(k[1]); });
       hdmg.appendChild(b);
     });
-    hCol.appendChild(hdmg);
     var hb = el('div', { class: 'boxes' }); hCol.appendChild(hb);
-    var hpen = el('div', { class: 'hpen' }), hflag = el('div', { class: 'hflags', role: 'status', 'aria-live': 'polite' });
+    hCol.appendChild(hdmg);
+    var hflag = el('div', { class: 'hflags', role: 'status', 'aria-live': 'polite' });
     function takeDamage(type) {
       var n = derived().health, h = state.health, i, at;
       while (h.length < n) h.push(0);
@@ -949,10 +950,7 @@
       hflag.hidden = !st.flags.length;
     }
     refreshers.push(paintHealth);
-    hCol.appendChild(hpen);
     hCol.appendChild(hflag);
-    var hhint = el('div', { class: 'hint' }, [document.createTextNode('bashing /, lethal X, aggravated #. Click a box to change it.')]);
-    hCol.appendChild(hhint);
     // willpower
     wCol.appendChild(el('h3', { text: 'Willpower' }));
     var wd = el('div', { class: 'boxes' }); wCol.appendChild(wd);
