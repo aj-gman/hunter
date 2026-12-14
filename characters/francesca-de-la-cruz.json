@@ -163,27 +163,27 @@
     {
       "name": "Vampire Survivor",
       "dots": 2,
-      "desc": "This character has been attacked by vampires before and has managed to survive the attack "
+      "desc": "This character has been attacked by vampires before and has managed to survive the attack. Use Cases: Fghting against vampires, particularly in melee and/or hand-to-hand combat, identifying signs of a vampire attack or people attacked by vampires, resisting mental effects and attacks by vampires"
     },
     {
       "name": "Langauge (Italian)",
       "dots": 2,
-      "desc": "This character is fluent in read, writing, speaking, and understanding Italian"
+      "desc": "This character is fluent in read, writing, speaking, and understanding Italian. Use Cases: Translating Italian to English, identifying and understanding different Italian dialects or archaic Italian, socializing with Italian locals"
     },
     {
-      "name": "Carnival Worker",
+      "name": "Carnival Game Worker",
       "dots": 1,
-      "desc": "This character has spent many days and nights working at an amusement park"
+      "desc": "This character has spent many days and nights working at an amusement park. Use Cases: Standing for long periods of time, particularly in the heat or cold, using Point of Sale systems, waiting long periods of time while nothing happens, convincing people to buy s0mething they don't need, explaining the rules of something to someone"
     },
     {
       "name": "Aviation Maintenance Experience",
       "dots": 2,
-      "desc": "This character spent time training to become an Aviation Maintenance Technician"
+      "desc": "This character spent time training to become an Aviation Maintenance Technician. Use Cases: Knowledge of FAA regulations, how to use tools since as wrenches, screwdrivers, drills, etc., working with sheet metal, knowledge of different aviation fuels, knowledge of various aircraft and rotary wing systems included, but not limited to: hydraulics, pitot-static system, fire detection and suppression, knowledge of how to fill out maintenance forms, knowledge of safety procedures and proper PPE"
     },
     {
       "name": "Improvised Weaponry",
       "dots": 2,
-      "desc": "This character can an improvised weapon almost anywhere"
+      "desc": "This character can an improvised weapon almost anywhere. Use Cases: Finding something that can be used as a weapon or shield, using said weapon or shield in combat"
     }
   ],
   "aspirations": [
@@ -196,9 +196,15 @@
     3,
     1
   ],
-  "conditions": [],
+  "conditions": [
+    "Swooned"
+  ],
   "touchstones": [],
-  "code": [],
+  "code": [
+    "I hunt Monsters to ensure the survival of myself, my family, and those like me",
+    "Remember first and foremost that this is a job, like any other, and thus there are severe consequnces for failure",
+    "Protect those who are uninvolved and unaware, like children, and keep them from learning the truth, if possible"
+  ],
   "health": [
     0,
     0,
@@ -210,7 +216,7 @@
     0,
     0
   ],
-  "willpowerSpent": 0,
+  "willpowerSpent": 3,
   "willpowerRisked": false,
   "integrity": {
     "value": 7,
@@ -222,28 +228,11 @@
     "experience": "0",
     "size": "5"
   },
-  "beats": 0,
+  "beats": 1,
   "defenseAttacked": 0,
-  "endowments": [
-    {
-      "name": "Setto",
-      "dots": 2,
-      "pool": "",
-      "desc": ""
-    }
-  ],
+  "endowments": [],
   "tactics": [],
-  "weapons": [
-    {
-      "name": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
-      "cost": ""
-    }
-  ],
+  "weapons": [],
   "armor": {},
   "equipment": [],
   "safehouse": [],
