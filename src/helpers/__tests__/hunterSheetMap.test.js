@@ -74,7 +74,17 @@ describe("Gear without Cost", () => {
     expect(sheet).toMatch(/auto: \{ structure: function \(r\)/);
     expect(sheet).toMatch(/String\(sz \+ du\)/);
     expect(sheet).not.toMatch(/\['equipment', \{[^}]*structure/);
-    expect(sheet).toMatch(/'name', 'durability', 'structure', 'size', 'notes'\], 'Item', 'cards', \{/);
+    expect(sheet).toMatch(/'name', 'durability', 'structure', 'size', 'notes'\], 'Item', 'cards eqcards', \{/);
+  });
+  it("equipment cards carry the compact card class and the tight wrapper", () => {
+    expect(sheet).toMatch(/eqTable\.className = 'tbl-wrap eqwrap'/);
+    const css = read("src/site/styles/hunter-sheet.scss");
+    expect(css).toMatch(/table\.t\.cards\.eqcards tr\{gap:1px 6px;padding:3px 4px;margin-bottom:4px\}/);
+    expect(css).toMatch(/\.eqwrap \.addrow\{margin-top:4px/);
+  });
+  it("keeps no Availability field on equipment", () => {
+    expect(sheet).not.toMatch(/Availability/i);
+    expect(sheet).not.toMatch(/'name', 'durability',[^\]]*'availability'/i);
   });
   it("Durability label links to the durability rules page", () => {
     const m = /var DURABILITY_URL = SITE \+ '([^']*)'/.exec(sheet);
