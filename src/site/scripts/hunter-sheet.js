@@ -105,7 +105,7 @@
     Object.keys(d.expandedMerits || {}).forEach(function (k) { var t = str(d.expandedMerits[k]); if (t) ords.push({ name: k.replace(/Merit/g, 'Trademark'), dots: 1, desc: t }); });
     s.merits = s.merits.slice(0, 2).concat(ords);
     // Endowments, weapons, equipment, safehouse: variable length (rows added with +), completely empty rows dropped.
-    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
+    [['endowments', { name: '', dots: 0, pool: '', desc: '' }], ['weapons', { name: '', type: '', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', notes: '' }], ['equipment', { name: '', durability: '', size: '', notes: '' }], ['safehouse', { location: '', desc: '' }]].forEach(function (kv) {
       var key = kv[0], shape = kv[1];
       if (!Array.isArray(d[key])) return;
       s[key] = d[key].slice(0, 50).map(function (x) {
@@ -1047,30 +1047,24 @@
       var note = '1: concealable in anything. 2: concealable in a long coat. 3 or more: not concealable.';
       return el('span', { class: 'qmark', role: 'note', tabindex: '0', title: note, 'aria-label': 'Size. ' + note, text: '?' });
     }
-    // A weapon: name with its ranged/melee type beside it; range (in yards/metres) and clip only while
-    // ranged; damage, size and strength on one row; and for a ranged weapon a live ammo strip.
+    // A weapon card, as sketched: name with its ranged/melee type; then Range (in yards/metres), Clip,
+    // the Current readout and the reset button on one line; then Damage, Size and Strength with the four
+    // fire buttons beside them (single over short burst, medium burst over long burst); then a notes box.
     function weaponRow(r) {
       var tr = el('tr');
       function lab(t) { return el('span', { class: 'clbl', text: t }); }
-      function cell(label, kids) { return el('td', { 'data-label': label }, kids); }
       function wide(kids) { return el('td', { class: 'wide', 'data-label': '' }, kids); }
+      function field2(label, control) { return el('label', { class: 'wf' }, [lab(label), control]); }
       var typeSel = el('select', { class: 'wtype', 'aria-label': 'Weapon type' });
       [['melee', 'Melee'], ['ranged', 'Ranged']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === r.type) op.selected = true; typeSel.appendChild(op); });
       var nameInp = text(function () { return r.name; }, function (v) { r.name = v; }, { 'aria-label': 'Weapon/Attack' });
       tr.appendChild(wide([el('div', { class: 'wpair' }, [
-        el('label', { class: 'wf' }, [lab('Weapon/Attack'), nameInp]),
-        el('label', { class: 'wf' }, [lab('Type'), typeSel])])]));
-      var clipInp = null;
-      if (r.type === 'ranged') {
-        tr.appendChild(cell('', [el('span', { class: 'clbl' }, [document.createTextNode('Range'), el('span', { class: 'unit', text: 'yards / meters' })]),
-          text(function () { return r.range; }, function (v) { r.range = v; }, { 'aria-label': 'Range, yards / meters' })]));
-        clipInp = text(function () { return r.clip; }, function (v) { r.clip = v; }, { 'aria-label': 'Clip' });
-        tr.appendChild(cell('Clip', [clipInp]));
-      }
-      tr.appendChild(wide([el('div', { class: 'w3' }, [
-        el('label', { class: 'wf' }, [lab('Damage'), plusInput(function () { return r.damage; }, function (v) { r.damage = v; })]),
+        field2('Weapon/Attack', nameInp),
+        field2('Type', typeSel)])]));
+      var stats = el('div', { class: 'w3' }, [
+        field2('Damage', plusInput(function () { return r.damage; }, function (v) { r.damage = v; })),
         el('label', { class: 'wf' }, [lab('Size'), el('div', { class: 'wsize' }, [text(function () { return r.size; }, function (v) { r.size = v; }, { 'aria-label': 'Size' }), sizeQuestion()])]),
-        el('label', { class: 'wf' }, [lab('Strength'), text(function () { return r.strength; }, function (v) { r.strength = v; }, { 'aria-label': 'Strength' })])])]));
+        field2('Strength', text(function () { return r.strength; }, function (v) { r.strength = v; }, { 'aria-label': 'Strength' }))]);
       if (r.type === 'ranged') {
         // Ammo lives with the weapon and is saved with the character, so a reload mid-session survives a
         // save and a reload of the page. The full clip is the first number in the Clip field ("17+1" -> 17).
@@ -1078,7 +1072,12 @@
         var ammoNow = function () { var n = parseInt(r.ammo, 10); return isNaN(n) ? maxAmmo() : Math.max(0, n); };
         var cur = el('button', { type: 'button', class: 'btn small wcur', 'aria-live': 'polite', title: 'Rounds left: click to set' });
         var refill = el('button', { type: 'button', class: 'btn small wref', text: '\u21bb', 'aria-label': 'Reset the clip to full', title: 'Reset to the full clip' });
-        function paintAmmo() { cur.textContent = 'Current ' + ammoNow(); }
+        function paintAmmo() {
+          var n = ammoNow(), out = n <= 0;
+          cur.textContent = out ? 'RELOAD' : 'Current ' + n;
+          cur.classList.toggle('empty', out);
+          cur.setAttribute('aria-label', out ? 'Out of ammo, reload. Click to set the rounds' : 'Current ammo ' + n + '. Click to set the rounds');
+        }
         function setAmmo(n) { r.ammo = String(Math.max(0, n)); paintAmmo(); changed(); }
         cur.addEventListener('click', function () {
           var v = window.prompt('Rounds left in ' + (r.name || 'this weapon'), String(ammoNow()));
@@ -1087,16 +1086,26 @@
           if (!isNaN(n)) setAmmo(n);
         });
         refill.addEventListener('click', function () { setAmmo(maxAmmo()); });
-        var strip = el('div', { class: 'wammo' }, [cur, refill]);
+        var clipInp = text(function () { return r.clip; }, function (v) { r.clip = v; }, { 'aria-label': 'Clip' });
+        clipInp.addEventListener('input', paintAmmo);
+        paintAmmo();
+        tr.appendChild(wide([el('div', { class: 'wtop' }, [
+          el('label', { class: 'wf' }, [el('span', { class: 'clbl' }, [document.createTextNode('Range'), el('span', { class: 'unit', text: 'yards / meters' })]),
+            text(function () { return r.range; }, function (v) { r.range = v; }, { 'aria-label': 'Range, yards / meters' })]),
+          field2('Clip', clipInp),
+          el('div', { class: 'wammo-b' }, [cur]),
+          el('div', { class: 'wammo-b' }, [refill])])]));
+        var fireBlock = el('div', { class: 'wfireblock' });
         [['Single fire', 1], ['Short burst', 3], ['Medium burst', 10], ['Long burst', 20]].forEach(function (b) {
           var fire = el('button', { type: 'button', class: 'btn small wfire', text: b[0], title: 'Fire: ' + b[1] + ' round' + (b[1] > 1 ? 's' : '') });
           fire.addEventListener('click', function () { setAmmo(ammoNow() - b[1]); });
-          strip.appendChild(fire);
+          fireBlock.appendChild(fire);
         });
-        paintAmmo();
-        clipInp.addEventListener('input', paintAmmo);
-        tr.appendChild(wide([strip]));
+        tr.appendChild(wide([el('div', { class: 'wrow2' }, [stats, fireBlock])]));
+      } else {
+        tr.appendChild(wide([stats]));
       }
+      tr.appendChild(wide([field2('Notes', area(function () { return r.notes; }, function (v) { r.notes = v; }, { rows: 2, 'aria-label': 'Weapon notes' }))]));
       var rm = el('button', { type: 'button', class: 'btn small danger', text: '\u2715', 'aria-label': 'Remove Weapon row' });
       rm.addEventListener('click', function () { var i = state.weapons.indexOf(r); if (i >= 0) state.weapons.splice(i, 1); tr.remove(); changed(); });
       tr.appendChild(el('td', {}, [rm]));
@@ -1109,7 +1118,7 @@
       t.appendChild(tb);
       var add = el('button', { type: 'button', class: 'btn small addrow', text: '+ Weapon' });
       add.addEventListener('click', function () {
-        var r = { name: '', type: 'melee', damage: '', range: '', clip: '', size: '', strength: '', ammo: '' };
+        var r = { name: '', type: 'melee', damage: '', range: '', clip: '', size: '', strength: '', ammo: '', notes: '' };
         state.weapons.push(r); tb.appendChild(weaponRow(r)); changed();
       });
       return el('div', { class: 'tbl-wrap' }, [t, add]);
