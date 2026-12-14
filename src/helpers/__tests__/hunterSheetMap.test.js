@@ -133,7 +133,7 @@ describe("Weapon card", () => {
     expect(sheet).toMatch(/function weaponRow\(r\)/);
     expect(sheet).toMatch(/\['melee', 'Melee'\], \['ranged', 'Ranged'\]/);
     expect(sheet).toMatch(/class: 'wpair'/);
-    expect(sheet).toMatch(/lab\('Weapon\/Attack'\), nameInp/);
+    expect(sheet).toMatch(/field2\('Weapon\/Attack', nameInp\)/);
   });
   it("shows range and clip only while the weapon is ranged, and says the range is in yards/meters", () => {
     expect(sheet).toMatch(/if \(r\.type === 'ranged'\) \{/);
@@ -146,17 +146,27 @@ describe("Weapon card", () => {
   });
   it("puts Damage, Size and Strength on one row", () => {
     expect(sheet).toMatch(/class: 'w3'/);
-    expect(sheet).toMatch(/lab\('Damage'\), plusInput/);
+    expect(sheet).toMatch(/field2\('Damage', plusInput/);
     expect(sheet).toMatch(/lab\('Size'\)/);
-    expect(sheet).toMatch(/lab\('Strength'\)/);
+    expect(sheet).toMatch(/field2\('Strength'/);
   });
   it("tracks current ammo with a reset and the four fire buttons", () => {
     expect(sheet).toMatch(/\['Single fire', 1\], \['Short burst', 3\], \['Medium burst', 10\], \['Long burst', 20\]/);
-    expect(sheet).toMatch(/cur\.textContent = 'Current ' \+ ammoNow\(\)/);
+    expect(sheet).toMatch(/cur\.textContent = out \? 'RELOAD' : 'Current ' \+ n/);
+    expect(sheet).toMatch(/cur\.classList\.toggle\('empty', out\)/);
     expect(sheet).toMatch(/refill\.addEventListener\('click', function \(\) \{ setAmmo\(maxAmmo\(\)\); \}\)/);
     expect(sheet).toMatch(/setAmmo\(ammoNow\(\) - b\[1\]\)/);
     expect(sheet).toMatch(/r\.ammo = String\(Math\.max\(0, n\)\)/);
     expect(sheet).toMatch(/ammo: ''/);
+  });
+  it("puts Range, Clip, Current and the reset on one line, and the fire block beside the stats", () => {
+    expect(sheet).toMatch(/class: 'wtop'/);
+    expect(sheet).toMatch(/class: 'wrow2'/);
+    expect(sheet).toMatch(/class: 'wfireblock'/);
+  });
+  it("keeps a notes box per weapon, saved with the character", () => {
+    expect(sheet).toMatch(/field2\('Notes', area/);
+    expect(sheet).toMatch(/notes: ''/);
   });
   it("keeps Size with its concealability question mark", () => {
     expect(sheet).toMatch(/1: concealable in anything\. 2: concealable in a long coat\. 3 or more: not concealable\./);
