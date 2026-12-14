@@ -1,31 +1,34 @@
 {
   "/": [
     "Rome",
-    "Core",
     "Lore",
-    "Rules"
+    "Rules",
+    "z-SITE",
+    "AI Policy"
   ],
   "/Rome": [
     "Sessions",
-    "Rome",
+    "Locations",
     "NO GODS, NO MASTERS"
   ],
   "/Rome/Sessions": [
-    "Session Zero"
+    "Session Zero",
+    "In The Pines"
   ],
-  "/Core": [
-    "Lore (Vampire)"
-  ],
-  "/Core/Lore (Vampire)": [
-    "Vampire"
+  "/Rome/Locations": [
+    "Rome",
+    "The Safehouse",
+    "Vatican City"
   ],
   "/Lore": [
-    "Organizations"
+    "Organizations",
+    "Hunted"
   ],
   "/Lore/Organizations": [
     "Conspiracies",
     "Compacts",
-    "Cells"
+    "Cells",
+    "Guardia di Finanzia"
   ],
   "/Lore/Organizations/Conspiracies": [
     "Ascelpion",
@@ -36,7 +39,8 @@
     "Hototogisu",
     "Knights of Saint George",
     "Malleus Maleficarum",
-    "VALKYRIE"
+    "VALKYRIE",
+    "Order of Malta"
   ],
   "/Lore/Organizations/Compacts": [
     "Compact",
@@ -45,32 +49,54 @@
   ],
   "/Lore/Organizations/Cells": [
     "Cell",
-    "Our Hunters"
+    "The Figbirds"
+  ],
+  "/Lore/Hunted": [
+    "Monsters",
+    "The Slasher",
+    "The Vampire"
   ],
   "/Rules": [
-    "Tactics",
-    "Endowments",
-    "Hunter The Vigil",
-    "Advancement",
-    "Bygone",
-    "Condition",
-    "Dread Power",
-    "Nest",
-    "Sentient Place",
-    "Tainted Place",
-    "Tilt"
+    "Character Features",
+    "Hunter Abilities",
+    "Hunted Abilities",
+    "Combat",
+    "Durability",
+    "Hunter (HUB)"
   ],
-  "/Rules/Tactics": [
+  "/Rules/Character Features": [
+    "Advancement",
+    "Aspirations",
+    "Conditions",
+    "Tilt",
+    "Trademarks"
+  ],
+  "/Rules/Hunter Abilities": [
+    "Endowments",
+    "Tactics"
+  ],
+  "/Rules/Hunter Abilities/Endowments": [
+    "Endowments",
+    "Setto"
+  ],
+  "/Rules/Hunter Abilities/Tactics": [
     "Mental Tactics",
     "Teamwork"
   ],
-  "/Rules/Tactics/Mental Tactics": [
+  "/Rules/Hunter Abilities/Tactics/Mental Tactics": [
     "Identification",
     "Monster Lore",
     "Profiling",
     "Sweep"
   ],
-  "/Rules/Endowments": [
-    "Setto"
+  "/Rules/Hunted Abilities": [
+    "Bygone",
+    "Dread Power",
+    "Nest",
+    "Sentient Place",
+    "Tainted Place"
+  ],
+  "/z-SITE": [
+    "To Do List"
   ]
 }
