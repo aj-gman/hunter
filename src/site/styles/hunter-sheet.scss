@@ -198,8 +198,14 @@ table.t.cards,table.t.cards tbody{display:block}table.t.cards thead{display:none
 table.t.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;border:1px solid var(--line);padding:6px;margin-bottom:6px}
 table.t.cards td{display:block;padding:0;min-width:0}
 table.t.cards td::before{content:attr(data-label);display:block;font:400 10px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
-table.t.cards td:first-child,table.t.cards td[data-label="Notes"],table.t.cards td:last-child{grid-column:1/-1}
-table.t.cards td:last-child{justify-self:end}
+table.t.cards td.wide{grid-column:1/-1}
+table.t.cards td:last-child{grid-column:1/-1;justify-self:end}
+table.t.cards td:last-child::before,table.t.cards td[data-label=""]::before{display:none}
+/* a column label that links to its rules page, and a value the sheet works out itself */
+table.t.cards .clbl{display:block;font:400 10px "Marcellus SC",serif;letter-spacing:1px;color:var(--dim)}
+table.t.cards .clbl a{color:var(--acc2);text-decoration:none}
+table.t.cards .clbl a:hover{text-decoration:underline}
+table.t.cards .autoval{display:block;padding:4px 6px;border:1px solid transparent;font:15px/1.35 "EB Garamond",Georgia,serif;color:var(--ink)}
 @media (max-width:900px){.gear3{grid-template-columns:1fr}}
 
 /* Page 4: Safehouse */
@@ -273,3 +279,18 @@ table.t.cards td:last-child{justify-self:end}
 .hwcol .spec{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;background:#0b0f0e;border:1.5px solid var(--acc2);border-radius:2px;cursor:pointer;position:relative;display:inline-block}
 .hwcol .spec:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .hwcol .spec:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Armor: one flat type list with read-only cells; a penalty in effect is tinted red */
+.armorsel{width:100%;background:#121615;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font:inherit;border-radius:2px}
+.armorgrid{margin:8px 0 8px;gap:10px 14px}
+.armorgrid .f{margin:0}
+.armorgrid .f .autoval{display:block;margin-top:2px;font:15px/1.35 "EB Garamond",Georgia,serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.armorgrid .f .sublab{display:block;margin-top:1px;font-size:10px;font-style:italic;letter-spacing:0;text-transform:none;color:var(--dim);line-height:1.2}
+/* An applied armor penalty: a small red superscript beside the stat, keyboard-reachable, opening the armor */
+.penmark{display:inline-block;margin-left:3px;font:700 11px/1 "EB Garamond",Georgia,serif;color:var(--red);letter-spacing:0;text-decoration:none;vertical-align:super;cursor:pointer;border-radius:2px}
+.penmark:hover{text-decoration:underline}
+.penmark:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.penmark[hidden]{display:none}
+.derived .f .valpair{display:inline-flex;align-items:baseline;gap:1px}
+.derived .f.def .defpair .penmark{align-self:start}
+.gcol.flash{box-shadow:0 0 0 2px var(--acc2)}
