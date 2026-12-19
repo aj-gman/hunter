@@ -223,16 +223,16 @@
     "Bring the guilty to justice -Personal-"
   ],
   "health": [
-    1,
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0
+    3,
+    2,
+    2,
+    2,
+    2
   ],
-  "willpowerSpent": 2,
+  "willpowerSpent": 3,
   "willpowerRisked": false,
   "integrity": {
     "value": 9,
@@ -247,8 +247,8 @@
     "defense": "3",
     "initiative": "5"
   },
-  "beats": 2,
-  "defenseAttacked": 0,
+  "beats": 3,
+  "defenseAttacked": 1,
   "endowments": [
     {
       "name": "Setto",
@@ -338,6 +338,14 @@
         "color": "#2d18cd",
         "x": 50,
         "y": 50
+      },
+      {
+        "id": "nmxuwkhuk3of",
+        "name": "Raephel Vamp",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 50,
+        "y": 510
       }
     ],
     "links": []
