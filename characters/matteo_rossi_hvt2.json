@@ -12,7 +12,7 @@
     "compact": "",
     "cell": "the Figbirds"
   },
-  "conspiracyDots": 0,
+  "conspiracyDots": 2,
   "attributes": {
     "Intelligence": 3,
     "Wits": 3,
@@ -204,11 +204,11 @@
   ],
   "aspirations": [
     "How deep does the Vampire Control go",
-    "Convince Vivan to get a better Job",
+    "Save People",
     "Capture a Vampire"
   ],
   "aspirationDots": [
-    0,
+    4,
     0,
     0
   ],
@@ -232,10 +232,10 @@
     2,
     2
   ],
-  "willpowerSpent": 3,
+  "willpowerSpent": 0,
   "willpowerRisked": false,
   "integrity": {
-    "value": 9,
+    "value": 10,
     "notes": {
       "9": "Spooked, -2die but when used Spooked"
     }
@@ -247,8 +247,8 @@
     "defense": "3",
     "initiative": "5"
   },
-  "beats": 3,
-  "defenseAttacked": 1,
+  "beats": 4,
+  "defenseAttacked": 0,
   "endowments": [
     {
       "name": "Setto",
@@ -281,32 +281,32 @@
   ],
   "weapons": [
     {
-      "name": "handgun 9mm",
-      "type": "melee",
-      "pick": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
+      "name": "SMG, small",
+      "type": "ranged",
+      "pick": "SMG, small",
+      "damage": "1",
+      "range": "25/50/100",
+      "clip": "30",
+      "size": "2",
+      "strength": "-2",
       "ammo": "",
-      "mags": "",
-      "notes": "",
-      "legacy": "1"
+      "mags": "2",
+      "notes": "Micro Uzi ",
+      "legacy": ""
     },
     {
-      "name": "Handgun 9mm",
-      "type": "melee",
-      "pick": "",
-      "damage": "",
-      "range": "",
-      "clip": "",
-      "size": "",
-      "strength": "",
+      "name": "Pistol, light",
+      "type": "ranged",
+      "pick": "Pistol, light",
+      "damage": "1",
+      "range": "20/40/80",
+      "clip": "17",
+      "size": "2",
+      "strength": "0",
       "ammo": "",
-      "mags": "",
-      "notes": "",
-      "legacy": "1"
+      "mags": "2",
+      "notes": "Matteo's Personal Glock 19",
+      "legacy": ""
     }
   ],
   "armor": {
