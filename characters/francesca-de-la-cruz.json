@@ -7,11 +7,12 @@
     "name": "Francesca De La Cruz",
     "concept": "Ex-Carnival worker in over her head",
     "compact": "",
-    "conspiracy": "Hotogisu",
-    "cell": "Figbirds",
+    "conspiracy": "Hototogisu",
+    "cell": "the Figbirds",
     "vice": "Spite",
     "virtue": "Diligence"
   },
+  "conspiracyDots": 2,
   "attributes": {
     "Intelligence": 3,
     "Wits": 3,
@@ -130,7 +131,7 @@
       "specialty": ""
     },
     "Socialize": {
-      "dots": 0,
+      "dots": 1,
       "spec": false,
       "specialty": ""
     },
@@ -148,9 +149,16 @@
   "merits": [
     {
       "name": "Cover",
-      "dots": 5,
+      "dots": 0,
       "desc": "",
-      "subs": [],
+      "subs": [
+        {
+          "name": "Cherry Blossoms Inc Worker",
+          "desc": "",
+          "dots": 5,
+          "assoc": ""
+        }
+      ],
       "kind": "cover"
     },
     {
@@ -184,21 +192,24 @@
       "name": "Improvised Weaponry",
       "dots": 2,
       "desc": "This character can an improvised weapon almost anywhere. Use Cases: Finding something that can be used as a weapon or shield, using said weapon or shield in combat"
+    },
+    {
+      "name": "Resources",
+      "dots": 4,
+      "desc": ""
     }
   ],
   "aspirations": [
     "Why was I attacked as a kid by a vamp?",
     "What is the deal with this corporation?",
-    "Why did they send me to Rome?"
+    "Why is there conflict between the Carthians and Invictus?"
   ],
   "aspirationDots": [
     5,
     3,
-    1
+    2
   ],
-  "conditions": [
-    "Swooned"
-  ],
+  "conditions": [],
   "touchstones": [],
   "code": [
     "I hunt Monsters to ensure the survival of myself, my family, and those like me",
@@ -228,7 +239,7 @@
     "experience": "0",
     "size": "5"
   },
-  "beats": 1,
+  "beats": 2,
   "defenseAttacked": 0,
   "endowments": [
     {
@@ -242,24 +253,37 @@
   "weapons": [
     {
       "name": "Hunting Knife",
+      "type": "melee",
+      "pick": "",
       "damage": "1",
       "range": "N/A",
       "clip": "N/A",
       "size": "2",
       "strength": "1",
-      "cost": "2"
+      "ammo": "",
+      "mags": "",
+      "notes": "",
+      "legacy": "1"
     },
     {
       "name": "Light Pistol (Glock 48)",
+      "type": "ranged",
+      "pick": "",
       "damage": "1",
       "range": "20/40/80",
       "clip": "17+1",
       "size": "1",
       "strength": "2",
-      "cost": "3"
+      "ammo": "",
+      "mags": "",
+      "notes": "",
+      "legacy": "1"
     }
   ],
-  "armor": {},
+  "armor": {
+    "type": "",
+    "desc": ""
+  },
   "equipment": [],
   "safehouse": [],
   "safehouseText": "",
