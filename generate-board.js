@@ -430,16 +430,19 @@ function generateBoardMarkup() {
     return `M${x1.toFixed(0)},${y1.toFixed(0)} Q${cx.toFixed(0)},${cy.toFixed(0)} ${x2.toFixed(0)},${y2.toFixed(0)}`;
   }
 
+  // Strong ties only. A tie is strong when its weight is 2 or more: the two
+  // pages reference each other at least twice, or once each way (a mutual link
+  // adds 1 to the count). Weaker ties are not drawn at all.
+  const strongEdges = edges.filter((e) => e.w >= 2);
   const svg = [];
-  for (const e of edges) {
+  for (const e of strongEdges) {
     const [x1, y1] = pos[e.a];
     const [x2, y2] = pos[e.b];
     const width = 1.3 + Math.min(e.w, 6) * 0.9;
     const op = 0.32 + Math.min(e.w, 6) * 0.09;
     const d = edgePath(x1, y1, x2, y2, 0.2 + rand() * 0.4);
-    const minor = e.w < 2 ? " minor" : "";
     svg.push(
-      `<path class="str${minor}" data-a="${e.a}" data-b="${e.b}" d="${d}" stroke-width="${width.toFixed(1)}" opacity="${op.toFixed(2)}"/>`
+      `<path class="str" data-a="${e.a}" data-b="${e.b}" d="${d}" stroke-width="${width.toFixed(1)}" opacity="${op.toFixed(2)}"/>`
     );
   }
 
@@ -522,54 +525,38 @@ function generateBoardMarkup() {
       nodes.filter((n) => n.group === b).length - nodes.filter((n) => n.group === a).length ||
       a.localeCompare(b)
   );
-  const labels = [];
-  const labelRects = [];
-  for (const g of groupOrder) {
-    const idxs = nodes.map((n, i) => (n.group === g ? i : -1)).filter((i) => i >= 0);
-    if (!idxs.length) continue;
-    const text = groupLabel(g);
-    const bw = 11 * text.length + 56;
-    const bh = 38;
-    let ly = Math.min(...idxs.map((i) => pos[i][1] - dims[i][1] / 2)) - 44;
-    let lx = idxs.reduce((s, i) => s + pos[i][0], 0) / idxs.length;
-    [lx, ly] = resolveLabel(lx, ly, bw, bh, cardRects.concat(labelRects));
-    labelRects.push([lx - bw / 2, ly - bh / 2, bw, bh]);
-    const rot = -2.5 + rand() * 5;
-    labels.push(
-      `<div class="glabel" data-g="${escHtml(g)}" onclick="zoomFolder('${escJs(g)}')" title="Zoom into the ${escHtml(text)} folder" style="left:${lx.toFixed(0)}px;top:${ly.toFixed(0)}px;--rot:${rot.toFixed(1)}deg"><span class="pin silver"></span>${escHtml(text)}</div>`
-    );
-  }
+  // Folder names now live on the folder tiles themselves (board.js draws them), so the
+  // board carries the group -> label map instead of a separate badge per folder.
+  const folderNames = {};
+  groupOrder.forEach((g) => { folderNames[g] = groupLabel(g); });
 
-  // occupied content bounds (cards + badges + masthead) for viewport centering
-  const allRects = cardRects.concat(labelRects);
+  // occupied content bounds (cards + masthead) for viewport centering
+  const allRects = cardRects.slice();
   const BX = Math.min(...allRects.map((r) => r[0])) - 30;
   const BY = Math.min(...allRects.map((r) => r[1])) - 30;
   const BW = Math.max(...allRects.map((r) => r[0] + r[2])) + 30 - BX;
   const BH = Math.max(...allRects.map((r) => r[1] + r[3])) + 30 - BY;
 
-  const total = edges.length;
-  const strong = edges.filter((e) => e.w >= 2).length;
+  const strong = strongEdges.length;
 
-  return `<div id="viewport"><div id="board" data-bx="${BX.toFixed(0)}" data-by="${BY.toFixed(0)}" data-bw="${BW.toFixed(0)}" data-bh="${BH.toFixed(0)}" style="width:${W.toFixed(0)}px;height:${H.toFixed(0)}px">
+  return `<div id="viewport"><div id="board" data-folder-names="${escHtml(JSON.stringify(folderNames))}" data-bx="${BX.toFixed(0)}" data-by="${BY.toFixed(0)}" data-bw="${BW.toFixed(0)}" data-bh="${BH.toFixed(0)}" style="width:${W.toFixed(0)}px;height:${H.toFixed(0)}px">
   <div id="masthead">
     <h1>THE BOARD</h1>
-    <p>Every note in the case file, arranged by how the pages connect. Red strings link pages that reference each other; the thicker the string, the stronger the tie.</p>
+    <p>Every note in the case file, arranged by how the pages connect. Red strings link pages that reference each other more than once, or both ways; the thicker the string, the stronger the tie.</p>
     <div class="stamp">OPEN CASE</div>
   </div>
-  <svg id="strings" class="all" data-strong="${strong}" data-total="${total}">${svg.join("")}</svg>
-  ${labels.join("")}
-  ${cards.join("")}
+  <svg id="strings">${svg.join("")}</svg>
+    ${cards.join("")}
 </div></div>
 <div id="controls">
   <button onclick="zoom(1.25)">+</button>
   <button onclick="zoom(0.8)">−</button>
   <button onclick="fit()">Fit</button>
-  <button onclick="toggleAll(this)">Strong ties only (${strong})</button>
   <a id="sheetlink" href="${SITE_BASE}/sheet/">Character sheet</a>
   <a id="maplink" href="${SITE_BASE}/map/">Map of Rome</a>
 </div>
 <button id="bigpic" onclick="bigPicture()">Bigger picture</button>
-<div id="legend"><b>${nodes.length} notes · ${total} links.</b> Hover a note to see only its wires. Click opens the page on the site. Wire thickness = link strength. All wires are shown on load; the button hides the weaker ones. Click a folder label to zoom into its pages.</div>`;
+<div id="legend"><b>${nodes.length} notes · ${strong} strong ties.</b> Hover a note to see only its wires. Click opens the page on the site. Wire thickness = link strength. A tie is strong when two pages reference each other twice or more, or once each way; weaker ties are not drawn. Click a folder label to zoom into its pages.</div>`;
 }
 
 module.exports = { generateBoardMarkup };
