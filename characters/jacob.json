@@ -1,0 +1,367 @@
+{
+  "format": "hunter-vigil-2e-sheet",
+  "version": 1,
+  "header": {
+    "name": "Jacob Zerilli",
+    "player": "Jared (Klep)",
+    "virtue": "Empathy",
+    "vice": "Overconfidence",
+    "concept": "Former Teacher Dragged Into Hunting",
+    "chronicle": "NO GODS, NO MASTERS",
+    "cell": "The Figbirds",
+    "conspiracy": "Hototogisu"
+  },
+  "attributes": {
+    "Intelligence": 3,
+    "Wits": 3,
+    "Resolve": 3,
+    "Strength": 1,
+    "Dexterity": 3,
+    "Stamina": 3,
+    "Presence": 2,
+    "Manipulation": 2,
+    "Composure": 4
+  },
+  "skills": {
+    "Academics": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Computer": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Crafts": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Investigation": {
+      "dots": 3,
+      "spec": false,
+      "specialty": ""
+    },
+    "Medicine": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Occult": {
+      "dots": 3,
+      "spec": false,
+      "specialty": ""
+    },
+    "Politics": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Science": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Athletics": {
+      "dots": 3,
+      "spec": false,
+      "specialty": ""
+    },
+    "Brawl": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Drive": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Firearms": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Larceny": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Stealth": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Survival": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Weaponry": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Animal Ken": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Empathy": {
+      "dots": 3,
+      "spec": false,
+      "specialty": ""
+    },
+    "Expression": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Intimidation": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Persuasion": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Socialize": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Streetwise": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Subterfuge": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    }
+  },
+  "merits": [
+    {
+      "name": "Cover",
+      "dots": 5,
+      "desc": "",
+      "subs": [],
+      "kind": "cover"
+    },
+    {
+      "name": "Network",
+      "dots": 5,
+      "desc": "",
+      "subs": [],
+      "kind": "network"
+    },
+    {
+      "name": "Teacher's Patience",
+      "dots": 2,
+      "desc": "For calming panicked or guarded people, being a mediator, reading motives with empathy."
+    },
+    {
+      "name": "Disarming Sincerity",
+      "dots": 2,
+      "desc": "Lowering people's guard, Negotiating alliances, Proactive honesty."
+    },
+    {
+      "name": "Paranormal Obsessive",
+      "dots": 2,
+      "desc": "Figuring out monster rules and weaknesses, finding patterns, investigating safely (knowing what you can't touch)."
+    }
+  ],
+  "aspirations": [
+    "What's the real history between Mask and the vampire?",
+    "What's the actual pattern L'Incendiario is following?",
+    "Can a vampire be an genuine ally or will they always betray us?"
+  ],
+  "aspirationDots": [
+    2,
+    3,
+    4
+  ],
+  "conditions": [
+    "Swooned"
+  ],
+  "touchstones": [],
+  "code": [
+    "Everyone is redeemable",
+    "Keep the lives of the innocent out of our mission",
+    "No matter how strange, everything has a logic to it"
+  ],
+  "health": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "willpowerSpent": 1,
+  "willpowerRisked": false,
+  "integrity": {
+    "value": 7,
+    "notes": {
+      "7": "Another teacher from the school"
+    }
+  },
+  "stats": {
+    "size": "5",
+    "defense": "3",
+    "initiative": "5",
+    "speed": "8",
+    "experience": "1"
+  },
+  "beats": 1,
+  "defenseAttacked": 0,
+  "endowments": [
+    {
+      "name": "Setto",
+      "dots": 2,
+      "pool": "Intelligence + Larceny - 2",
+      "desc": ""
+    },
+    {
+      "name": "Placeholder",
+      "dots": 0,
+      "pool": "",
+      "desc": ""
+    }
+  ],
+  "tactics": [
+    {
+      "name": "Identification",
+      "pool": "6",
+      "desc": ""
+    },
+    {
+      "name": "Lure",
+      "pool": "Wits + Composure",
+      "desc": ""
+    },
+    {
+      "name": "Expose",
+      "pool": "5",
+      "desc": ""
+    }
+  ],
+  "weapons": [],
+  "armor": {},
+  "equipment": [],
+  "safehouse": [],
+  "safehouseText": "Burned down :(",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "nmxarqhmc1z",
+        "name": "Teodora San Pietro (Wido",
+        "shape": "square",
+        "color": "#57e389",
+        "x": 439,
+        "y": 68
+      },
+      {
+        "id": "nmxarr5qy2op",
+        "name": "Jacob",
+        "shape": "circle",
+        "color": "#613583",
+        "x": 317,
+        "y": 188
+      },
+      {
+        "id": "nmxlb8sys17e",
+        "name": "Matteo",
+        "shape": "circle",
+        "color": "#dc8add",
+        "x": 213,
+        "y": 111
+      },
+      {
+        "id": "nmxlb9hip2ce",
+        "name": "Francesca",
+        "shape": "circle",
+        "color": "#dc8add",
+        "x": 215,
+        "y": 274
+      },
+      {
+        "id": "nmxlbarkw3j8",
+        "name": "Mask (Handler)",
+        "shape": "hexagon",
+        "color": "#1a5fb4",
+        "x": 89,
+        "y": 187
+      },
+      {
+        "id": "nmxlbd5kw4np",
+        "name": "Vampire Lady",
+        "shape": "hexagon",
+        "color": "#f66151",
+        "x": 507,
+        "y": 254
+      }
+    ],
+    "links": [
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxarqhmc1z",
+        "color": "blue",
+        "style": "solid"
+      },
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxlb8sys17e",
+        "color": "green",
+        "style": "solid"
+      },
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxlb9hip2ce",
+        "color": "green",
+        "style": "solid"
+      },
+      {
+        "a": "nmxlb8sys17e",
+        "b": "nmxlb9hip2ce",
+        "color": "green",
+        "style": "dashed"
+      },
+      {
+        "a": "nmxlbarkw3j8",
+        "b": "nmxlb8sys17e",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxlbarkw3j8",
+        "b": "nmxarr5qy2op",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxlbarkw3j8",
+        "b": "nmxlb9hip2ce",
+        "color": "white",
+        "style": "solid"
+      },
+      {
+        "a": "nmxarr5qy2op",
+        "b": "nmxlbd5kw4np",
+        "color": "red",
+        "style": "dotted"
+      }
+    ]
+  },
+  "history": "Was a primary school teacher before becoming a hunter. A cop's daughter hadn't shown up to school for 2 weeks and Jacob couldn't get hold of either parent. He went to the house and walked in on the cop being killed by a vampire; Matteo (visiting/checking in on his cop friend) arrived, got them out alive, and they formed the cell (The Figbirds).",
+  "personality": "Scrapped the \"fake expert whose lore is completely wrong\" bit. Instead had a casual interest in paranormal and occult stuff without seriously believing it until that encounter. Driven more by wanting to understand how the supernatural works than Matteo's strong sense of justice. Hook to flesh out: kids going missing / strange things happening around the school (and students' parents acting differently).",
+  "descText": "Half Italian, half English. Mostly grew up in Rome, lived in the UK from ages 8–12. 5'10\", blonde wavy hair, average build, not strong, decent stamina, moves quickly.",
+  "description": {},
+  "portrait": ""
+}
