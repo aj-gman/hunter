@@ -896,7 +896,7 @@
     var health = window.HunterHealth;
     var hpen = el('div', { class: 'hpen' });
     var editHealth = el('button', { type: 'button', class: 'btn small hedit', text: 'edit', 'aria-haspopup': 'dialog' });
-    hCol.appendChild(el('div', { class: 'hhead' }, [el('h3', { text: 'Health' }), editHealth, hpen]));
+    hCol.appendChild(el('div', { class: 'hhead' }, [el('h3', { text: 'Health' }), hpen, editHealth]));
     var GLYPH = ['', '/', 'X', '#'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
     var damageBtn = el('button', { type: 'button', class: 'btn small', text: 'Damage', 'aria-haspopup': 'dialog' });
     var healBtn = el('button', { type: 'button', class: 'btn small', text: 'Heal', 'aria-haspopup': 'dialog' });
