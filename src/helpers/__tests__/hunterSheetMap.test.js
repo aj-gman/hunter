@@ -272,7 +272,7 @@ describe("Health track", () => {
   const css = read("src/site/styles/hunter-sheet.scss");
   it("renders the health marks and keeps the edit button beside the heading", () => {
     expect(sheet).toMatch(/var GLYPH = \['', '\/', 'X', '#'\]/);
-    expect(sheet).toContain("[el('h3', { text: 'Health' }), editHealth, hpen]");
+    expect(sheet).toContain("[el('h3', { text: 'Health' }), hpen, editHealth]");
     expect(sheet).toContain("[hb, el('div', { class: 'hdmg' }, [damageBtn, healBtn]), hflag]");
     expect(sheet).toContain("hb.appendChild(el('span', { class: 'box s'");
   });
