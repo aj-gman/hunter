@@ -893,38 +893,92 @@
     var right = el('section', { class: 'sec' }, [el('h2', { text: 'Condition' })]);
     // health and willpower stacked on the left, combat stats on their right (compressed layout)
     var hwCol = el('div', { class: 'hwrow' }), hCol = el('div', { class: 'hwcol' }), wCol = el('div', { class: 'hwcol' }); hwCol.appendChild(hCol); hwCol.appendChild(wCol);
-    // health: the heading carries the wound penalty on its right, then the boxes, then the damage buttons
+    var health = window.HunterHealth;
     var hpen = el('div', { class: 'hpen' });
-    hCol.appendChild(el('div', { class: 'hhead' }, [el('h3', { text: 'Health' }), hpen]));
+    var editHealth = el('button', { type: 'button', class: 'btn small hedit', text: 'edit', 'aria-haspopup': 'dialog' });
+    hCol.appendChild(el('div', { class: 'hhead' }, [el('h3', { text: 'Health' }), editHealth, hpen]));
     var GLYPH = ['', '/', 'X', '#'], NAMES = ['empty', 'bashing', 'lethal', 'aggravated'];
-    // Damage is taken by type: bashing fills the next empty box, lethal takes a bashing box first, aggravated
-    // takes a lethal box first. Nothing clears on a timer - the 15 minutes, 2 days and one week are rules for
-    // the players - so every box also cycles by hand on a click, to take a hit back or clear it.
-    var hdmg = el('div', { class: 'hdmg' });
-    [['Bashing', 1], ['Lethal', 2], ['Aggravated', 3]].forEach(function (k) {
-      var b = el('button', { type: 'button', class: 'btn small htake', text: k[0], title: 'Take one ' + k[0].toLowerCase() + ' damage', 'aria-label': 'Take one ' + k[0].toLowerCase() + ' damage' });
-      b.addEventListener('click', function () { takeDamage(k[1]); });
-      hdmg.appendChild(b);
-    });
-    var hb = el('div', { class: 'boxes' }); hCol.appendChild(hb);
-    hCol.appendChild(hdmg);
+    var damageBtn = el('button', { type: 'button', class: 'btn small', text: 'Damage', 'aria-haspopup': 'dialog' });
+    var healBtn = el('button', { type: 'button', class: 'btn small', text: 'Heal', 'aria-haspopup': 'dialog' });
+    var hb = el('div', { class: 'boxes htrack', role: 'group', 'aria-label': 'Health boxes' });
     var hflag = el('div', { class: 'hflags', role: 'status', 'aria-live': 'polite' });
-    function takeDamage(type) {
-      var n = derived().health, h = state.health, i, at;
-      while (h.length < n) h.push(0);
-      function find(v) { for (var j = 0; j < n; j++) if (h[j] === v) return j; return -1; }
-      if (type === 1) {
-        at = find(0); if (at >= 0) h[at] = 1;
-      } else if (type === 2) {
-        at = find(1); if (at < 0) at = find(0);
-        if (at >= 0) h[at] = 2;
-        else { at = find(2); if (at >= 0) h[at] = 3; }
-      } else {
-        at = find(2); if (at < 0) at = find(1); if (at < 0) at = find(0);
-        if (at >= 0) h[at] = 3;
-      }
-      paintHealth(); changed();
+    [hb, el('div', { class: 'hdmg' }, [damageBtn, healBtn]), hflag].forEach(function (node) { hCol.appendChild(node); });
+
+    function openHealthDialog(title, buildForm) {
+      var heading = el('h2', { id: 'health-dialog-title', text: title });
+      var dialog = el('dialog', { class: 'health-dialog', 'aria-labelledby': 'health-dialog-title' });
+      var confirm = el('button', { type: 'submit', class: 'btn primary', text: 'Confirm' });
+      var cancel = el('button', { type: 'button', class: 'btn', text: 'Cancel' });
+      var form = el('form', { class: 'dialog' }, [heading]);
+      var onConfirm = buildForm(form, confirm);
+      form.appendChild(el('div', { class: 'actions' }, [confirm, cancel]));
+      form.addEventListener('submit', function (e) { e.preventDefault(); onConfirm(); dialog.close(); });
+      cancel.addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('close', function () { dialog.remove(); });
+      dialog.appendChild(form);
+      hCol.appendChild(dialog);
+      dialog.showModal();
     }
+    function setHealth(boxes) { state.health = boxes; paintHealth(); changed(); }
+
+    damageBtn.addEventListener('click', function () {
+      openHealthDialog('Damage', function (form) {
+        var type = el('select', { id: 'health-damage-type' }, [
+          el('option', { value: '1', text: 'Bashing (/)' }),
+          el('option', { value: '2', text: 'Lethal (X)' }),
+          el('option', { value: '3', text: 'Aggravated (#)' })
+        ]);
+        var points = el('input', { id: 'health-damage-points', type: 'range', min: '1', max: '10', step: '1', value: '1' });
+        var amount = el('output', { for: 'health-damage-points', text: '1' });
+        points.addEventListener('input', function () { amount.value = points.value; });
+        form.appendChild(el('label', { for: 'health-damage-type', text: 'What kind of damage?' }));
+        form.appendChild(type);
+        form.appendChild(el('label', { for: 'health-damage-points', text: 'Damage points: ' }, [amount]));
+        form.appendChild(points);
+        return function () { setHealth(health.damage(state.health, derived().health, Number(type.value), Number(points.value))); };
+      });
+    });
+    healBtn.addEventListener('click', function () {
+      openHealthDialog('Heal', function (form, confirm) {
+        var units = [['Minutes', 1], ['Hours', 60], ['Days', 1440], ['Weeks', 10080]];
+        var unit = el('select', { 'aria-label': 'Time unit' }, units.map(function (u) { return el('option', { value: u[1], text: u[0] }); }));
+        var time = el('input', { id: 'health-time-passed', type: 'number', min: '0', step: 'any', required: '' });
+        var result = el('p', { class: 'heal-result', role: 'status' });
+        function current() { return health.heal(state.health, derived().health, time.valueAsNumber * Number(unit.value)); }
+        function preview() {
+          confirm.disabled = !time.validity.valid || !(time.valueAsNumber > 0);
+          if (confirm.disabled) { result.textContent = ''; return; }
+          var n = current().cleared;
+          result.textContent = n ? 'Clears ' + n + (n === 1 ? ' box.' : ' boxes.') : 'Not enough time to clear a box.';
+        }
+        time.addEventListener('input', preview); unit.addEventListener('change', preview);
+        form.appendChild(el('label', { for: 'health-time-passed', text: 'How much time has passed?' }));
+        form.appendChild(el('div', { class: 'health-time' }, [time, unit]));
+        form.appendChild(el('p', { class: 'health-help', text: 'Rightmost first. The same elapsed time counts for each type: 15 min per bashing, 2 days per lethal, 1 week per aggravated. Unused time is not saved.' }));
+        form.appendChild(result);
+        preview();
+        return function () { var healed = current(); if (healed.cleared) setHealth(healed.boxes); };
+      });
+    });
+    function boxLabel(i, mark) { return 'Health box ' + (i + 1) + ': ' + NAMES[mark]; }
+    editHealth.addEventListener('click', function () {
+      openHealthDialog('Edit health', function (form) {
+        var n = derived().health, draft = state.health.slice();
+        var boxes = el('div', { class: 'boxes', role: 'group', 'aria-label': 'Editable health boxes' });
+        form.appendChild(el('p', { class: 'health-help', text: 'Click a box to cycle through empty, bashing, lethal and aggravated. Confirm sorts the worst damage to the left.' }));
+        for (var i = 0; i < n; i++) (function (i) {
+          var b = el('button', { type: 'button' });
+          function paint() {
+            b.className = 'box s' + draft[i]; b.textContent = GLYPH[draft[i]];
+            b.setAttribute('aria-label', boxLabel(i, draft[i]) + '. Click to change');
+          }
+          b.addEventListener('click', function () { draft[i] = (draft[i] + 1) % 4; paint(); });
+          paint(); boxes.appendChild(b);
+        })(i);
+        form.appendChild(boxes);
+        return function () { setHealth(health.ordered(draft, n)); };
+      });
+    });
     // The last three boxes carry the wound penalty, and the last box decides whether he is on his feet.
     function healthState() {
       var n = derived().health, h = state.health;
@@ -936,13 +990,12 @@
       return { pen: pen, flags: flags };
     }
     function paintHealth() {
-      var d = derived(); hb.textContent = '';
-      while (state.health.length < d.health) state.health.push(0);
-      for (var i = 0; i < d.health; i++) (function (i) {
-        var b = el('button', { type: 'button', class: 'box s' + state.health[i], text: GLYPH[state.health[i]], 'aria-label': 'Health box ' + (i + 1) + ': ' + NAMES[state.health[i]] + '. Click to change' });
-        b.addEventListener('click', function () { state.health[i] = (state.health[i] + 1) % 4; paintHealth(); changed(); });
-        hb.appendChild(b);
-      })(i);
+      var n = derived().health; hb.textContent = '';
+      state.health = health.ordered(state.health, n);
+      for (var i = 0; i < n; i++) {
+        var mark = state.health[i];
+        hb.appendChild(el('span', { class: 'box s' + mark, role: 'img', text: GLYPH[mark], 'aria-label': boxLabel(i, mark) }));
+      }
       var st = healthState();
       hpen.textContent = st.pen ? 'Wound penalty -' + st.pen : 'No wound penalty';
       hpen.className = st.pen ? 'hpen on' : 'hpen';
@@ -950,7 +1003,6 @@
       hflag.hidden = !st.flags.length;
     }
     refreshers.push(paintHealth);
-    hCol.appendChild(hflag);
     // willpower
     wCol.appendChild(el('h3', { text: 'Willpower' }));
     var wd = el('div', { class: 'boxes' }); wCol.appendChild(wd);
