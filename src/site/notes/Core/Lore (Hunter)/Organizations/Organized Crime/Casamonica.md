@@ -1,0 +1,9 @@
+---
+{"dg-publish":true,"dg-path":"Lore/Organizations/Organized Crime/Casamonica.md","permalink":"/lore/organizations/organized-crime/casamonica/","updated":"2026-12-25T20:27:37.232+02:00","dg-note-properties":{}}
+---
+
+Casamonicas manage a financial empire that starts from usury and reaches extortion, with a **strong influence in the real estate market**. On the Roman coast, power is divided between **Fasciani, Triassi** and **Spada**, who for years have controlled the restaurant, tourism and betting sector. Foreign mafias, meanwhile, gain ground. Albanian clans control cocaine trafficking thanks to direct contacts in the Balkans and South America, while the Nigerian mafia has developed a well-structured system for human trafficking and drug dealing, operating mainly in the Roman suburbs.
+of [Sinti](https://en.wikipedia.org/wiki/Sinti "Sinti") origin and operating in the [Rome](https://en.wikipedia.org/wiki/Rome "Rome") area and present, with their ramifications, in various other areas of [Lazio](https://en.wikipedia.org/wiki/Lazio "Lazio").
+Since Vittorio Casamonica's funeral on August 21, 2015, several actions have been undertaken by the police forces and the Anti-Mafia Investigative Directorate (DIA) to disintegrate the Clan and extinguish its mafia power. Arrests, confiscations, and demolitions of sumptuous illegal villas have followed.
+Police operations that led to the arrest not only of members of the Clan, but also of members of other affiliated families of Sinti origin, such as the Spada and the Di Silvio, and of other allied 'Ndrine and Camorra families.
+command the areas of Romanina, Anagnina, Porta Furba, Tuscolano and Spinaceto until continuing southeast in the direction of Frascati, in the area of the Castelli Romani.
