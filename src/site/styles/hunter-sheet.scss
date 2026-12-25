@@ -383,10 +383,22 @@ table.t.cards tr.wlegacy{box-shadow:0 0 0 1px rgba(181,82,74,.6),0 0 9px rgba(18
 .hhead h3{margin:0}
 .hdmg{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 0}
 .hdmg .btn{padding:2px 8px;font-size:12px;letter-spacing:0;text-transform:none}
+.hedit{padding:1px 5px;font-size:10px;line-height:1.25;opacity:.72}
+.hedit:hover,.hedit:focus-visible{opacity:1}
 .hpen{margin:0;font-size:11px;color:var(--dim)}
 .hpen.on{color:#e08b83;animation:penpulse 1.6s ease-in-out infinite}
 @keyframes penpulse{50%{opacity:.45}}
 .hflags{font-size:11px;color:#e08b83;margin-top:2px;letter-spacing:.3px}
 .hflags[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.hpen.on{animation:none;color:#e08b83}}
-@media print{.hdmg{display:none}.hpen.on{animation:none;color:#000}.hflags{color:#000}.box{color:#000;border-color:#000}}
+.htrack .box{display:grid;place-items:center;cursor:default}
+.health-dialog{width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;color:var(--ink);background:var(--panel);border:0}
+.health-dialog::backdrop{background:rgba(0,0,0,.65)}
+.health-dialog .dialog{min-width:0}
+.health-dialog select{background:#121615;color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:4px 6px;font:inherit}
+.health-dialog input[type=range]{width:100%;accent-color:var(--acc2)}
+.health-time{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.health-help,.heal-result{margin:0;font-size:13px}
+.health-help{color:var(--dim)}
+.heal-result{min-height:1.35em;color:var(--acc2)}
+@media print{.hdmg,.hedit,.health-dialog{display:none}.hpen.on{animation:none;color:#000}.hflags{color:#000}.box{color:#000;border-color:#000}}
