@@ -380,10 +380,11 @@ table.t.cards tr.wlegacy{box-shadow:0 0 0 1px rgba(181,82,74,.6),0 0 9px rgba(18
 /* Health: the wound penalty sits on the heading line, the damage buttons under the pips, and the state
    flags under those. */
 .hhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:0 0 4px}
-.hhead h3{margin:0}
+.hhead{--health-label-size:11px}
+.hhead h3{margin:0;font-size:var(--health-label-size)}
 .hdmg{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 0}
 .hdmg .btn{padding:2px 8px;font-size:12px;letter-spacing:0;text-transform:none}
-.hedit{padding:1px 5px;font-size:10px;line-height:1.25;opacity:.72}
+.btn.hedit{padding:1px 5px;font-size:var(--health-label-size);line-height:1.25;opacity:.72}
 .hedit:hover,.hedit:focus-visible{opacity:1}
 .hpen{margin:0;font-size:11px;color:var(--dim)}
 .hpen.on{color:#e08b83;animation:penpulse 1.6s ease-in-out infinite}
