@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
+import health from "../../site/scripts/hunter-health.js";
 
 const read = (p) => fs.readFileSync(new URL("../../../" + p, import.meta.url), "utf8");
 const sheet = read("src/site/scripts/hunter-sheet.js");
@@ -269,24 +270,40 @@ describe("Field labels", () => {
 
 describe("Health track", () => {
   const css = read("src/site/styles/hunter-sheet.scss");
-  const healthBlock = sheet.slice(sheet.indexOf("function takeDamage"), sheet.indexOf("refreshers.push(paintHealth)"));
-  it("marks bashing /, lethal X and aggravated #", () => {
+  it("renders the health marks and keeps the edit button beside the heading", () => {
     expect(sheet).toMatch(/var GLYPH = \['', '\/', 'X', '#'\]/);
-    expect(sheet).not.toMatch(/bashing \/, lethal X, aggravated #\. Click a box to change it\./);
+    expect(sheet).toContain("[el('h3', { text: 'Health' }), editHealth, hpen]");
+    expect(sheet).toContain("[hb, el('div', { class: 'hdmg' }, [damageBtn, healBtn]), hflag]");
+    expect(sheet).toContain("hb.appendChild(el('span', { class: 'box s'");
   });
-  it("puts the wound penalty on the heading line and the buttons under the pips", () => {
-    expect(sheet).toContain("el('div', { class: 'hhead' }, [el('h3', { text: 'Health' }), hpen])");
-    expect(sheet).toMatch(/var hb = el\('div', \{ class: 'boxes' \}\); hCol\.appendChild\(hb\);\s*hCol\.appendChild\(hdmg\);/);
+  it("packs visible damage to the left with the highest severity first", () => {
+    const boxes = [1, 0, 3, 2, 1];
+    expect(health.ordered(boxes, 4)).toEqual([3, 2, 1, 0, 1]);
+    expect(health.ordered(boxes, 7)).toEqual([3, 2, 1, 1, 0, 0, 0]);
+    expect(boxes).toEqual([1, 0, 3, 2, 1]);
   });
-  it("applies damage by type: bashing to an empty box, lethal over bashing, aggravated over lethal", () => {
-    expect(healthBlock).toMatch(/if \(type === 1\) \{\s*at = find\(0\); if \(at >= 0\) h\[at\] = 1;/);
-    expect(healthBlock).toMatch(/at = find\(1\); if \(at < 0\) at = find\(0\);/);
-    expect(healthBlock).toMatch(/else \{ at = find\(2\); if \(at >= 0\) h\[at\] = 3; \}/);
-    expect(healthBlock).toMatch(/at = find\(2\); if \(at < 0\) at = find\(1\); if \(at < 0\) at = find\(0\);/);
+  it("applies the old overwrite and overflow rules for each point in a batch", () => {
+    expect(health.damage([], 4, 1, 10)).toEqual([1, 1, 1, 1]);
+    expect(health.damage([1, 1], 4, 2, 3)).toEqual([2, 2, 2, 0]);
+    expect(health.damage([2, 2, 2, 2], 4, 2, 2)).toEqual([3, 3, 2, 2]);
+    expect(health.damage([0, 1, 2, 2], 4, 3, 1)).toEqual([3, 2, 1, 0]);
+    expect(health.damage([0, 1, 2, 2], 4, 3, 3)).toEqual([3, 3, 3, 0]);
+    expect(health.damage([3, 3, 3, 3], 4, 3, 10)).toEqual([3, 3, 3, 3]);
   });
-  it("clears nothing on a timer: the marks only change on a click", () => {
-    expect(healthBlock).not.toMatch(/setTimeout|setInterval/);
-    expect(sheet).toMatch(/state\.health\[i\] = \(state\.health\[i\] \+ 1\) % 4/);
+  it("heals right to left with the full elapsed time counted separately for each type", () => {
+    const boxes = [3, 2, 1, 1, 0];
+    const twoDays = 2 * 24 * 60;
+    const oneWeek = 7 * 24 * 60;
+    expect(health.heal([1, 1, 1, 1, 0], 5, 45)).toEqual({ boxes: [1, 0, 0, 0, 0], cleared: 3 });
+    expect(health.heal(boxes, 5, NaN)).toEqual({ boxes, cleared: 0 });
+    expect(health.heal(boxes, 5, 14)).toEqual({ boxes, cleared: 0 });
+    expect(health.heal(boxes, 5, 15)).toEqual({ boxes: [3, 2, 1, 0, 0], cleared: 1 });
+    expect(health.heal(boxes, 5, twoDays - 1)).toEqual({ boxes: [3, 2, 0, 0, 0], cleared: 2 });
+    expect(health.heal(boxes, 5, twoDays)).toEqual({ boxes: [3, 0, 0, 0, 0], cleared: 3 });
+    expect(health.heal([3, 2, 2, 2, 1, 1], 6, 2 * twoDays)).toEqual({ boxes: [3, 2, 0, 0, 0, 0], cleared: 4 });
+    expect(health.heal([3], 1, oneWeek - 1)).toEqual({ boxes: [3], cleared: 0 });
+    expect(health.heal(boxes, 5, oneWeek)).toEqual({ boxes: [0, 0, 0, 0, 0], cleared: 4 });
+    expect(health.heal([1, 0, 1], 2, 100)).toEqual({ boxes: [0, 0, 1], cleared: 1 });
   });
   it("puts the wound penalty on the last three boxes", () => {
     expect(sheet).toMatch(/var pen = h\[n - 1\] \? 3 : \(h\[n - 2\] \? 2 : \(h\[n - 3\] \? 1 : 0\)\)/);
@@ -303,7 +320,7 @@ describe("Health track", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.hpen\.on\{animation:none;color:#e08b83\}\}/);
   });
   it("prints the marks in black with the damage buttons hidden", () => {
-    expect(css).toMatch(/@media print\{\.hdmg\{display:none\}/);
+    expect(css).toMatch(/@media print\{\.hdmg,\.hedit,\.health-dialog\{display:none\}/);
     expect(css).toMatch(/\.box\{color:#000;border-color:#000\}/);
   });
   it("keeps saved health values on load", () => {
