@@ -50,15 +50,15 @@
       "color": "grey"
     },
     {
-      "name": "The Safehouse",
+      "name": "Burnt Safehouse",
       "lat": 41.917755,
       "lng": 12.524684,
-      "note": "Place of residence for our Hunters. Possibly burnt.",
-      "link": "https://aj-gman.github.io/hunter/rome/locations/the-safehouse/",
-      "icon": "home",
-      "glyph": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
-      "color": "gold",
-      "size": 11
+      "note": "Possibly being turned into a decoy/trap.",
+      "link": "https://aj-gman.github.io/hunter/rome/locations/burnt-safehouse/",
+      "icon": "brick-wall-fire",
+      "glyph": "<path d=\"M16 3v2.107\"/> <path d=\"M17 9c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 22 17a5 5 0 0 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C13 11.5 16 9 17 9\"/> <path d=\"M21 8.274V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.938\"/> <path d=\"M3 15h5.253\"/> <path d=\"M3 9h8.228\"/> <path d=\"M8 15v6\"/> <path d=\"M8 3v6\"/>",
+      "color": "#79282b",
+      "size": 7
     },
     {
       "name": "CasaPound",
@@ -67,20 +67,20 @@
       "icon": "tombstone",
       "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
       "color": "#802d26",
-      "note": "The squatted building of a neo-fascist organization, mysteriously burned to the ground.",
+      "note": "The squatted building of a neo-fascist organization, mysteriously burned to the ground. L'Incendiario murder scene.",
       "link": "https://en.wikipedia.org/wiki/CasaPound",
-      "size": 9
+      "size": 4
     },
     {
       "name": "L'Alibi",
       "lat": 41.875381,
       "lng": 12.474456,
-      "note": "Gothic Nights on Thursdays.",
+      "note": "Gothic Nights on Thursdays. L'Incendiario murder scene.",
       "link": "https://alibiclubroma.com/",
       "icon": "tombstone",
       "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
       "color": "#8b3a3a",
-      "size": 9
+      "size": 4
     },
     {
       "name": "Euroma 2",
@@ -89,19 +89,19 @@
       "icon": "tombstone",
       "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
       "color": "#8a2b2b",
-      "note": "Large mall.",
+      "note": "Large mall. L'Incendiario murder scene.",
       "link": "https://www.euroma2.it/",
-      "size": 9
+      "size": 4
     },
     {
       "name": "Mansion in the Suburbs",
       "lat": 41.929462,
       "lng": 12.569766,
-      "note": "Death of Cristian Lizzio - Financial Guard General Inspector.",
+      "note": "Death of Cristian Lizzio - Financial Guard General Inspector. L'Incendiario murder scene.",
       "icon": "tombstone",
       "glyph": "<path d=\"M11 10h2\"/> <path d=\"M19 21V10a7 7 0 0 0-14 0v11\"/> <path d=\"M2 21h20\"/> <path d=\"M9 14h6\"/>",
       "color": "#7b2828",
-      "size": 9
+      "size": 4
     },
     {
       "name": "Sapienza University Dorms",
@@ -140,6 +140,16 @@
       "glyph": "<path d=\"m13 19 6-6\"/> <path d=\"M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5\"/> <path d=\"m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586\"/> <path d=\"m16 16 4 4\"/> <path d=\"m19 21 2-2\"/> <path d=\"m5 14 4 4\"/> <path d=\"m5 21-2-2\"/> <path d=\"M7.5 16.5 4 20\"/>",
       "size": 8,
       "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/order-of-malta/"
+    },
+    {
+      "name": "Japanese Embassy",
+      "lat": 41.908049,
+      "lng": 12.494808,
+      "note": "Temporary Hideout for the Figbirds",
+      "icon": "tent-tree",
+      "glyph": "<circle cx=\"4\" cy=\"4\" r=\"2\"/> <path d=\"m14 5 3-3 3 3\"/> <path d=\"m14 10 3-3 3 3\"/> <path d=\"M17 14V2\"/> <path d=\"M17 14H7l-5 8h20Z\"/> <path d=\"M8 14v8\"/> <path d=\"m9 14 5 8\"/>",
+      "color": "gold",
+      "size": 11
     }
   ],
   "areas": [
@@ -188,7 +198,7 @@
     },
     {
       "name": "Via Condotti",
-      "color": "grey",
+      "color": "green",
       "points": [
         [
           41.905858,
@@ -221,7 +231,7 @@
         41.9033,
         12.453486
       ],
-      "radius": 2500,
+      "radius": 2100,
       "link": "https://aj-gman.github.io/hunter/lore/organizations/conspiracies/malleus-maleficarum/",
       "opacity": 0.45,
       "note": "Very few monsters exist in this space."
