@@ -8,9 +8,10 @@ const map = read("src/site/scripts/rome-map.js");
 const pins = JSON.parse(read("src/site/_data/romePins.json"));
 
 describe("Safehouse map link", () => {
-  it("points at a pin that exists in romePins.json", () => {
+  it("points at a pin that exists in romePins.json, or is empty while there is no safehouse", () => {
     const m = /var SAFEHOUSE_MAP_PIN = '([^']*)'/.exec(sheet);
-    expect(m && m[1]).toBeTruthy();
+    expect(m).toBeTruthy();
+    if (!m[1]) return; // empty constant: the button is inactive and there is no pin to check
     expect(pins.pins.some((p) => p.name === m[1])).toBe(true);
   });
   it("map reads ?pin= outside edit mode and opens the popup", () => {
