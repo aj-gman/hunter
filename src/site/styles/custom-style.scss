@@ -770,3 +770,87 @@ body:has(.content.canvas-page) .site-footer {
     padding: 0 10px !important;
   }
 }
+
+/* ---- Reading mode (site-owned) ------------------------------------------
+   The floating button at the top centre of note pages and the eased hide of
+   both sidebars while it is on. Kept here rather than patched into the
+   sidebar-controls plugin, which a plugin update replaces. The behaviour is in
+   scripts/sidebar-reflow.js; reading mode uses its own rm-* classes so the
+   reader's remembered sidebar state is untouched. */
+.sc-reading {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  opacity: 0;
+  visibility: hidden;
+  z-index: 12;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border, rgba(255, 255, 255, .1));
+  background-color: var(--background-primary);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+  transition: opacity .25s ease-in-out, transform .25s ease-in-out, visibility 0s linear .25s;
+}
+.sc-reading:hover { color: var(--text-normal); }
+.sc-reading:hover::after {
+  content: attr(data-note);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border, rgba(255, 255, 255, .1));
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-size: .8rem;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+@media (min-width: 1001px) {
+  .sc-reading { display: block; }
+  .sc-reading.sc-reading-show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity .25s ease-in-out, transform .25s ease-in-out, visibility 0s linear 0s;
+  }
+}
+/* The panels fade out of the way, then leave the layout so the note takes the
+   space; resizable-panes only drops a pane that has no box. */
+html.rm-active .filetree-wrapper,
+html.rm-active #page-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .35s ease-in-out, visibility 0s linear .35s;
+}
+html.rm-active.rm-settled .filetree-wrapper,
+html.rm-active.rm-settled #page-panel {
+  display: none !important;
+}
+/* With both panels gone the two toggles move to the window corners, as they do
+   when the plugin collapses a panel. */
+html.rm-active .sc-corners .sc-toggle-files { left: 16px; }
+html.rm-active .sc-corners .sc-toggle-sidebar { left: auto; right: 16px; }
+/* The note glides to its new width while a sidebar toggle animates. */
+html.sc-glide main.content {
+  transition: width .4s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-reading,
+  html.rm-active .filetree-wrapper,
+  html.rm-active #page-panel,
+  html.sc-glide main.content {
+    transition: none !important;
+  }
+}
