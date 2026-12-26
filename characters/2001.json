@@ -1,0 +1,256 @@
+{
+  "format": "hunter-vigil-2e-sheet",
+  "version": 1,
+  "header": {
+    "cell": "the Figbirds",
+    "chronicle": "NO GODS, NO MASTERS",
+    "conspiracy": "Hototogisu",
+    "player": "Emy",
+    "compact": "Valkyrie",
+    "virtue": "Obedient",
+    "vice": "Hate",
+    "concept": "Man in Black",
+    "name": "Marcus Jake"
+  },
+  "conspiracyDots": 0,
+  "attributes": {
+    "Intelligence": 1,
+    "Wits": 3,
+    "Resolve": 3,
+    "Strength": 1,
+    "Dexterity": 5,
+    "Stamina": 2,
+    "Presence": 1,
+    "Manipulation": 1,
+    "Composure": 4
+  },
+  "skills": {
+    "Academics": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Computer": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Crafts": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Investigation": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Medicine": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Occult": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Politics": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Science": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Athletics": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Brawl": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Drive": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Firearms": {
+      "dots": 5,
+      "spec": false,
+      "specialty": ""
+    },
+    "Larceny": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Stealth": {
+      "dots": 2,
+      "spec": false,
+      "specialty": ""
+    },
+    "Survival": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Weaponry": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Animal Ken": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Empathy": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Expression": {
+      "dots": 0,
+      "spec": false,
+      "specialty": ""
+    },
+    "Intimidation": {
+      "dots": 3,
+      "spec": false,
+      "specialty": ""
+    },
+    "Persuasion": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Socialize": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Streetwise": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    },
+    "Subterfuge": {
+      "dots": 1,
+      "spec": false,
+      "specialty": ""
+    }
+  },
+  "merits": [
+    {
+      "name": "Cover",
+      "dots": 0,
+      "desc": "",
+      "subs": [
+        {
+          "name": "Vatican priest",
+          "desc": "",
+          "dots": 3,
+          "assoc": ""
+        },
+        {
+          "name": "E.U worker",
+          "desc": "",
+          "dots": 2,
+          "assoc": ""
+        }
+      ],
+      "kind": "cover"
+    },
+    {
+      "name": "Network",
+      "dots": 0,
+      "desc": "",
+      "subs": [
+        {
+          "name": "CIA Station in Rome",
+          "desc": "",
+          "dots": 5,
+          "assoc": "me"
+        }
+      ],
+      "kind": "network"
+    }
+  ],
+  "aspirations": [
+    "Capture a Catholic Vampire",
+    "Wiretap a Malleus Malleficarum",
+    "Cur Ndragheta presence in SE Rome"
+  ],
+  "aspirationDots": [
+    3,
+    3,
+    2
+  ],
+  "conditions": [],
+  "touchstones": [],
+  "code": [
+    "Prioritize the Mission over all else",
+    "Follow the chain of command",
+    "Leave no loose ends"
+  ],
+  "health": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "willpowerSpent": 0,
+  "willpowerRisked": false,
+  "integrity": {
+    "value": 7,
+    "notes": {
+      "7": "Wife, works for the E.U in Rome"
+    }
+  },
+  "stats": {
+    "experience": "26",
+    "size": "5"
+  },
+  "beats": 0,
+  "defenseAttacked": 0,
+  "endowments": [
+    {
+      "name": "Advanced Armory",
+      "dots": 5,
+      "pool": "",
+      "desc": ""
+    }
+  ],
+  "tactics": [],
+  "weapons": [],
+  "armor": {},
+  "equipment": [
+    {
+      "name": "Compound Rounds",
+      "durability": "",
+      "size": "",
+      "notes": "Level 5"
+    }
+  ],
+  "safehouse": [],
+  "safehouseText": "",
+  "diagram": {
+    "nodes": [],
+    "links": []
+  },
+  "history": "",
+  "personality": "",
+  "descText": "",
+  "description": {},
+  "portrait": ""
+}
