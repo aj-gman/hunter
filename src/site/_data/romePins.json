@@ -236,10 +236,11 @@
       ],
       "radius": 600,
       "note": "San Basilio.\nNeighborhood in Municipio IV heavily associated with the drug trade, especially linked to the 'ndragheta.",
-      "opacity": 0.5
+      "opacity": 0.5,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/ndrangheta/"
     },
     {
-      "name": "'o Pazzo Territory",
+      "name": "Sienese Clan Territory",
       "color": "#871417",
       "shape": "circle",
       "center": [
@@ -248,7 +249,8 @@
       ],
       "radius": 2700,
       "opacity": 0.5,
-      "note": "Tuscolano, Appio, Cinecittà and Casilino."
+      "note": "Tuscolano, Appio, Cinecittà and Casilino.",
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/sienese-clan/"
     },
     {
       "name": "'ndragheta Territory",
@@ -259,10 +261,11 @@
         12.646036
       ],
       "radius": 1200,
-      "note": "Heavily-fortified territory of the 'ndragheta."
+      "note": "Heavily-fortified territory of the 'ndragheta.",
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/ndrangheta/"
     },
     {
-      "name": "'o Pazzo Territory",
+      "name": "Sienese Clan Territory",
       "color": "#871417",
       "shape": "circle",
       "center": [
@@ -271,7 +274,8 @@
       ],
       "radius": 4000,
       "note": "ruled by a lieutenant, Bennato",
-      "opacity": 0.5
+      "opacity": 0.5,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/sienese-clan/"
     },
     {
       "name": "Magliana Band Territory",
@@ -282,7 +286,8 @@
         12.470598
       ],
       "radius": 1200,
-      "opacity": 0.2
+      "opacity": 0.5,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/magliana-gang/"
     },
     {
       "name": "Magliana Band Territory",
@@ -293,7 +298,8 @@
         12.399615
       ],
       "radius": 2000,
-      "opacity": 0.4
+      "opacity": 0.4,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/magliana-gang/"
     },
     {
       "name": "Gambacurta Territory",
@@ -304,7 +310,8 @@
         12.439527
       ],
       "radius": 1400,
-      "opacity": 0.5
+      "opacity": 0.5,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/gambacurta/"
     },
     {
       "name": "Casamonica Territory",
@@ -315,7 +322,8 @@
         12.576084
       ],
       "radius": 2000,
-      "opacity": 0.5
+      "opacity": 0.5,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/casamonica/"
     },
     {
       "name": "'ndragheta Territory",
@@ -326,7 +334,8 @@
         12.460888
       ],
       "radius": 250,
-      "opacity": 0.5
+      "opacity": 0.5,
+      "link": "https://aj-gman.github.io/hunter/lore/organizations/organized-crime/ndrangheta/"
     }
   ]
 }
