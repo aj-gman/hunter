@@ -499,7 +499,7 @@
   }
 
   // ---------- relationship diagram (Page 4): named shapes joined by straight lines; plain SVG, no outside library ----------
-  var SAFEHOUSE_MAP_PIN = 'The Safehouse'; // name of the safehouse pin on /map/ (empty = no safehouse yet, so the map button is inactive)
+  var SAFEHOUSE_MAP_PIN = ''; // name of the safehouse pin on /map/ (empty = no safehouse yet, so the map button is inactive)
   var DG_W = 800, DG_H = 560, DG_SHAPES = ['triangle', 'circle', 'square', 'pentagon', 'hexagon'];
   var DG_LINE = { red: '#e05555', blue: '#4f8ff0', green: '#4caf6a', white: '#f2f2f2' };
   var SVGNS = 'http://www.w3.org/2000/svg';

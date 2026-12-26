@@ -33,6 +33,11 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .edit-popup .pin-form .swatches { flex-wrap: wrap; }
 .edit-popup .opacity-value { margin-left: auto; color: #b9b19f; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
+  /* Narrow enough to clear the public-transport box on the right; the type tag goes to keep names readable. */
+  .nb-search { width: 165px; }
+  .nb-item { padding: 6px 8px; }
+  .nb-item .nb-type { display: none; }
+  .nb-list { max-height: 46vh; }
   #edit-bar { left: 52px; right: 6px; top: 6px; gap: 4px; padding: 4px; font-size: 11px; }
   #edit-bar button { padding: 5px 7px; }
   .edit-help { font-size: 10px; }
@@ -51,6 +56,29 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .area-ctl label { display: block; cursor: pointer; white-space: nowrap; }
 .area-ctl .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 6px 0 4px; }
 #edit-bar label.edit-toggle { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Rioni and quartieri search: same box as the other map controls, sitting under the zoom buttons. */
+.nb-search { position: relative; z-index: 800; width: 252px; font: 13px/1.4 system-ui, sans-serif; color: #e8e8e8; }
+.nb-search input { width: 100%; box-sizing: border-box; padding: 7px 26px 7px 9px; background: rgba(28,32,35,.94); border: 1px solid #3a4145; border-radius: 4px; color: #e8e8e8; font: inherit; box-shadow: 0 1px 5px rgba(0,0,0,.6); }
+.nb-search input::placeholder { color: #8f9aa1; }
+.nb-search input:focus { outline: none; border-color: #3F5A53; box-shadow: 0 0 0 1px #3F5A53, 0 0 9px rgba(63,90,83,.65); }
+.nb-search input::-webkit-search-cancel-button { display: none; }
+.nb-clear { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 18px; height: 18px; padding: 0; line-height: 1; border: 0; border-radius: 50%; background: #3a4145; color: #e8e8e8; font: 13px/1 system-ui, sans-serif; cursor: pointer; }
+.nb-clear:hover { background: #4A6B62; }
+.nb-clear[hidden] { display: none; }
+.nb-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px 0; list-style: none; max-height: 320px; overflow-y: auto; background: rgba(28,32,35,.97); border: 1px solid #3a4145; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.65); }
+.nb-list[hidden] { display: none; }
+.nb-list li { margin: 0; }
+.nb-item { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 6px 10px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nb-item:hover, .nb-item.active { background: rgba(63,90,83,.45); }
+.nb-item .nb-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-item .nb-name strong { color: #fff; font-weight: 700; }
+.nb-item .nb-type { flex: 0 0 auto; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #9fb3a9; }
+.nb-empty { padding: 6px 10px; color: #8f9aa1; }
+.nb-more { padding: 4px 10px 2px; color: #8f9aa1; font-size: 11px; }
+/* The selected neighbourhood's glow breathes slowly, so the stroke reads as spreading out and fading. */
+.leaflet-nb-glow-pane { animation: nb-glow 9s ease-in-out infinite; }
+@keyframes nb-glow { 0%, 100% { opacity: .5; } 50% { opacity: .95; } }
 
 .map-nav {
     position: fixed;
@@ -77,4 +105,3 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .map-nav-btn[hidden] {
     display: none;
 }
-
