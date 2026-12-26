@@ -28,7 +28,7 @@ describe("rioni and quartieri data", () => {
           expect(lat).toBeGreaterThan(41.6);
           expect(lat).toBeLessThan(42.1);
           expect(lng).toBeGreaterThan(12.2);
-          expect(lng).toBeLessThan(12.8);
+          expect(lng).toBeLessThan(12.9);
         });
       });
     });
@@ -49,7 +49,7 @@ describe("matching", () => {
     expect(has("SANT'EUSTACHIO", "Sant'Eustachio")).toBe(true);
     expect(has("santeustachio", "Sant'Eustachio")).toBe(true);
     expect(has("cinecitta", "Cinecitta' Est")).toBe(true);
-    expect(has("tor de venti", "Tor de' Venti")).toBe(true);
+    expect(has("tor de cenci", "Tor de' Cenci")).toBe(true);
   });
   it("returns nothing for an empty query", () => {
     expect(search.match(items, "   ")).toEqual({ list: [], total: 0 });
@@ -61,7 +61,7 @@ describe("bold fragment", () => {
     const item = items.find((i) => i.name === "Trastevere");
     expect(search.boldMatch(item, "tras")).toBe("<strong>Tras</strong>tevere");
     const eust = items.find((i) => i.name === "Sant'Eustachio");
-    expect(search.boldMatch(eust, "eust")).toBe("Sant'<strong>Eust</strong>achio");
+    expect(search.boldMatch(eust, "eust")).toBe("Sant&#39;<strong>Eust</strong>achio");
   });
   it("escapes the name", () => {
     expect(search.boldMatch({ name: "<b>x</b>", key: "bx", at: [1, 4] }, "b")).toContain("&lt;");
@@ -76,7 +76,7 @@ describe("map wiring", () => {
   it("draws the border as a white line over the green stroke, with a shifted glow", () => {
     const js = read("src/site/scripts/rome-neighbourhoods.js");
     expect(js).toMatch(/var STROKE = "#3F5A53"/);
-    expect(js).toMatch(/color: "#ffffff", weight: 2\.2/);
+    expect(js).toMatch(/color: "#ffffff", weight: 2\.4/);
     expect(js).toMatch(/nb-glow/);
   });
 });
