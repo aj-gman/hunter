@@ -195,7 +195,7 @@
     },
     {
       "name": "Resources",
-      "dots": 4,
+      "dots": 5,
       "desc": ""
     }
   ],
@@ -209,7 +209,10 @@
     3,
     2
   ],
-  "conditions": [],
+  "conditions": [
+    "Demoralized",
+    "Tipsy"
+  ],
   "touchstones": [],
   "code": [
     "I hunt Monsters to ensure the survival of myself, my family, and those like me",
@@ -230,16 +233,16 @@
   "willpowerSpent": 4,
   "willpowerRisked": false,
   "integrity": {
-    "value": 7,
+    "value": 6,
     "notes": {
       "6": "The Unaware Parents"
     }
   },
   "stats": {
-    "experience": "0",
+    "experience": "1",
     "size": "5"
   },
-  "beats": 2,
+  "beats": 0,
   "defenseAttacked": 0,
   "endowments": [
     {
