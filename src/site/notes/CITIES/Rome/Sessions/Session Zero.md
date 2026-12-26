@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-path":"Rome/Sessions/Session Zero.md","permalink":"/rome/sessions/session-zero/","updated":"2026-12-05T11:29:16.577+02:00","dg-note-properties":{}}
+{"dg-publish":true,"dg-path":"Rome/Sessions/Session Zero.md","permalink":"/rome/sessions/session-zero/","updated":"2026-12-26T17:11:51.551+02:00","dg-note-properties":{}}
 ---
 
 **Campaign:** [[CITIES/Rome/NO GODS, NO MASTERS\|NO GODS, NO MASTERS]]
