@@ -20,12 +20,26 @@
   // window rather than at a point on the cork: compensate the camera and scale it
   // back up so the title stays put and stays legible at any zoom. Narrow screens
   // keep it on the board, where a pinned block would cover the whole map.
+  // On a desktop the masthead stops being an overlay and takes its own band above
+  // the board, so the title can never land on a folder at any zoom. A phone keeps it
+  // as a slot on the board (there is no room for a band).
+  const shell = document.getElementById('evidence-board');
+  function layoutMasthead() {
+    if (!mast || !shell) return;
+    const desk = vp.clientWidth >= 700;
+    const parent = desk ? shell : board;
+    if (mast.parentNode !== parent) parent.appendChild(mast);
+    mast.classList.toggle('banded', desk);
+    mast.style.transform = ''; mast.style.left = ''; mast.style.top = '';
+    vp.style.top = desk ? (mast.offsetHeight + 28) + 'px' : '';
+  }
   function pinMasthead() {
     if (!mast) return;
     if (vp.clientWidth < 700) {
       if (mast.style.transform) { mast.style.transform = ''; mast.style.left = ''; mast.style.top = ''; }
       return;
     }
+    if (mast.classList.contains('banded')) return;
     const k = 1 / scale;
     mast.style.transformOrigin = '0 0';
     mast.style.transform = 'scale(' + k + ')';
@@ -147,6 +161,23 @@
   keys.forEach(k => { G[k].kids = []; G[k].depth = 0; for (let q = G[k].parentKey; q; q = G[q].parentKey) G[k].depth++; });
   keys.forEach(k => { if (G[k].parentKey) G[G[k].parentKey].kids.push(k); });
   keys.forEach(k => { const g = G[k]; g.tile = g.sub || g.cards.length > 5; g.collapsed = g.tile; });
+  // Two notes hold the centre of the board: the hub and No Gods, No Masters. They
+  // keep a fixed axis while every folder moves around them.
+  const axisCards = [];
+  (function () {
+    const hub = board.querySelector('.card.hub');
+    const ngnm = cardEls.filter(c => /no-gods-no-masters\/$/.test(c.getAttribute('href') || ''))[0];
+    [hub, ngnm].forEach(c => { if (c) { c.dataset.axis = '1'; axisCards.push(c); } });
+  })();
+  const axisPins = {};
+  keys.forEach(k => {
+    const g = G[k];
+    if (g.cards.length && g.cards.every(c => c.dataset.axis) && !g.kids.length) {
+      // A folder whose only file is an anchor has no cluster of its own to place.
+      g.axisOnly = true;
+      if (g.label) g.label.style.display = 'none';
+    }
+  });
   const TW = 280, TH = 200, UGAP = 64, SGAP = 44, SUBW = 900;
   const sf = g => Math.pow(0.78, g.depth);
   function hsh(k, n) { let h = 2166136261 ^ n; for (let i = 0; i < k.length; i++) { h = Math.imul(h ^ k.charCodeAt(i), 16777619); } return ((h >>> 0) % 1000) / 1000; }
@@ -184,7 +215,7 @@
   const TAB_PAD = 16;
   keys.forEach(k => {
     const g = G[k];
-    if (g.tile) return;                       // tiles carry their own name
+    if (g.tile || g.axisOnly) return;         // tiles carry their own name; anchors sit alone
     const cr = clusterRect(g);
     const name = FOLDER_NAMES[k] || k.split('/').pop();
     const back = document.createElement('i');
@@ -213,7 +244,12 @@
   // Original (generated) bounds of one folder's files plus its label.
   function clusterRect(g) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    g.cards.forEach(c => { const x = +c.dataset.ox, y = +c.dataset.oy, hw = c.offsetWidth / 2 + 10, hh = c.offsetHeight / 2 + 10; x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh); });
+    g.cards.forEach(c => {
+      if (c.dataset.axis) return;
+      const x = +c.dataset.ox, y = +c.dataset.oy, hw = c.offsetWidth / 2 + 10, hh = c.offsetHeight / 2 + 10;
+      x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh);
+    });
+    if (x0 > x1) return { x0: 0, y0: 0, x1: 0, y1: 0, w: 0, h: 0 };
     if (g.label) {
       const l = g.label, x = +l.dataset.ox, y = +l.dataset.oy;
       if (l.classList.contains('gtab')) {
@@ -273,6 +309,7 @@
     keys.forEach(k => {
       const g = G[k], d = tileDims(g), hid = g.tile && g.collapsed;
       g.cards.forEach(c => {
+        if (c.dataset.axis) return;
         let x, y;
         const gp = (!g.collapsed && g.grid) ? g.grid[c.dataset.id] : null;
         if (gp) { x = gp.x; y = gp.y; }
@@ -291,6 +328,10 @@
       }
       if (g.el) { g.el.style.left = g.cx + 'px'; g.el.style.top = g.cy + 'px'; g.el.classList.toggle('open', !g.collapsed); }
       if (g.back) { g.back.style.left = (+g.back.dataset.ox + g.dx) + 'px'; g.back.style.top = (+g.back.dataset.oy + g.dy) + 'px'; }
+    });
+    Object.keys(axisPins).forEach(id => {
+      const c = cardById[id];
+      if (c) { c.style.left = axisPins[id].x + 'px'; c.style.top = axisPins[id].y + 'px'; }
     });
     applyWires();
   }
@@ -341,7 +382,7 @@
       const rh = rows.reduce((t, r) => t + r.h, 0) + Math.max(0, rows.length - 1) * SGAP;
       return { k: k, w: uw, h: rr.h + (rows.length ? UGAP + rh : 0), rr: rr, rows: rows };
     }
-    keys.filter(k => !G[k].sub).forEach(k => units.push(unit(k)));
+    keys.filter(k => !G[k].sub && !G[k].axisOnly).forEach(k => units.push(unit(k)));
     if (mastUnit) units.unshift({ k: '__mast', w: mast.offsetWidth, h: mast.offsetHeight });
     return { units: units };
   }
@@ -382,6 +423,9 @@
     else orders = [gr.slice().sort((a, b) => b.h - a.h)];
     const all = gr;
     const minW = Math.max.apply(null, all.map(r => r.w)), totW = all.reduce((s, r) => s + r.w + GAP, 0);
+    // The masthead keeps the first slot on the board (a phone packs it; a desktop
+    // pins it), so it never drifts into the last row when the units are sorted.
+    orders.forEach(o => { const i = o.findIndex(r => r.k === '__mast'); if (i > 0) o.unshift(o.splice(i, 1)[0]); });
     let best = null;
     orders.forEach(o => {
       for (let W = minW; W <= totW; W += 40) {
@@ -389,16 +433,43 @@
         if (!best || sc > best.sc + 1e-9) best = { sc: sc, L: L };
       }
     });
-    best.L.rows.forEach(row => {
+    // The axis: the hub and No Gods keep a fixed place in the middle of the board and
+    // the folder rows stack above and below them (beside them on a phone). The axis
+    // never moves between layouts; only the folders around it do.
+    const phone = vw < 700;
+    const hub = axisCards[0], ngnm = axisCards[1];
+    const hw = hub ? hub.offsetWidth : 200, hh = hub ? hub.offsetHeight : 245;
+    const nw = ngnm ? ngnm.offsetWidth : 200, nh = ngnm ? ngnm.offsetHeight : 135;
+    const AXGAP = phone ? 96 : 180;
+    const axisW = phone ? Math.max(hw, nw) : hw + AXGAP + nw;
+    const axisH = phone ? hh + AXGAP + nh : Math.max(hh, nh);
+    const rows = best.L.rows, topCount = Math.ceil(rows.length / 2);
+    const contentW = Math.max(best.L.w, axisW);
+    let y = PAD;
+    const rowY = [];
+    rows.forEach((row, i) => {
+      if (i === topCount) y += axisH + GAP;
+      rowY.push(y);
+      y += row.h + GAP;
+    });
+    const axisY = y - rows.slice(topCount).reduce((t, r) => t + r.h + GAP, 0) - (rows.length > topCount ? axisH + GAP : 0);
+    const midX = PAD + contentW / 2;
+    rows.forEach((row, i) => {
       const rwid = row.items[row.items.length - 1].x + row.items[row.items.length - 1].r.w;
       row.items.forEach(p => {
-        const r = p.r, nx = PAD + p.x + (best.L.w - rwid) / 2, ny = PAD + row.y + (row.h - r.h) / 2;
+        const r = p.r, nx = PAD + p.x + (contentW - rwid) / 2, ny = rowY[i] + (row.h - r.h) / 2;
         if (r.k === '__mast') { mast.style.left = nx + 'px'; mast.style.top = ny + 'px'; return; }
         place(r, nx, ny);
       });
     });
+    if (hub) axisPins[hub.dataset.id] = phone
+      ? { x: midX, y: axisY + hh / 2 }
+      : { x: midX - axisW / 2 + hw / 2, y: axisY + axisH / 2 };
+    if (ngnm) axisPins[ngnm.dataset.id] = phone
+      ? { x: midX, y: axisY + hh + AXGAP + nh / 2 }
+      : { x: midX + axisW / 2 - nw / 2, y: axisY + axisH / 2 };
     applyPositions();
-    cur = { x: 0, y: 0, w: best.L.w + 2 * PAD, h: best.L.h + 2 * PAD };
+    cur = { x: 0, y: 0, w: contentW + 2 * PAD, h: y - GAP + PAD };
     board.style.width = Math.max(cur.w, 1) + 'px';
     board.style.height = Math.max(cur.h, 1) + 'px';
 
@@ -445,6 +516,7 @@
     const hx = parseFloat(hub.style.left), hy = parseFloat(hub.style.top);
     camTo(u.vw * 0.45 - hx * ns, u.vh * 0.42 - hy * ns, ns, dur || 0);
   }
+  layoutMasthead();
   layoutBars();
   if (location.hash === '#zoom') { scale = 0.85; tx = -650 * scale; ty = -300 * scale; apply(); } else { openOnHub(0); }
   let lastW = vp.clientWidth, lastH = vp.clientHeight, rzT = 0;
@@ -455,6 +527,7 @@
       // ignore small height changes (mobile address bar); refit on real changes
       if (Math.abs(w - lastW) < 40 && Math.abs(h - lastH) < 150) return;
       lastW = w; lastH = h;
+      layoutMasthead();
       layoutMasthead();
       layoutBars();
       if (!bigpicShown()) { if (touched) fit(false); else openOnHub(0); }
@@ -617,7 +690,9 @@
       t.classList.toggle('faded', away);
       t.style.visibility = 'hidden';
     });
-    mast.classList.add('faded');
+    // A banded masthead sits outside the board, so it stays legible; the old overlay
+    // one fades away with the rest of the board.
+    if (!mast.classList.contains('banded')) mast.classList.add('faded');
     strings.querySelectorAll('path').forEach(p => {
       p.classList.toggle('faded', !(cardById[p.dataset.a].dataset.group === g && cardById[p.dataset.b].dataset.group === g));
     });
