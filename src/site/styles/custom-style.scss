@@ -826,7 +826,7 @@ body:has(.content.canvas-page) .site-footer {
 
 /* Room at the end of the note for the reading-mode button, so it never sits
    over the AI notice line. */
-body:has(.sc-reading) main.content:not(.canvas-page) { padding-bottom: 124px; }
+body:has(.sc-reading) main.content:not(.canvas-page) { padding-bottom: 140px; }
 .sc-reading:hover::after {
   content: attr(data-note);
   position: absolute;
