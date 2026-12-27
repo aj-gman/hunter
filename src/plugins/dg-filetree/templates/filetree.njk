@@ -27,8 +27,6 @@
                 </div>
 
                 <div class="navbar-actions">
-                    <a class="sheet-nav-link" href="/sheet/">Character sheet</a>
-                    <a class="sheet-nav-link" href="/map/">Map of Rome</a>
                     {% set slotName = "navbar.actions" %}{% include "components/pluginSlot.njk" %}
                     {% include "components/pagePanelButton.njk" %}
                 </div>
@@ -55,15 +53,13 @@
             {% include imp %}
         {% endfor %}
         {% set slotName = "filetree.actions" %}{% include "components/pluginSlot.njk" %}
-         <a class="sheet-nav-link" href="/sheet/">Character sheet</a>
-         <a class="sheet-nav-link" href="/map/">Map of Rome</a>
          {#- The tree itself is rendered once to /filetree.html (see ../index.js) rather than into every page. -#}
          <div class="folder" x-data="{isOpen: true}"></div>
          <script>
            (function () {
              var root = document.currentScript.previousElementSibling;
              var trim = function (p) { return p.replace(/\/+$/, "") || "/"; };
-             fetch("{{ "/filetree.html" | url }}?v={{ meta.buildDate | isoDate }}")
+             fetch("/filetree.html?v={{ meta.buildDate | isoDate }}")
                .then(function (res) {
                  if (!res.ok) throw new Error("HTTP " + res.status);
                  return res.text();

@@ -1,37 +1,20 @@
-{# Home page: the evidence board. This file lives outside src/site/notes so an Obsidian publish (which syncs that folder) cannot delete it. It renders only while no note carries the gardenEntry tag (see index.11tydata.js). The board markup is generated at build time from the published notes, see generate-board.js and the "evidence-board" transform in .eleventy.js. #}
-<div id="evidence-board">
-<div id="board-mount"></div>
+<div class="dg-fallback-index">
+  {% if publishedNotes.length > 0 %}
+    <p class="dg-fallback-index-intro">{{ publishedNotes.length }} note{% if publishedNotes.length != 1 %}s{% endif %} in this garden.</p>
+    <ul class="dg-fallback-index-list">
+      {% for note in publishedNotes %}
+        <li><a class="internal-link" href="{{ note.url }}">{{ note.title }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="dg-fallback-index-intro">Nothing has been published here yet.</p>
+  {% endif %}
+
+  <aside class="dg-fallback-index-hint">
+    <p>
+      <strong>Tending this garden?</strong> It has no home page yet, so visitors land on this list.
+      In Obsidian, open the note you want as your front page, run the command
+      <em>Set as Garden Home Page</em>, then publish it.
+    </p>
+  </aside>
 </div>
-<script src="/scripts/board.js"></script>
-<script>
-(function () {
-  function init() {
-    var c = document.getElementById('controls');
-    if (c && !c.querySelector('.ctl-toggle')) {
-      var t = document.createElement('button');
-      t.className = 'ctl-toggle'; t.type = 'button'; t.textContent = '\u25C0'; t.setAttribute('aria-label', 'Hide buttons');
-      t.onclick = function () {
-        var x = c.classList.toggle('collapsed');
-        t.textContent = x ? '\u25B6' : '\u25C0';
-        t.setAttribute('aria-label', x ? 'Show buttons' : 'Hide buttons');
-      };
-      c.insertBefore(t, c.firstChild);
-    }
-    var l = document.getElementById('legend');
-    if (l && !l.querySelector('.legend-toggle')) {
-      Array.prototype.slice.call(l.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) { var s = document.createElement('span'); s.textContent = n.textContent; n.replaceWith(s); }
-      });
-      var b = document.createElement('button');
-      b.className = 'legend-toggle'; b.type = 'button'; b.textContent = '\u25BC'; b.setAttribute('aria-label', 'Collapse info');
-      b.onclick = function () {
-        var x = l.classList.toggle('collapsed');
-        b.textContent = x ? '\u25B2' : '\u25BC';
-        b.setAttribute('aria-label', x ? 'Expand info' : 'Collapse info');
-      };
-      l.appendChild(b);
-    }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
-</script>

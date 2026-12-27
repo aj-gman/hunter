@@ -231,10 +231,6 @@ function computeAnchorAttributes(filePath, linkTitle) {
   }
 }
 
-// The site's subdirectory on GitHub Pages. Every generated URL carries it, so
-// build-time code that writes its own URLs (canvas nodes) reads it here too.
-const SITE_PATH_PREFIX = "/hunter/";
-
 const tagRegex = /(^|\s|\>)(#[^\s!@#$%^&*()=+\.,\[{\]};:'"?><]+)(?!([^<]*>))/g;
 
 const markdownFileTypeRegex = /\.(md|markdown)$/i;
@@ -471,16 +467,6 @@ module.exports = function(eleventyConfig) {
 
   eleventyConfig.addFilter("isoDate", function(date) {
     return date && date.toISOString();
-  });
-
-  eleventyConfig.addFilter("siteUrl", function (url) {
-    // Absolute URL of a site path. Works whether SITE_BASE_URL includes the
-    // SITE_BASE_PATH (".env") or not (CI workflow).
-    const { normalizeBasePath, withBasePath } = require("./src/helpers/sitePath");
-    let root = (process.env.SITE_BASE_URL || "").replace(/\/+$/, "");
-    const basePath = normalizeBasePath();
-    if (basePath && root.endsWith(basePath)) root = root.slice(0, -basePath.length);
-    return root + withBasePath(url ? "/" + String(url).replace(/^\/+/, "") : "/");
   });
 
   eleventyConfig.addFilter("link", function(str) {
@@ -771,31 +757,6 @@ module.exports = function(eleventyConfig) {
     );
   }
 
-  // Canvas node HTML is created by the canvas-markdown transform below, which
-  // runs after Eleventy's own URL pass (@11ty/eleventy/html-transformer) has
-  // already rewritten the page's internal links to their prefixed URLs. An
-  // anchor created afterwards keeps the bare permalink, so the site's path
-  // prefix is applied here, the same prefix Eleventy gives note-body links.
-  const canvasBasePath = `/${SITE_PATH_PREFIX.split("/").filter(Boolean).join("/")}`;
-
-  function prefixCanvasHrefs(html) {
-    if (!html || canvasBasePath === "/") return html;
-    return html.replace(
-      /(<a\s[^>]*?\shref=")(\/[^"#][^"]*)(")/gi,
-      function(match, before, href, after) {
-        if (href.startsWith("//")) return match;
-        if (
-          href === canvasBasePath ||
-          href.startsWith(`${canvasBasePath}/`) ||
-          href.startsWith(`${canvasBasePath}?`)
-        ) {
-          return match;
-        }
-        return `${before}${canvasBasePath}${href}${after}`;
-      }
-    );
-  }
-
   // Render markdown in canvas text nodes at build time
   eleventyConfig.addTransform("canvas-markdown", function(str) {
     if (!str || !str.includes('data-markdown="')) {
@@ -819,8 +780,6 @@ module.exports = function(eleventyConfig) {
             const renderedParsed = parse(rendered);
             transformCalloutBlockquotes(renderedParsed.querySelectorAll("blockquote"));
             rendered = renderedParsed.innerHTML;
-            // Links in a node need the same site path prefix as note-body links
-            rendered = prefixCanvasHrefs(rendered);
             textNode.innerHTML = rendered;
             textNode.removeAttribute('data-markdown');
           } catch (e) {
@@ -838,21 +797,6 @@ module.exports = function(eleventyConfig) {
       console.error('Failed to parse canvas content:', e);
       return str;
     }
-  });
-
-  // Evidence board home page: the board markup is generated at build time
-  // from the published notes (see generate-board.js), so new, renamed, moved
-  // or deleted pages update the board on every build. Registered before
-  // htmlMinifier so the mount marker in The Board.md is still intact.
-  eleventyConfig.addTransform("evidence-board", function (content) {
-    const mountRe = /<div\s+id="board-mount"[^>]*>\s*<\/div>/;
-    if (this.page && this.page.url === "/" && mountRe.test(content)) {
-      return content.replace(
-        mountRe,
-        require("./generate-board").generateBoardMarkup()
-      );
-    }
-    return content;
   });
 
   eleventyConfig.addTransform("htmlMinifier", async function(content) {
@@ -899,11 +843,8 @@ module.exports = function(eleventyConfig) {
     return content;
   });
 
-  eleventyConfig.addPassthroughCopy("src/site/img", {
-    filter: (filePath) => !filePath.endsWith("CREDITS.md"),
-  });
+  eleventyConfig.addPassthroughCopy("src/site/img");
   eleventyConfig.addPassthroughCopy("src/site/scripts");
-  eleventyConfig.addPassthroughCopy("src/site/fonts");
   eleventyConfig.addPassthroughCopy("src/site/styles/_theme.*.css");
   eleventyConfig.addPassthroughCopy({ "src/site/logo.*": "/" });
   eleventyConfig.on("eleventy.before", () => {
@@ -966,7 +907,6 @@ module.exports = function(eleventyConfig) {
   userEleventySetup(eleventyConfig);
 
   return {
-    pathPrefix: SITE_PATH_PREFIX,
     dir: {
       input: "src/site",
       output: "dist",
