@@ -142,11 +142,21 @@
     document.documentElement.classList.remove("rail-on");
   }
 
+  // The sidebar's tools panel is filled by the plugin after this script runs,
+  // so wait for it instead of building once and giving up.
   function boot() {
-    if (!document.querySelector(".filetree-sidebar")) return;
-    build();
-    if (wide.addEventListener) wide.addEventListener("change", build);
-    else if (wide.addListener) wide.addListener(build);
+    var tries = 0;
+    (function wait() {
+      if (!document.querySelector(".filetree-sidebar")) return;
+      if (!document.querySelector(".dg-nav-tools-content")) {
+        if (++tries > 150) return;
+        window.setTimeout(wait, 100);
+        return;
+      }
+      build();
+      if (wide.addEventListener) wide.addEventListener("change", build);
+      else if (wide.addListener) wide.addListener(build);
+    })();
   }
 
   if (document.readyState === "loading") {
