@@ -47,9 +47,12 @@
 <link href="/styles/digital-garden-base.css" rel="stylesheet">
 
 <link href="/styles/custom-style.css" rel="stylesheet">
+<meta name="sheet-version" content="{{ sheetVersion }}">
+<meta name="map-updated" content="{{ mapUpdated }}">
 <script defer src="/scripts/noise.js"></script>
 <script defer src="/scripts/sidebar-reflow.js"></script>
 <script defer src="/scripts/sidebar-nav.js"></script>
+<script defer src="/scripts/left-rail.js"></script>
 {#- Plugin styles load before user styles so user CSS keeps the last word -#}
 {%- for style in plugins.styles -%}
 <link href="{{style}}?v={{meta.buildDate|isoDate}}" rel="stylesheet">
