@@ -14,6 +14,23 @@
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function apply() {
     board.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+    pinMasthead();
+  }
+  // The masthead is part of the board markup, but it belongs in the corner of the
+  // window rather than at a point on the cork: compensate the camera and scale it
+  // back up so the title stays put and stays legible at any zoom. Narrow screens
+  // keep it on the board, where a pinned block would cover the whole map.
+  function pinMasthead() {
+    if (!mast) return;
+    if (vp.clientWidth < 700) {
+      if (mast.style.transform) { mast.style.transform = ''; mast.style.left = ''; mast.style.top = ''; }
+      return;
+    }
+    const k = 1 / scale;
+    mast.style.transformOrigin = '0 0';
+    mast.style.transform = 'scale(' + k + ')';
+    mast.style.left = ((24 - tx) * k) + 'px';
+    mast.style.top = ((20 - ty) * k) + 'px';
   }
   // Camera animation: scale is interpolated in log space around the board point at
   // the screen centre, so zooms feel even instead of snapping. Any user input cancels it.
@@ -285,8 +302,10 @@
   // beneath) and the masthead are packed tightly into the window's shape.
   const GAP = 70, PAD = 40;
   function buildUnits() {
-    const mr = { k: '__mast', w: mast.offsetWidth, h: mast.offsetHeight };
     const units = [];
+    // On a phone the masthead keeps its own slot on the board; on a desktop it is
+    // pinned to the window corner, so packing it would only leave a hole.
+    const mastUnit = vp.clientWidth < 700;
     // Recursive unit: the folder (tile or its open files), then its immediate sub-folders beneath it.
     function unit(k) {
       const g = G[k];
@@ -305,7 +324,8 @@
       return { k: k, w: uw, h: rr.h + (rows.length ? UGAP + rh : 0), rr: rr, rows: rows };
     }
     keys.filter(k => !G[k].sub).forEach(k => units.push(unit(k)));
-    return { mr: mr, units: units };
+    if (mastUnit) units.unshift({ k: '__mast', w: mast.offsetWidth, h: mast.offsetHeight });
+    return { units: units };
   }
   function shelf(order, W) {
     let x = 0, y = 0, rowH = 0, usedW = 0, row = [];
@@ -338,12 +358,11 @@
     });
   }
   function spread(vw, vh) {
-    const bu = buildUnits(), mr = bu.mr, gr = bu.units;
+    const bu = buildUnits(), gr = bu.units;
     let orders = [];
     if (gr.length <= 6) permute(gr.slice(), gr.length, orders, 6000);
     else orders = [gr.slice().sort((a, b) => b.h - a.h)];
-    orders = orders.map(o => [mr].concat(o));
-    const all = [mr].concat(gr);
+    const all = gr;
     const minW = Math.max.apply(null, all.map(r => r.w)), totW = all.reduce((s, r) => s + r.w + GAP, 0);
     let best = null;
     orders.forEach(o => {
@@ -356,7 +375,7 @@
       const rwid = row.items[row.items.length - 1].x + row.items[row.items.length - 1].r.w;
       row.items.forEach(p => {
         const r = p.r, nx = PAD + p.x + (best.L.w - rwid) / 2, ny = PAD + row.y + (row.h - r.h) / 2;
-        if (r.k === '__mast') { mast.style.left = (mastOx + nx - 0) + 'px'; mast.style.top = (mastOy + ny - 0) + 'px'; mast.style.left = nx + 'px'; mast.style.top = ny + 'px'; return; }
+        if (r.k === '__mast') { mast.style.left = nx + 'px'; mast.style.top = ny + 'px'; return; }
         place(r, nx, ny);
       });
     });
@@ -364,6 +383,7 @@
     cur = { x: 0, y: 0, w: best.L.w + 2 * PAD, h: best.L.h + 2 * PAD };
     board.style.width = Math.max(cur.w, 1) + 'px';
     board.style.height = Math.max(cur.h, 1) + 'px';
+
   }
   let cur = BBOX;
   // Centre the board rectangle (bx, by, bw, bh) in the usable view.
@@ -380,7 +400,20 @@
     spread(u.vw, u.vh);
     showRect(cur.x, cur.y, cur.w, cur.h, 0.98, MIN, anim ? 700 : 0);
   }
-  if (location.hash === '#zoom') { scale = 0.85; tx = -650 * scale; ty = -300 * scale; apply(); } else { fit(false); }
+  // Opening view: the board opens on the hub at a size where the notes can be read,
+  // with Fit still one click away, instead of shrinking all 63 notes into one screen.
+  function openOnHub(dur) {
+    const u = usableView();
+    spread(u.vw, u.vh);
+    const hub = document.querySelector('#board .card.hub') || document.querySelector('#board .card');
+    if (!hub) { fit(false); return; }
+    // 0.7 keeps a note title near 12px on a desktop screen; a phone gets a little less
+    // so the hub still leaves room for its neighbours.
+    const ns = u.vw < 700 ? 0.6 : 0.7;
+    const hx = parseFloat(hub.style.left), hy = parseFloat(hub.style.top);
+    camTo(u.vw * 0.45 - hx * ns, u.vh * 0.42 - hy * ns, ns, dur || 0);
+  }
+  if (location.hash === '#zoom') { scale = 0.85; tx = -650 * scale; ty = -300 * scale; apply(); } else { openOnHub(0); }
   let lastW = vp.clientWidth, lastH = vp.clientHeight, rzT = 0;
   window.addEventListener('resize', () => {
     clearTimeout(rzT);
@@ -389,11 +422,11 @@
       // ignore small height changes (mobile address bar); refit on real changes
       if (Math.abs(w - lastW) < 40 && Math.abs(h - lastH) < 150) return;
       lastW = w; lastH = h;
-      if (!bigpicShown()) fit(false);
+      if (!bigpicShown()) { if (touched) fit(false); else openOnHub(0); }
     }, 150);
   });
   // Web fonts change the legend's height; refit once they load unless the user already moved the view.
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!touched && !bigpicShown()) fit(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!touched && !bigpicShown()) openOnHub(0); });
   // Mouse wheel / trackpad zoom toward the cursor (pinch on a trackpad arrives as ctrl+wheel).
   let touched = false;
   vp.addEventListener('wheel', e => {
