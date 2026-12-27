@@ -4,6 +4,11 @@
   // moved with translate + scale. Wheel zooms toward the cursor, drag pans.
   const board = document.getElementById('board');
   const vp = document.getElementById('viewport');
+  // Folder names come from the board's group -> label map (generate-board.js);
+  // the pinned badge that used to carry them is gone.
+  const FOLDER_NAMES = (function () {
+    try { return JSON.parse(board.dataset.folderNames || '{}') || {}; } catch (e) { return {}; }
+  })();
   const MIN = 0.08, MAX = 3;
   let scale = 1, tx = 0, ty = 0;
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -85,19 +90,11 @@
       '#evidence-board .folder.open{opacity:0;pointer-events:none}',
       '#evidence-board .folder.dim{opacity:.16}',
       '#evidence-board .folder.faded{opacity:.06 !important;pointer-events:none}',
-      '#evidence-board .folder .fb{position:absolute;border-radius:.3em .3em 0 0}',
-      '#evidence-board .folder .fb::before{content:"";position:absolute;top:-.9em;height:.9em;width:30%;background:inherit;border-radius:.4em .4em 0 0}',
-      '#evidence-board .folder .fb1{top:0;left:7%;width:92%;height:88%;background:#b98d52}',
-      '#evidence-board .folder .fb1::before{left:62%}',
-      '#evidence-board .folder .fb2{top:.9em;left:3.5%;width:92%;height:88%;background:#c49b5f}',
-      '#evidence-board .folder .fb2::before{left:32%}',
-      '#evidence-board .folder .fb3{top:1.8em;left:0;width:92%;height:86%;background:#cfa96c}',
-      '#evidence-board .folder .fb3::before{left:4%}',
-      '#evidence-board .folder .fsheets{position:absolute;left:8%;right:10%;top:1.6em;bottom:0}',
-      '#evidence-board .folder .fsheets span{position:absolute;left:0;right:0;height:4.4em;background:#f1ead8;border-radius:.15em;padding:.3em .6em;font-size:.72em;line-height:1.3;color:#2c2318;box-shadow:0 0 .3em rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '#evidence-board .folder .ff{position:absolute;left:0;right:4%;bottom:0;height:5.2em;background:linear-gradient(170deg,#dcb878,#c79c5c);border-radius:.2em .6em .25em .25em;box-shadow:inset 0 .15em 0 rgba(255,255,255,.25)}',
-      '#evidence-board .folder .ff::before{content:"";position:absolute;top:-.9em;left:52%;width:36%;height:.9em;background:#dcb878;border-radius:.4em .4em 0 0}',
-      '#evidence-board .folder .ff b{position:absolute;left:.8em;bottom:.55em;font-weight:400;font-size:.8em;color:#4a3515;letter-spacing:.06em}'
+      '#evidence-board .folder .fb{position:absolute;left:0;right:4%;top:.9em;bottom:0;background:linear-gradient(176deg,#d3ad6f,#c39a5b);border-radius:.25em .5em .25em .25em;box-shadow:inset 0 .14em 0 rgba(255,255,255,.22)}',
+      '#evidence-board .folder .fb::before{content:"";position:absolute;top:-.9em;left:6%;width:34%;height:.9em;background:#d3ad6f;border-radius:.45em .45em 0 0}',
+      '#evidence-board .folder .ff{position:absolute;left:0;right:4%;bottom:0;height:5.8em;background:linear-gradient(170deg,#dcb878,#c79c5c);border-radius:.2em .6em .25em .25em;box-shadow:inset 0 .15em 0 rgba(255,255,255,.25);padding:.55em .7em .5em;display:flex;flex-direction:column;justify-content:center;gap:.3em}',
+      '#evidence-board .folder .fname{display:block;background:linear-gradient(180deg,#e2d3ab,#d4c296);color:#2c2318;font-weight:800;font-size:.8em;letter-spacing:.09em;line-height:1.1;padding:.35em .5em .35em .45em;border-left:.55em solid rgba(163,20,16,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .08em .2em rgba(0,0,0,.35)}',
+      '#evidence-board .folder .ff b{display:block;font-weight:400;font-size:.66em;color:#4a3515;letter-spacing:.06em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -137,7 +134,6 @@
   function tileDims(g) {
     return g.sub ? { w: 168 * sf(g), h: 120 * sf(g), top: 22 * sf(g), rw: 172 * sf(g), rh: 148 * sf(g) } : { w: TW, h: TH, top: 31, rw: TW, rh: 237 };
   }
-  function cardTitle(c) { const t = c.querySelector('.dttl,.rttl,.sttl,.cap'); return t ? t.textContent.trim() : ''; }
   keys.forEach(k => {
     const g = G[k];
     if (!g.tile) return;
@@ -145,21 +141,17 @@
     el.className = 'folder'; el.dataset.g = k; el.tabIndex = 0; el.setAttribute('role', 'button');
     el.style.fontSize = (g.sub ? 12 * sf(g) : 20) + 'px';
     el.style.setProperty('--rot', (g.sub ? (hsh(k, 1) - 0.5) * 7 : -0.8) + 'deg');
-    ['fb fb1', 'fb fb2', 'fb fb3'].forEach(cl => { const i = document.createElement('i'); i.className = cl; el.appendChild(i); });
-    const sh = document.createElement('span'); sh.className = 'fsheets';
-    const titles = g.cards.map(cardTitle).filter(Boolean).slice(0, g.sub ? 3 : 4);
-    titles.forEach((t, i) => {
-      const sp = document.createElement('span');
-      sp.textContent = t; sp.style.top = (i * 0.95) + 'em'; sp.style.transform = 'rotate(' + (i % 2 ? 1.2 : -1.2) + 'deg)';
-      sh.appendChild(sp);
-    });
-    el.appendChild(sh);
+    // One manila folder: a single back panel with its tab, and the front flap
+    // carrying the folder name above its file count.
+    const pin = document.createElement('span'); pin.className = 'pin silver'; el.appendChild(pin);
+    const back = document.createElement('i'); back.className = 'fb'; el.appendChild(back);
     const ff = document.createElement('span'); ff.className = 'ff';
     const nsub = g.kids.length;
+    const name = FOLDER_NAMES[k] || k.split('/').pop();
+    const nm = document.createElement('span'); nm.className = 'fname'; nm.textContent = name;
     const b = document.createElement('b');
     b.textContent = g.cards.length + (g.cards.length === 1 ? ' file' : ' files') + (nsub ? ' + ' + nsub + (nsub === 1 ? ' folder' : ' folders') : '');
-    ff.appendChild(b); el.appendChild(ff);
-    const name = (g.label ? g.label.textContent.trim() : k.split('/').pop());
+    ff.appendChild(nm); ff.appendChild(b); el.appendChild(ff);
     el.setAttribute('aria-label', 'Open folder ' + name);
     el.addEventListener('click', () => zoomFolder(k));
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoomFolder(k); } });
@@ -392,12 +384,6 @@
   document.addEventListener('keydown', e => {
     if (e.key === '+' || e.key === '=') zoom(1.25); if (e.key === '-') zoom(0.8); if (e.key === '0') fit();
   });
-  function toggleAll(btn) {
-    const s = document.getElementById('strings');
-    s.classList.toggle('all');
-    const strong = +s.dataset.strong || 0, total = +s.dataset.total || 0;
-    btn.textContent = s.classList.contains('all') ? 'Strong ties only (' + strong + ')' : 'All wires (' + total + ')';
-  }
   const cards = {};
   document.querySelectorAll('.card').forEach(c => cards[c.dataset.id] = c);
   const tileEls = Array.prototype.slice.call(document.querySelectorAll('.folder'));

@@ -492,9 +492,6 @@ body {
 #evidence-board svg#strings path { fill: none; stroke: #b3231b; stroke-linecap: round; filter: drop-shadow(0 1px 1px rgba(0,0,0,.8)); transition: opacity .15s, stroke .15s; }
 #evidence-board svg#strings.dim path { opacity: .05 !important; }
 #evidence-board svg#strings path.hot { opacity: 1 !important; stroke: #ff3b2f; }
-#evidence-board svg#strings path.minor { display: none; }
-#evidence-board svg#strings.all path.minor { display: inline; }
-#evidence-board svg#strings path.minor.hot { display: inline; }
 #evidence-board .card { position: absolute; transform: translate(-50%,-50%) rotate(var(--rot)); text-decoration: none; transition: transform .12s, box-shadow .12s, opacity .15s; }
 #evidence-board .card:hover { transform: translate(-50%,-50%) rotate(0deg) scale(1.1); box-shadow: 0 10px 26px rgba(0,0,0,.85); z-index: 100 !important; }
 #evidence-board .card.dim { opacity: .16; }

@@ -8,10 +8,11 @@
     "virtue": "Justice",
     "vice": "Wrath",
     "name": "Matteo Rossi",
-    "conspiracy": "Hototgisu",
+    "conspiracy": "Hototogisu",
     "compact": "",
-    "cell": "Tier 1"
+    "cell": "the Figbirds"
   },
+  "conspiracyDots": 2,
   "attributes": {
     "Intelligence": 3,
     "Wits": 3,
@@ -148,22 +149,42 @@
   "merits": [
     {
       "name": "Cover",
-      "dots": 5,
+      "dots": 3,
       "desc": "",
-      "subs": [],
+      "subs": [
+        {
+          "name": "Argo Morace",
+          "desc": "Deceased Partner, still in system",
+          "dots": 2,
+          "assoc": ""
+        }
+      ],
       "kind": "cover"
     },
     {
       "name": "Network",
-      "dots": 5,
+      "dots": 0,
       "desc": "",
-      "subs": [],
+      "subs": [
+        {
+          "name": "police contact",
+          "desc": "Police Contact: TBD\n\nPoulo: Childhood friend who started working with the Mafia/ O'Pazzo Family",
+          "dots": 4,
+          "assoc": "me"
+        },
+        {
+          "name": "Poulo",
+          "desc": "",
+          "dots": 1,
+          "assoc": "me"
+        }
+      ],
       "kind": "network"
     },
     {
       "name": "Criminal Investigation",
       "dots": 3,
-      "desc": ""
+      "desc": "Years of workings for the police."
     },
     {
       "name": "Police Firearm training(Street Cop)",
@@ -174,23 +195,34 @@
       "name": "Pursuit Experiance",
       "dots": 2,
       "desc": ""
+    },
+    {
+      "name": "Resources",
+      "dots": 2,
+      "desc": "Payment for the Arsonist"
     }
   ],
   "aspirations": [
     "How deep does the Vampire Control go",
-    "Convince Vivan to get a better Job",
+    "Save People",
     "Capture a Vampire"
   ],
   "aspirationDots": [
-    0,
+    4,
     0,
     0
   ],
-  "conditions": [],
+  "conditions": [
+    "Demoralized ",
+    "Painkilled"
+  ],
   "touchstones": [
     "Vivian Rossi (Wife)"
   ],
-  "code": [],
+  "code": [
+    "Keep the lives of the innocent out of the Mission -Cell-",
+    "Bring the guilty to justice -Personal-"
+  ],
   "health": [
     0,
     0,
@@ -201,20 +233,22 @@
     0,
     0
   ],
-  "willpowerSpent": 0,
+  "willpowerSpent": 3,
   "willpowerRisked": false,
   "integrity": {
     "value": 9,
-    "notes": {}
+    "notes": {
+      "9": "Spooked, -2die but when used Spooked"
+    }
   },
   "stats": {
-    "experience": "35",
+    "experience": "37",
     "size": "5",
     "speed": "11",
     "defense": "3",
     "initiative": "5"
   },
-  "beats": 0,
+  "beats": 1,
   "defenseAttacked": 0,
   "endowments": [
     {
@@ -246,14 +280,107 @@
       "desc": ""
     }
   ],
-  "weapons": [],
-  "armor": {},
-  "equipment": [],
+  "weapons": [
+    {
+      "name": "SMG, small",
+      "type": "ranged",
+      "pick": "SMG, small",
+      "damage": "1",
+      "range": "25/50/100",
+      "clip": "30",
+      "size": "2",
+      "strength": "-2",
+      "ammo": "",
+      "mags": "2",
+      "notes": "Micro Uzi ",
+      "legacy": ""
+    },
+    {
+      "name": "Pistol, light",
+      "type": "ranged",
+      "pick": "Pistol, light",
+      "damage": "1",
+      "range": "20/40/80",
+      "clip": "17",
+      "size": "2",
+      "strength": "0",
+      "ammo": "17",
+      "mags": "1",
+      "notes": "Matteo's Personal Glock 19",
+      "legacy": ""
+    }
+  ],
+  "armor": {
+    "type": "",
+    "desc": ""
+  },
+  "equipment": [
+    {
+      "name": "Pocket Flashlight",
+      "durability": "",
+      "size": "",
+      "notes": ""
+    },
+    {
+      "name": "Multi-tool",
+      "durability": "",
+      "size": "",
+      "notes": ""
+    }
+  ],
   "safehouse": [],
   "safehouseText": "",
   "diagram": {
-    "nodes": [],
-    "links": []
+    "nodes": [
+      {
+        "id": "nmxut5l9w1lu",
+        "name": "O'Pazzozo Fam",
+        "shape": "circle",
+        "color": "#2d18cd",
+        "x": 50,
+        "y": 50
+      },
+      {
+        "id": "nmxuwkhuk3of",
+        "name": "Raephel Vamp",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 50,
+        "y": 510
+      },
+      {
+        "id": "nmy4qu8xe1jc",
+        "name": "Pretender King?",
+        "shape": "triangle",
+        "color": "#808080",
+        "x": 63,
+        "y": 178
+      },
+      {
+        "id": "nmy4uonbh2be",
+        "name": "Bellas laptop",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 225,
+        "y": 510
+      },
+      {
+        "id": "nmy4uox39363",
+        "name": "",
+        "shape": "circle",
+        "color": "#808080",
+        "x": 360,
+        "y": 510
+      }
+    ],
+    "links": [
+      {
+        "a": "nmxut5l9w1lu",
+        "b": "nmy4qu8xe1jc",
+        "color": "white",
+        "style": "solid"
+      }
+    ]
   },
   "history": "Matteo was born in 1993 to parents in northern Italy.\naround the age of 7 matteos' family moved to the outskirts of rome.\nmatteos' at the age of 14 would begin a friendship with a Next-door neighbor's daughter Vivan, and would spend the next decade improveing this relationship until 22 when the two would get married. \nMatteo would join the Rome police at the age of 21 and would be scouted for the NOCS to join the unit.\nmatteo would serve with the NOCS foe 5 years before getting shot during a raid and shattering the left side of his pelvis. Despite successful Reconstruction surgery he would leave the NOCS at Vivians request for Safer work, so Matteo would be sent to a local precinct in rome to work as a street cop.",
   "personality": "Matteo is usually quiet often hanging around the outside of most conversations with some anti-social tendencies but is very goal oriented and when an objective is found is pursed to the exclusion of all others.",
