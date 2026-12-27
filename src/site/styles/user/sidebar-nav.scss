@@ -5,7 +5,9 @@
    so a plugin or template update cannot take the navigation with it.
    The plugin's own expanded tree stays in the DOM but is not shown: this
    navigation renders the same folders, order and links from the same data. */
-.filetree-sidebar.snav-ready > .folder { display: none !important; }
+/* The plugin nests its tree inside the tools panel, not directly in the
+   sidebar, so this has to reach it at any depth. */
+.filetree-sidebar.snav-ready .folder { display: none !important; }
 
 #site-nav {
   order: 5;
@@ -72,8 +74,17 @@
 #site-nav .snav-row:hover .snav-chev,
 #site-nav .snav-row:focus-visible .snav-chev { opacity: .8; }
 #site-nav .snav-row:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; }
-#site-nav .snav-node.is-open > .snav-row { background: var(--accent-wash); color: var(--text-accent); }
-#site-nav .snav-node.is-open > .snav-row .snav-chev { transform: translateX(1px); opacity: .9; }
+/* The row that opened a panel is the only marker of where you are, so it takes
+   the Vigil green at half strength, with light text that reads on it. The page
+   you are on keeps its own, plainer accent treatment below. */
+#site-nav .snav-node.is-open > .snav-row {
+  background: rgba(74, 107, 98, .5);
+  color: #eef4f1;
+}
+/* The section you are inside also carries has-current: the open row wins. */
+#site-nav .snav-node.is-open.has-current > .snav-row { color: #eef4f1; }
+#site-nav .snav-node.is-open > .snav-row .snav-count { color: rgba(238, 244, 241, .7); }
+#site-nav .snav-node.is-open > .snav-row .snav-chev { color: #cfe0d9; opacity: 1; }
 #site-nav .snav-node.has-current > .snav-row,
 #site-nav .snav-node.is-current > .snav-row { color: var(--text-accent); }
 #site-nav .snav-node.is-current > .snav-row { background: var(--accent-wash); box-shadow: inset 2px 0 0 var(--text-accent); }
@@ -121,19 +132,6 @@
 }
 #site-nav .snav-panel .snav-panel { background-color: var(--background-secondary-alt, #1e231d); }
 #site-nav .snav-panel .snav-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
-#site-nav .snav-head {
-  margin: 2px 4px 6px;
-  padding: 0 4px 6px;
-  border-bottom: 1px solid var(--background-modifier-border);
-  color: var(--text-faint);
-  font-family: inherit;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: .13em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 #site-nav .snav-col { display: flex; flex-direction: column; gap: 1px; }
 /* Panel rows are tighter than the section rows in the bar. */
 #site-nav .snav-panel .snav-row { padding: 5px 7px; font-size: 12px; }
@@ -143,24 +141,123 @@
 /* No JavaScript: the panels are a plain nested list, every link reachable. */
 .snav-panel { margin: 2px 0 4px 10px; }
 
-/* With JavaScript the panels become flyout columns on a pointer device. */
+/* ===== Desktop: the navigation is a bar across the top of the page =====
+   The tree no longer lives in the left column: the sections are a horizontal
+   bar across the top, a section drops its children in a panel below the bar,
+   and a folder inside that panel opens the next panel beside its own row, still
+   below the bar. The left column stays, slim, for the site title, the search,
+   the two shortcuts and the page index (scripts/left-rail.js moves them in). */
 @media (min-width: 1001px) {
-  body:has(#site-nav) .filetree-sidebar { overflow: visible !important; }
+  html.rail-on { --left-rail-width: 240px; }
+  body:has(#site-nav) { --snav-bar-height: 52px; }
+
+  /* The core layout reserves the left column through these two variables, and
+     the resizable-panes plugin sizes the note from its own. */
+  html.rail-on body:has(#site-nav) {
+    --dg-filetree-min-width: 20px;
+    --dg-filetree-gap: 0px;
+  }
+
+  /* The file tree's own wrapper becomes the bar, starting where the rail ends.
+     The panes plugin pins it to a fixed column with !important, so these
+     declarations need the same weight. */
+  body:has(#site-nav) .filetree-wrapper,
+  body:has(#site-nav).dg-rp-active .filetree-wrapper {
+    position: fixed !important;
+    left: var(--left-rail-width, 0px) !important;
+    right: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    display: block !important;
+    justify-content: flex-start !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    overflow: visible !important;
+    z-index: 30;
+    background-color: var(--background-secondary);
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+  body:has(#site-nav) .filetree-sidebar,
+  body:has(#site-nav).dg-rp-active .filetree-sidebar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 12px;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: var(--snav-bar-height);
+    padding: 0 20px !important;
+    overflow: visible !important;
+  }
+  body:has(#site-nav) .dg-nav-tools-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    overflow: visible !important;
+  }
+  body:has(#site-nav) .dg-nav-tools-footer { flex: 0 0 auto; width: auto; height: auto; margin: 0; }
+  /* The plugin's own expanded tree would stack inside the bar: the navigation
+     above renders the same folders from the same data. */
+  body:has(#site-nav) .dg-nav-tools-content > .folder { display: none !important; }
+
+  /* The sections are the bar's only content, in a row instead of a stack. */
+  #site-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+  }
+  #site-nav .snav-bar {
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    width: auto;
+    max-width: 100%;
+  }
+  #site-nav .snav-bar > .snav-node { width: auto; max-width: none; }
+  #site-nav .snav-bar > .snav-node + .snav-node {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  #site-nav .snav-bar > .snav-node > .snav-row { padding: 8px 10px; white-space: nowrap; }
+  /* The chevron points down: a section drops its panel below the bar. */
+  #site-nav .snav-bar > .snav-node > .snav-row .snav-chev { transform: rotate(90deg); }
+  #site-nav .snav-bar > .snav-node.is-open > .snav-row .snav-chev { transform: rotate(270deg); }
+
+  /* A panel hangs below the bar, aligned with the section that opened it. */
   #site-nav.snav-js .snav-panel {
     position: absolute;
-    /* Clear of the column the row lives in: the row is inset by the panel's
-       own padding, so 100% alone would start the next column under it. */
+    /* Clear of the row it belongs to: the row is inset by the panel's own
+       padding, so 100% alone would start the next panel under it. */
     left: calc(100% + 12px);
     top: -8px;
     z-index: 3;
     margin: 0;
-    /* No clipping: a column's own children open further columns, and those
-       have to escape this box to be seen and clicked. */
+    /* No clipping: a panel's own children open further panels, and those have
+       to escape this box to be seen and clicked. */
     overflow: visible;
     visibility: hidden;
     opacity: 0;
     transform: translateX(-5px);
     transition: opacity .13s ease, transform .13s ease, visibility 0s linear .13s;
+  }
+  #site-nav.snav-js .snav-bar > .snav-node > .snav-panel {
+    left: 0;
+    right: auto;
+    top: calc(100% + 10px);
+    min-width: 190px;
+    max-width: 260px;
+    transform: translateY(-6px);
   }
   #site-nav.snav-js .snav-node.is-open > .snav-panel {
     visibility: visible;
@@ -168,45 +265,199 @@
     transform: none;
     transition: opacity .13s ease, transform .13s ease;
   }
-  /* The flyout has to paint over the note, so the sidebar it belongs to takes
-     the higher layer while a column is open. */
+
+  /* The bar paints over the note, and so do the panels it drops. */
   body:has(.snav-node.is-open) .filetree-wrapper { z-index: 40; }
-  /* The plugin nests the tree in its own scrolling tools panel. That box, and
-     the fixed wrapper around it, would clip the flyout columns, so both stay
-     open on a pointer device; the list itself never needed to scroll. */
-  body:has(#site-nav) .dg-nav-tools-content { overflow: visible !important; }
-  body:has(#site-nav) .filetree-wrapper { overflow: visible !important; }
+
+  /* ===== The left column: title, search, shortcuts, page index ===== */
+  #left-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--left-rail-width);
+    box-sizing: border-box;
+    padding: 16px 16px 24px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 32;
+    background-color: var(--background-secondary);
+    border-right: 1px solid var(--background-modifier-border);
+    font-family: var(--font-interface-theme);
+  }
+  #left-rail .rail-brand {
+    display: block;
+    margin: 0 0 14px;
+    color: var(--text-normal);
+    text-decoration: none;
+  }
+  #left-rail .rail-brand h1 {
+    margin: 0 !important;
+    font-size: 16px !important;
+    line-height: 1.25;
+  }
+  #left-rail .search-button {
+    width: 100% !important;
+    margin: 0 0 12px !important;
+  }
+  /* The two shortcuts are cards: a capture of the page each one opens, filled
+     edge to edge, with the label over it and a second line under the label
+     (the sheet's version, the map's last update). The capture is a committed
+     image, not a live screenshot: it changes when a push changes the page. */
+  #left-rail .sheet-nav-link {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    height: 128px;
+    box-sizing: border-box;
+    margin: 0 0 10px;
+    padding: 10px 10px 12px;
+    overflow: hidden;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+    background: var(--background-primary);
+    color: var(--text-accent);
+    font-size: 12.5px;
+    line-height: 1.35;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+  }
+  #left-rail .sheet-nav-link .rail-thumb {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background-position: center top;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: .42;
+    transform: scale(1);
+    transition: opacity .22s ease, transform .4s cubic-bezier(.2, .7, .3, 1);
+  }
+  /* A wash under the text only: the capture keeps its own tone below it, and
+     the label stays readable on both images. */
+  #left-rail .sheet-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 62%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(10, 12, 11, .96), rgba(10, 12, 11, .8) 45%, rgba(10, 12, 11, 0));
+  }
+  #left-rail .sheet-nav-link .rail-text {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+  }
+  #left-rail .sheet-nav-link .rail-version {
+    display: block;
+    margin-top: 1px;
+    /* One step up from --text-faint: over a capture, faint is not readable. */
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    transition: color .18s ease;
+  }
+  #left-rail .sheet-nav-link:hover,
+  #left-rail .sheet-nav-link:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--text-accent);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .38), 0 0 0 1px rgba(74, 107, 98, .35);
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, .5), 0 0 24px rgba(74, 107, 98, .8);
+    outline: none;
+  }
+  #left-rail .sheet-nav-link:hover .rail-version,
+  #left-rail .sheet-nav-link:focus-visible .rail-version {
+    color: var(--text-muted);
+    text-shadow: none;
+  }
+  #left-rail .sheet-nav-link:hover .rail-thumb,
+  #left-rail .sheet-nav-link:focus-visible .rail-thumb {
+    opacity: .92;
+    transform: scale(1.045);
+  }
+  #left-rail .rail-toc {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--background-modifier-border);
+  }
+  #left-rail .toc { padding: 0; }
+  #left-rail .toc-title-container { margin-bottom: 8px; }
+  #left-rail .toc-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  #left-rail .toc-container ol { padding-left: 0; }
+  #left-rail .toc-container a {
+    display: block;
+    padding: 4px 6px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  #left-rail .toc-container a:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+  #left-rail .toc-container a.toc-active { color: var(--text-accent); background: var(--accent-wash); }
+
+  /* The note starts after the rail and keeps clear of the right column. The
+     panes plugin sets the note's width and left offset with !important, so
+     both are restated here without the old column's contribution. */
+  html.rail-on body:has(#site-nav).dg-rp-active main.content:not(.canvas-page) {
+    margin-left: calc(var(--left-rail-width) + 24px + max(0px, (100vw - var(--left-rail-width) - 24px - var(--dg-rp-right-effective-width) - var(--dg-rp-right-gap) - var(--dg-rp-content-width)) / 2)) !important;
+    margin-right: auto !important;
+    width: min(var(--dg-rp-content-width), calc(100vw - var(--left-rail-width) - 24px - var(--dg-rp-right-effective-width) - var(--dg-rp-right-gap) - 40px)) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  html.rail-on body:has(#site-nav):not(.dg-rp-active) main.content:not(.canvas-page) {
+    margin-left: calc(var(--left-rail-width) + 24px) !important;
+  }
+  /* There is no pane to drag or to collapse on the left any more. */
+  body:has(#site-nav) .dg-rp-left-splitter,
+  body:has(#site-nav) .sc-toggle-files { display: none !important; }
+
+  /* Reading mode closes the panels; the rail goes with them. */
+  html.rm-active { --left-rail-width: 0px; }
+  html.rm-active #left-rail {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .35s ease-in-out, visibility 0s linear .35s;
+  }
+  html.rm-active.rm-settled #left-rail { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #left-rail .sheet-nav-link,
+    #left-rail .sheet-nav-link .rail-thumb,
+    #left-rail .sheet-nav-link .rail-version { transition: none !important; }
+    #left-rail .sheet-nav-link:hover,
+    #left-rail .sheet-nav-link:focus-visible { transform: none; }
+    #left-rail .sheet-nav-link:hover .rail-thumb,
+    #left-rail .sheet-nav-link:focus-visible .rail-thumb { transform: none; }
+  }
 }
 
-/* Phones and narrow windows: the file tree is the slide-in overlay, and there
-   is no hover to open a column, so the same rows become an accordion. */
-@media (max-width: 1000px) {
-  body:has(#site-nav) .filetree-sidebar { overflow-y: auto; }
-  #site-nav.snav-js .snav-panel {
-    position: static;
-    min-width: 0;
-    max-width: none;
-    max-height: none;
-    margin: 2px 0 4px 12px;
-    padding: 0 0 0 10px;
-    border: 0;
-    border-left: 1px solid var(--background-modifier-border);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    display: none;
+/* Narrow desktops: the panes plugin drops to a compact note width, and the old
+   column's share of that calculation goes with it. */
+@media screen and (min-width: 1001px) and (max-width: 1400px) {
+  html.rail-on body:has(#site-nav).dg-rp-compact main.content:not(.canvas-page) {
+    margin-left: calc(var(--left-rail-width) + 24px + max(0px, (100% - var(--left-rail-width) - 24px - 20px - var(--dg-rp-compact-width)) / 2)) !important;
+    margin-right: 20px !important;
+    width: min(var(--dg-rp-compact-width), calc(100% - var(--left-rail-width) - 24px - 40px)) !important;
+    min-width: 0 !important;
+    max-width: none !important;
   }
-  #site-nav.snav-js .snav-node.is-open > .snav-panel { display: block; }
-  #site-nav.snav-js .snav-head { display: none; }
-  #site-nav.snav-js .snav-row { padding: 10px 9px; font-size: 14.5px; }
-  #site-nav.snav-js .snav-panel { max-width: min(100%, 300px); margin-left: 9px; padding-left: 8px; }
-  #site-nav.snav-js .snav-panel .snav-row { font-size: 13.5px; padding: 9px 8px; }
-  #site-nav.snav-js .snav-panel .snav-panel { margin-left: 8px; }
-  #site-nav.snav-js .snav-chev { width: 15px; height: 15px; }
-  #site-nav.snav-js .snav-node.is-open > .snav-row .snav-chev { transform: rotate(90deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #site-nav .snav-row,
-  #site-nav .snav-chev,
-  #site-nav.snav-js .snav-panel { transition: none !important; }
 }
