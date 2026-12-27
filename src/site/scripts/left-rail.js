@@ -147,9 +147,11 @@
   function boot() {
     var tries = 0;
     (function wait() {
-      if (!document.querySelector(".filetree-sidebar")) return;
-      if (!document.querySelector(".dg-nav-tools-content")) {
-        if (++tries > 150) return;
+      // The file tree is fetched and built after this script runs, so the
+      // sidebar and its tools panel can both arrive late.
+      if (!document.querySelector(".filetree-sidebar") ||
+          !document.querySelector(".dg-nav-tools-content")) {
+        if (++tries > 200) return;
         window.setTimeout(wait, 100);
         return;
       }
