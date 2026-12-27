@@ -537,8 +537,7 @@ body {
 #evidence-board .card:focus-visible, #evidence-board .folder:focus-visible {
     outline: 3px solid #e8ddc6; outline-offset: 3px; box-shadow: 0 0 0 3px #b3231b; }
 #evidence-board #controls button:focus-visible, #evidence-board #controls a:focus-visible,
-#evidence-board #bigpic:focus-visible, #evidence-board #masthead a:focus-visible,
-#evidence-board #legend button:focus-visible {
+#evidence-board #bigpic:focus-visible, #evidence-board #legend button:focus-visible {
     outline: 3px solid #e8ddc6; outline-offset: 2px; }
 /* Loose clusters: a manila tab on the cluster's top-left corner names the folder and
    sits on the faint folder back behind its notes, so the group reads as one folder. */
@@ -567,18 +566,6 @@ body {
 
   
 }
-#evidence-board #masthead { position: absolute; left: 150px; top: 36px; z-index: 8; max-width: 720px; }
-// Desktop: the masthead owns a strip above the board (board.js moves it out of the
-// canvas and pushes #viewport down), so the title never sits on top of a folder.
-#evidence-board #masthead.banded { left: 24px; top: 14px; max-width: min(660px, calc(100vw - 48px)); }
-#evidence-board #masthead.banded h1 { font-size: 34px; margin: 0 0 5px; }
-#evidence-board #masthead.banded p { font-size: 13px; line-height: 1.35; max-width: 560px; }
-#evidence-board #masthead.banded .stamp { margin-top: 6px; padding: 4px 11px; font-size: 15px; }
-#evidence-board:has(#masthead.banded) { background: linear-gradient(rgba(10, 8, 7, .42), rgba(10, 8, 7, .42)), #14100d; }
-#evidence-board #masthead h1 { font-size: 46px; margin: 0 0 8px; color: #ece1c8; text-shadow: 0 2px 8px #000; letter-spacing: 3px; }
-#evidence-board #masthead p { font-size: 14px; color: #b3a488; margin: 4px 0; max-width: 560px; text-shadow: 0 1px 4px #000; }
-#evidence-board .stamp { display: inline-block; margin-top: 10px; padding: 6px 14px; border: 3px solid #b3231b; color: #d84035;
-    font-size: 18px; letter-spacing: 4px; transform: rotate(-4deg); opacity: .9; text-shadow: none; }
 #evidence-board #legend { position: fixed; right: 18px; bottom: 14px; z-index: 50; background: rgba(11,9,8,.93);
     border: 1px solid #4a3d2c; padding: 10px 14px; font-size: 12px; color: #a99a7f; max-width: 310px; }
 #evidence-board #legend b { color: #e8ddc6; }
@@ -614,8 +601,6 @@ body {
 
 /* Board isolation: keep the evidence board's own typography and controls
    unaffected by theme (ITS) rules for headings, paragraphs and buttons. */
-#evidence-board #masthead h1 { font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400; font-style: normal; font-variant: normal; text-transform: none; border: 0; padding: 0; line-height: normal; letter-spacing: 3px; }
-#evidence-board #masthead p { font-family: 'Special Elite', 'Courier New', monospace; font-size: 14px; line-height: normal; text-align: left; text-indent: 0; hyphens: manual; }
 #evidence-board #controls button, #evidence-board #bigpic { font-family: 'Special Elite', 'Courier New', monospace; border-radius: 0; box-shadow: none; font-weight: 400; text-transform: none; height: auto; line-height: normal; }
 #evidence-board #legend { font-family: 'Special Elite', 'Courier New', monospace; line-height: normal; text-align: left; }
 #evidence-board #legend b { font-weight: 700; }
@@ -625,8 +610,6 @@ body {
 body.css-settings-manager,
 body.theme-light.css-settings-manager,
 body.theme-dark.css-settings-manager { --accent-h: 163.6; --accent-s: 18.2%; --accent-l: 35.5%; }
-#evidence-board #masthead h1 { border-bottom: 0 !important; box-shadow: none !important; background: none !important; }
-#evidence-board #masthead h1::before, #evidence-board #masthead h1::after { content: none !important; display: none !important; }
 
 /* ===== Character sheet shortcut in the site navigation =====
    Shown in the desktop filetree sidebar (below the search) and in the

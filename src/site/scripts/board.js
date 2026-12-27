@@ -14,37 +14,6 @@
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function apply() {
     board.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
-    pinMasthead();
-  }
-  // The masthead is part of the board markup, but it belongs in the corner of the
-  // window rather than at a point on the cork: compensate the camera and scale it
-  // back up so the title stays put and stays legible at any zoom. Narrow screens
-  // keep it on the board, where a pinned block would cover the whole map.
-  // On a desktop the masthead stops being an overlay and takes its own band above
-  // the board, so the title can never land on a folder at any zoom. A phone keeps it
-  // as a slot on the board (there is no room for a band).
-  const shell = document.getElementById('evidence-board');
-  function layoutMasthead() {
-    if (!mast || !shell) return;
-    const desk = vp.clientWidth >= 700;
-    const parent = desk ? shell : board;
-    if (mast.parentNode !== parent) parent.appendChild(mast);
-    mast.classList.toggle('banded', desk);
-    mast.style.transform = ''; mast.style.left = ''; mast.style.top = '';
-    vp.style.top = desk ? (mast.offsetHeight + 28) + 'px' : '';
-  }
-  function pinMasthead() {
-    if (!mast) return;
-    if (vp.clientWidth < 700) {
-      if (mast.style.transform) { mast.style.transform = ''; mast.style.left = ''; mast.style.top = ''; }
-      return;
-    }
-    if (mast.classList.contains('banded')) return;
-    const k = 1 / scale;
-    mast.style.transformOrigin = '0 0';
-    mast.style.transform = 'scale(' + k + ')';
-    mast.style.left = ((24 - tx) * k) + 'px';
-    mast.style.top = ((20 - ty) * k) + 'px';
   }
   // Camera animation: scale is interpolated in log space around the board point at
   // the screen centre, so zooms feel even instead of snapping. Any user input cancels it.
@@ -115,8 +84,6 @@
       '#evidence-board svg#strings path.hid{display:none !important}',
       '#evidence-board #board.anim .card,#evidence-board #board.anim .glabel{transition:left .8s cubic-bezier(.4,0,.2,1),top .8s cubic-bezier(.4,0,.2,1),opacity .5s,transform .12s,box-shadow .12s}',
       '#evidence-board .card.collapsed{opacity:0 !important;pointer-events:none}',
-      '#evidence-board #masthead{transition:opacity .3s}',
-      '#evidence-board #masthead.faded{opacity:.06;pointer-events:none}',
       '#evidence-board .glabel.small{font-size:14px;padding:8px 18px 8px 12px;border-left-width:8px;letter-spacing:1.5px}',
       '#evidence-board .folder{position:absolute;width:14em;height:10em;transform:translate(-50%,-50%) rotate(var(--rot,0deg));z-index:6;cursor:pointer;transition:opacity .4s,transform .12s;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.7));font-family:"Special Elite","Courier New",monospace}',
       '#evidence-board .folder:hover,#evidence-board .folder:focus-visible{transform:translate(-50%,-50%) rotate(0deg) scale(1.04)}',
@@ -133,7 +100,6 @@
   })();
   const cardEls = Array.prototype.slice.call(document.querySelectorAll('.card'));
   const labelEls = Array.prototype.slice.call(document.querySelectorAll('.glabel'));
-  const mast = document.getElementById('masthead');
   const strEl = document.getElementById('strings');
   const pathEls = Array.prototype.slice.call(strEl.querySelectorAll('path'));
   cardEls.forEach(c => { c.dataset.ox = parseFloat(c.style.left); c.dataset.oy = parseFloat(c.style.top); });
@@ -240,7 +206,6 @@
     g.label = tab;
     g.back = back;
   });
-  const mastOx = parseFloat(getComputedStyle(mast).left) || 0, mastOy = parseFloat(getComputedStyle(mast).top) || 0;
   // Original (generated) bounds of one folder's files plus its label.
   function clusterRect(g) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -358,13 +323,10 @@
     g.collapsed = false;
   }
   // Rigid packing: top-level folder units (folder or its files, plus sub-folder tiles
-  // beneath) and the masthead are packed tightly into the window's shape.
+  // beneath) are packed tightly into the window's shape.
   const GAP = 70, PAD = 40;
   function buildUnits() {
     const units = [];
-    // On a phone the masthead keeps its own slot on the board; on a desktop it is
-    // pinned to the window corner, so packing it would only leave a hole.
-    const mastUnit = vp.clientWidth < 700;
     // Recursive unit: the folder (tile or its open files), then its immediate sub-folders beneath it.
     function unit(k) {
       const g = G[k];
@@ -383,7 +345,6 @@
       return { k: k, w: uw, h: rr.h + (rows.length ? UGAP + rh : 0), rr: rr, rows: rows };
     }
     keys.filter(k => !G[k].sub && !G[k].axisOnly).forEach(k => units.push(unit(k)));
-    if (mastUnit) units.unshift({ k: '__mast', w: mast.offsetWidth, h: mast.offsetHeight });
     return { units: units };
   }
   function shelf(order, W) {
@@ -423,9 +384,6 @@
     else orders = [gr.slice().sort((a, b) => b.h - a.h)];
     const all = gr;
     const minW = Math.max.apply(null, all.map(r => r.w)), totW = all.reduce((s, r) => s + r.w + GAP, 0);
-    // The masthead keeps the first slot on the board (a phone packs it; a desktop
-    // pins it), so it never drifts into the last row when the units are sorted.
-    orders.forEach(o => { const i = o.findIndex(r => r.k === '__mast'); if (i > 0) o.unshift(o.splice(i, 1)[0]); });
     let best = null;
     orders.forEach(o => {
       for (let W = minW; W <= totW; W += 40) {
@@ -458,7 +416,6 @@
       const rwid = row.items[row.items.length - 1].x + row.items[row.items.length - 1].r.w;
       row.items.forEach(p => {
         const r = p.r, nx = PAD + p.x + (contentW - rwid) / 2, ny = rowY[i] + (row.h - r.h) / 2;
-        if (r.k === '__mast') { mast.style.left = nx + 'px'; mast.style.top = ny + 'px'; return; }
         place(r, nx, ny);
       });
     });
@@ -516,7 +473,6 @@
     const hx = parseFloat(hub.style.left), hy = parseFloat(hub.style.top);
     camTo(u.vw * 0.45 - hx * ns, u.vh * 0.42 - hy * ns, ns, dur || 0);
   }
-  layoutMasthead();
   layoutBars();
   if (location.hash === '#zoom') { scale = 0.85; tx = -650 * scale; ty = -300 * scale; apply(); } else { openOnHub(0); }
   let lastW = vp.clientWidth, lastH = vp.clientHeight, rzT = 0;
@@ -527,8 +483,6 @@
       // ignore small height changes (mobile address bar); refit on real changes
       if (Math.abs(w - lastW) < 40 && Math.abs(h - lastH) < 150) return;
       lastW = w; lastH = h;
-      layoutMasthead();
-      layoutMasthead();
       layoutBars();
       if (!bigpicShown()) { if (touched) fit(false); else openOnHub(0); }
     }, 150);
@@ -690,9 +644,6 @@
       t.classList.toggle('faded', away);
       t.style.visibility = 'hidden';
     });
-    // A banded masthead sits outside the board, so it stays legible; the old overlay
-    // one fades away with the rest of the board.
-    if (!mast.classList.contains('banded')) mast.classList.add('faded');
     strings.querySelectorAll('path').forEach(p => {
       p.classList.toggle('faded', !(cardById[p.dataset.a].dataset.group === g && cardById[p.dataset.b].dataset.group === g));
     });
@@ -705,7 +656,6 @@
     document.querySelectorAll('.glabel').forEach(l => { l.classList.remove('faded'); l.style.visibility = ''; });
     document.querySelectorAll('.gback').forEach(b => { b.classList.remove('faded'); b.style.visibility = ''; });
     tileEls.forEach(t => { t.classList.remove('faded'); t.style.opacity = ''; t.style.visibility = ''; });
-    mast.classList.remove('faded');
     strings.querySelectorAll('.faded').forEach(p => p.classList.remove('faded'));
     document.getElementById('bigpic').style.display = 'none';
     fit(true);

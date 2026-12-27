@@ -503,7 +503,6 @@ function generateBoardMarkup() {
     const [w, h] = dims[i];
     return [x - w / 2 - 10, y - h / 2 - 10, w + 20, h + 20];
   });
-  cardRects.push([140, 26, 760, 210]); // masthead exclusion zone
 
   function resolveLabel(lx, ly, bw, bh, obstacles) {
     for (let iter = 0; iter < 80; iter++) {
@@ -540,11 +539,6 @@ function generateBoardMarkup() {
   const strong = strongEdges.length;
 
   return `<div id="viewport"><div id="board" data-folder-names="${escHtml(JSON.stringify(folderNames))}" data-bx="${BX.toFixed(0)}" data-by="${BY.toFixed(0)}" data-bw="${BW.toFixed(0)}" data-bh="${BH.toFixed(0)}" style="width:${W.toFixed(0)}px;height:${H.toFixed(0)}px">
-  <div id="masthead">
-    <h1>THE BOARD</h1>
-    <p>Every note in the case file, arranged by how the pages connect. Red strings link pages that reference each other more than once, or both ways; the thicker the string, the stronger the tie.</p>
-    <div class="stamp">OPEN CASE</div>
-  </div>
   <svg id="strings">${svg.join("")}</svg>
     ${cards.join("")}
 </div></div>
