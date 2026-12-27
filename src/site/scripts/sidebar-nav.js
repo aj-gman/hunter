@@ -1,20 +1,23 @@
 // Site navigation: hover flyouts over the published folder tree.
 //
-// The markup is rendered by components/user/filetree/afterTitle/01-sidebar-nav.njk
-// (the dg-filetree plugin's own extension point), the look lives in the .snav
-// rules at the end of custom-style.scss. Site-owned on purpose: a plugin update
-// replaces the plugin's templates, and this navigation must survive that.
+// The site's own code, loaded from pageheader.njk like the reading mode and the
+// sidebar reflow, so a dg-filetree plugin or template update cannot take it
+// away. It builds the navigation from the same tree HTML the sidebar already
+// fetches (/filetree.html), so folders, order and links stay exactly as
+// published: no section list, no fixed order, no fixed depth.
 //
-// Desktop (wide screen): a row opens a panel beside it, a folder
-// inside that panel opens the next column beside its own row, so a deep path
-// never pushes the page down. Pointer, click and keyboard all work.
-// Narrow screens (the filetree overlay): the same rows become an accordion.
+// Desktop (wide screen): a row opens a column beside it, a folder inside that
+// column opens the next column beside its own row, so a deep path never pushes
+// the page down. Pointer, click and keyboard all work. Narrow screens (the
+// filetree overlay): the same rows become an accordion.
 (function () {
   "use strict";
 
-  var nav = document.querySelector(".snav");
-  if (!nav) return;
-  nav.classList.add("snav-js");
+  var sidebar = document.querySelector(".filetree-sidebar");
+  if (!sidebar) return;
+  var host = sidebar.querySelector(":scope > .folder");
+  if (!host) return;
+  var nav = null;
 
   var OPEN_MS = 90; // hover intent before a panel opens
   var CLOSE_MS = 240; // grace period while the pointer crosses a gap
@@ -155,165 +158,268 @@
     closeTimer = window.setTimeout(closeAll, CLOSE_MS);
   }
 
-  // Counts: how many pages sit under a folder, shown beside its name.
-  nav.querySelectorAll(".snav-group").forEach(function (node) {
-    var count = panelOf(node).querySelectorAll(".snav-leaf").length;
-    var badge = rowOf(node).querySelector(".snav-count");
-    if (badge) badge.textContent = count || "";
-  });
 
-  // Mark the section and page the reader is on.
-  (function markCurrent() {
-    var here = location.pathname.replace(/\/+$/, "") || "/";
-    nav.querySelectorAll("a.snav-row[href]").forEach(function (link) {
-      var path;
-      try {
-        path = new URL(link.getAttribute("href"), location.href).pathname;
-      } catch (e) {
-        return;
-      }
-      if ((path.replace(/\/+$/, "") || "/") !== here) return;
-      link.parentElement.classList.add("is-current");
-      var parent = link.closest(".snav-node.snav-group");
-      while (parent) {
-        parent.classList.add("has-current");
-        parent = parent.parentElement.closest(".snav-node.snav-group");
+  // --- Build the nav from the published tree ----------------------------
+  // The sidebar already fetches /filetree.html; the same file is used here so
+  // the navigation is exactly the published folders, in the published order.
+  function parseTree(html) {
+    var box = document.createElement("div");
+    box.innerHTML = html;
+    function items(container) {
+      var out = [];
+      Array.prototype.forEach.call(container.children, function (child) {
+        if (child.tagName !== "DIV") return;
+        if (child.classList.contains("folder")) {
+          var nameEl = child.querySelector(".foldername");
+          var kids = [];
+          Array.prototype.forEach.call(child.children, function (sub) {
+            if (sub.tagName === "DIV") kids = kids.concat(items(sub));
+          });
+          if (nameEl && nameEl.textContent.trim()) {
+            out.push({ folder: true, name: nameEl.textContent.trim(), children: kids });
+          } else {
+            out = out.concat(kids);
+          }
+          return;
+        }
+        var link = child.classList.contains("notelink") ? child.querySelector("a.filename") : null;
+        if (link) {
+          out.push({ folder: false, name: link.textContent.trim(), href: link.getAttribute("href") });
+          return;
+        }
+        out = out.concat(items(child));
+      });
+      return out;
+    }
+    return items(box);
+  }
+
+  function esc(text) {
+    return String(text).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function renderNode(node, depth) {
+    if (node.folder) {
+      var kids = node.children.map(function (k) { return renderNode(k, depth + 1); }).join("");
+      if (!kids) return "";
+      var name = esc(node.name);
+      return '<li class="snav-node snav-group">' +
+        '<button type="button" class="snav-row" aria-expanded="false">' +
+        '<span class="snav-label">' + name + '</span>' +
+        '<span class="snav-count" aria-hidden="true"></span>' +
+        '<i class="snav-chev" data-lucide="chevron-right"></i>' +
+        '</button>' +
+        '<div class="snav-panel" role="group" aria-label="' + name + '">' +
+        '<p class="snav-head">' + name + '</p>' +
+        '<ul class="snav-col">' + kids + '</ul>' +
+        '</div></li>';
+    }
+    return '<li class="snav-node snav-leaf">' +
+      '<a class="snav-row" href="' + esc(node.href || "#") + '">' +
+      '<span class="snav-label">' + esc(node.name) + '</span></a></li>';
+  }
+
+  function build(html) {
+    var tree = parseTree(html);
+    if (!tree.length) return false;
+    var markup = '<nav class="snav snav-js" id="site-nav" aria-label="Wiki"><ul class="snav-bar">' +
+      tree.map(function (node) { return renderNode(node, 0); }).join("") +
+      '</ul></nav>';
+    host.insertAdjacentHTML("beforebegin", markup);
+    nav = sidebar.querySelector("#site-nav");
+    if (!nav) return false;
+    sidebar.classList.add("snav-ready");
+    try { wire(); } catch (err) { window.__snavErr = (err && err.message) || String(err); }
+    if (window.lucide) {
+      try { window.lucide.createIcons({ attrs: { class: ["svg-icon"] } }); } catch (e) {}
+    }
+    return true;
+  }
+
+  function start() {
+    // The plugin fills this same element from the same file; read it if it has
+    // already arrived, otherwise fetch it. One request either way.
+    var injected = host.innerHTML && host.querySelector(".foldername");
+    if (injected) {
+      if (build(host.innerHTML)) return;
+    }
+    fetch("/filetree.html")
+      .then(function (res) { return res.ok ? res.text() : ""; })
+      .then(function (html) { if (html) build(html); })
+      .catch(function (err) { console.error("snav build:", err && err.message); });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+
+  function wire() {
+    // --- Pointer -----------------------------------------------------------
+    nav.addEventListener("pointerover", function (event) {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+      if (!flyout.matches) return;
+      var node = event.target.closest(".snav-node");
+      if (!node || !nav.contains(node)) return;
+      if (isGroup(node)) {
+        if (node.classList.contains("is-open")) clearTimers();
+        else scheduleOpen(node);
+      } else {
+        // Over a page: keep the branch it belongs to, drop the rest.
+        clearTimers();
+        closeOthers(node);
       }
     });
-  })();
 
-  // --- Pointer -----------------------------------------------------------
-  nav.addEventListener("pointerover", function (event) {
-    if (event.pointerType && event.pointerType !== "mouse") return;
-    if (!flyout.matches) return;
-    var node = event.target.closest(".snav-node");
-    if (!node || !nav.contains(node)) return;
-    if (isGroup(node)) {
-      if (node.classList.contains("is-open")) clearTimers();
-      else scheduleOpen(node);
-    } else {
-      // Over a page: keep the branch it belongs to, drop the rest.
-      clearTimers();
-      closeOthers(node);
-    }
-  });
+    nav.addEventListener("pointerleave", function () {
+      if (!flyout.matches) return;
+      scheduleClose();
+    });
 
-  nav.addEventListener("pointerleave", function () {
-    if (!flyout.matches) return;
-    scheduleClose();
-  });
-
-  // --- Click (mouse, touch, keyboard activation) --------------------------
-  nav.addEventListener("click", function (event) {
-    var row = event.target.closest(".snav-row");
-    if (!row || !nav.contains(row)) return;
-    var node = row.closest(".snav-node");
-    if (!isGroup(node)) return; // page rows are plain links
-    event.preventDefault();
-    clearTimers();
-    if (node.classList.contains("is-open")) {
-      close(node);
-    } else {
-      open(node);
-      // Tapping a group inside the mobile accordion closes its siblings.
-      if (!flyout.matches) closeOthers(node);
-    }
-  });
-
-  // --- Keyboard ----------------------------------------------------------
-  function rowsOf(panel) {
-    return Array.prototype.filter.call(
-      panel.querySelectorAll(".snav-row"),
-      function (row) {
-        // Only rows in this column: not inside a nested panel.
-        return row.parentElement.closest(".snav-panel") === panel;
-      }
-    );
-  }
-
-  function focusRow(node) {
-    var row = rowOf(node);
-    if (row) row.focus();
-  }
-
-  nav.addEventListener("focusin", function (event) {
-    var node = event.target.closest(".snav-node");
-    if (!node) return;
-    if (isGroup(node)) open(node);
-    else closeOthers(node);
-  });
-
-  nav.addEventListener("focusout", function (event) {
-    var node = event.target.closest(".snav-node");
-    if (!node) return;
-    var next = event.relatedTarget;
-    if (next && node.contains(next)) return;
-    // Leaving a column closes it, unless focus went somewhere else in the nav.
-    window.setTimeout(function () {
-      if (!nav.contains(document.activeElement)) closeAll();
-      else if (isGroup(node) && !node.contains(document.activeElement)) close(node);
-    }, 0);
-  });
-
-  nav.addEventListener("keydown", function (event) {
-    var row = event.target.closest(".snav-row");
-    if (!row) return;
-    var node = row.closest(".snav-node");
-    var panel = node.parentElement.closest(".snav-panel");
-    var key = event.key;
-
-    if (key === "Escape") {
-      var section = node.closest(".snav-bar > .snav-node") || node;
-      closeAll();
-      focusRow(section);
+    // --- Click (mouse, touch, keyboard activation) --------------------------
+    nav.addEventListener("click", function (event) {
+      var row = event.target.closest(".snav-row");
+      if (!row || !nav.contains(row)) return;
+      var node = row.closest(".snav-node");
+      if (!isGroup(node)) return; // page rows are plain links
       event.preventDefault();
-      return;
+      clearTimers();
+      if (node.classList.contains("is-open")) {
+        close(node);
+      } else {
+        open(node);
+        // Tapping a group inside the mobile accordion closes its siblings.
+        if (!flyout.matches) closeOthers(node);
+      }
+    });
+
+    // --- Keyboard ----------------------------------------------------------
+    function rowsOf(panel) {
+      return Array.prototype.filter.call(
+        panel.querySelectorAll(".snav-row"),
+        function (row) {
+          // Only rows in this column: not inside a nested panel.
+          return row.parentElement.closest(".snav-panel") === panel;
+        }
+      );
     }
 
-    if (key === "ArrowRight" || key === "ArrowDown") {
-      if (isGroup(node) && (key === "ArrowRight" || !node.classList.contains("is-open"))) {
-        open(node);
-        var first = rowsOf(panelOf(node))[0];
-        if (first) {
-          first.focus();
+    function focusRow(node) {
+      var row = rowOf(node);
+      if (row) row.focus();
+    }
+
+    nav.addEventListener("focusin", function (event) {
+      var node = event.target.closest(".snav-node");
+      if (!node) return;
+      if (isGroup(node)) open(node);
+      else closeOthers(node);
+    });
+
+    nav.addEventListener("focusout", function (event) {
+      var node = event.target.closest(".snav-node");
+      if (!node) return;
+      var next = event.relatedTarget;
+      if (next && node.contains(next)) return;
+      // Leaving a column closes it, unless focus went somewhere else in the nav.
+      window.setTimeout(function () {
+        if (!nav.contains(document.activeElement)) closeAll();
+        else if (isGroup(node) && !node.contains(document.activeElement)) close(node);
+      }, 0);
+    });
+
+    nav.addEventListener("keydown", function (event) {
+      var row = event.target.closest(".snav-row");
+      if (!row) return;
+      var node = row.closest(".snav-node");
+      var panel = node.parentElement.closest(".snav-panel");
+      var key = event.key;
+
+      if (key === "Escape") {
+        var section = node.closest(".snav-bar > .snav-node") || node;
+        closeAll();
+        focusRow(section);
+        event.preventDefault();
+        return;
+      }
+
+      if (key === "ArrowRight" || key === "ArrowDown") {
+        if (isGroup(node) && (key === "ArrowRight" || !node.classList.contains("is-open"))) {
+          open(node);
+          var first = rowsOf(panelOf(node))[0];
+          if (first) {
+            first.focus();
+            event.preventDefault();
+          }
+          return;
+        }
+      }
+
+      if (key === "ArrowLeft") {
+        if (panel) {
+          close(node.closest(".snav-node.snav-group"));
+          focusRow(node.closest(".snav-node.snav-group"));
           event.preventDefault();
         }
         return;
       }
-    }
 
-    if (key === "ArrowLeft") {
-      if (panel) {
-        close(node.closest(".snav-node.snav-group"));
-        focusRow(node.closest(".snav-node.snav-group"));
-        event.preventDefault();
+      if (key === "ArrowUp" || key === "ArrowDown") {
+        var list = rowsOf(panel || nav);
+        var index = list.indexOf(row);
+        var target = list[index + (key === "ArrowDown" ? 1 : -1)];
+        if (target) {
+          target.focus();
+          event.preventDefault();
+        }
       }
-      return;
-    }
+    });
 
-    if (key === "ArrowUp" || key === "ArrowDown") {
-      var list = rowsOf(panel || nav);
-      var index = list.indexOf(row);
-      var target = list[index + (key === "ArrowDown" ? 1 : -1)];
-      if (target) {
-        target.focus();
-        event.preventDefault();
-      }
-    }
-  });
+    // A panel sized to the window stays put when the page is resized or the
+    // sidebar is toggled; recompute, or drop the flyouts when they stop applying.
+    var reflow = null;
+    window.addEventListener("resize", function () {
+      if (reflow) window.clearTimeout(reflow);
+      reflow = window.setTimeout(function () {
+        if (!flyout.matches) closeAll();
+        else groups().forEach(place);
+      }, 120);
+    });
 
-  // A panel sized to the window stays put when the page is resized or the
-  // sidebar is toggled; recompute, or drop the flyouts when they stop applying.
-  var reflow = null;
-  window.addEventListener("resize", function () {
-    if (reflow) window.clearTimeout(reflow);
-    reflow = window.setTimeout(function () {
-      if (!flyout.matches) closeAll();
-      else groups().forEach(place);
-    }, 120);
-  });
+    flyout.addEventListener("change", function () {
+      closeAll();
+    });
 
-  flyout.addEventListener("change", function () {
-    closeAll();
-  });
+    // Counts: how many pages sit under a folder, shown beside its name.
+    nav.querySelectorAll(".snav-group").forEach(function (node) {
+      var count = panelOf(node).querySelectorAll(".snav-leaf").length;
+      var badge = rowOf(node).querySelector(".snav-count");
+      if (badge) badge.textContent = count || "";
+    });
+
+    try {
+    // Mark the section and page the reader is on.
+    (function markCurrent() {
+      var here = location.pathname.replace(/\/+$/, "") || "/";
+      nav.querySelectorAll("a.snav-row[href]").forEach(function (link) {
+        var path;
+        try {
+          path = new URL(link.getAttribute("href"), location.href).pathname;
+        } catch (e) {
+          return;
+        }
+        if ((path.replace(/\/+$/, "") || "/") !== here) return;
+        link.parentElement.classList.add("is-current");
+        var parent = link.closest(".snav-node.snav-group");
+        while (parent) {
+          parent.classList.add("has-current");
+          parent = parent.parentElement.closest(".snav-node.snav-group");
+        }
+      });
+    })();
+    } catch (e) {}
+  }
 })();
