@@ -52,8 +52,24 @@
     const t = Math.min(1, Math.max(0, (scale - 0.5) / 0.6));
     return t * 0.55;
   }
+  // Folder names are how you get anywhere, so they keep a floor of about 12px on
+  // screen however far the camera pulls back, and the file count drops off below
+  // 0.6 zoom where it would only be a grey line. The name re-wraps inside the flap
+  // instead of being scaled as a picture, so it never spills over the folder edge.
+  let lastLabels = '';
+  function labelScale() {
+    const need = base => Math.min(2.1, Math.max(1, 12 / (base * scale))).toFixed(2);
+    const k = need(29) + need(15.3) + need(14) + (scale < 0.6 ? 'L' : '');
+    if (k === lastLabels) return;
+    lastLabels = k;
+    board.style.setProperty('--zi', need(29));    // folder tile, top level
+    board.style.setProperty('--zis', need(15.3)); // sub-folder tile
+    board.style.setProperty('--zig', need(14));   // loose cluster tab
+    board.classList.toggle('lowzoom', scale < 0.6);
+  }
   function apply() {
     board.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+    labelScale();
     if (grain) {
       const o = grainTarget();
       if (Math.abs(o - grainOp) > 0.015) { grainOp = o; grain.style.opacity = o.toFixed(3); }
@@ -137,7 +153,10 @@
       '#evidence-board .folder .fb{position:absolute;left:0;right:4%;top:.9em;bottom:0;background:linear-gradient(176deg,#d3ad6f,#c39a5b);border-radius:.25em .5em .25em .25em;box-shadow:inset 0 .14em 0 rgba(255,255,255,.22)}',
       '#evidence-board .folder .fb::before{content:"";position:absolute;top:-.9em;left:6%;width:34%;height:.9em;background:#d3ad6f;border-radius:.45em .45em 0 0}',
       '#evidence-board .folder .ff{position:absolute;left:0;right:4%;bottom:0;height:5.8em;background:linear-gradient(170deg,#dcb878,#c79c5c);border-radius:.2em .6em .25em .25em;box-shadow:inset 0 .15em 0 rgba(255,255,255,.25);padding:.55em .7em .5em;display:flex;flex-direction:column;justify-content:center;gap:.3em}',
-      '#evidence-board .folder .fname{display:block;background:none;color:#2a1e0e;font-weight:800;font-size:1.45em;letter-spacing:.02em;line-height:1.1;padding:0;border:0;white-space:normal;overflow-wrap:break-word;text-align:center;text-shadow:0 .06em 0 rgba(255,247,230,.4)}',
+      '#evidence-board .folder .fname{display:block;background:none;color:#2a1e0e;font-weight:800;font-size:calc(1.45em * min(var(--zi,1),var(--zimax,2.1)));letter-spacing:.02em;line-height:1.1;padding:0;border:0;white-space:normal;overflow-wrap:break-word;text-align:center;text-shadow:0 .06em 0 rgba(255,247,230,.4)}',
+      '#evidence-board .folder.sub .fname{font-size:calc(1.45em * min(var(--zis,1),var(--zimax,2.1)))}',
+      '#evidence-board .glabel.small{font-size:calc(14px * var(--zig,1))}',
+      '#evidence-board #board.lowzoom .folder .ff b{display:none}',
       '#evidence-board .folder .ff b{display:block;font-weight:400;font-size:.7em;color:#3b2a10;letter-spacing:.06em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     ].join('\n');
     document.head.appendChild(st);
@@ -188,6 +207,14 @@
       if (g.label) g.label.style.display = 'none';
     }
   });
+  // How wide a name would render at a given size, so a long word never has to break
+  // mid-word when the label grows at low zoom.
+  const measureCv = document.createElement('canvas').getContext && document.createElement('canvas').getContext('2d');
+  function nameWidth(txt, px) {
+    if (!measureCv) return 0;
+    measureCv.font = '800 ' + px + 'px "Special Elite","Courier New",monospace';
+    return measureCv.measureText(txt).width;
+  }
   const TW = 280, TH = 200, UGAP = 64, SGAP = 44, SUBW = 900;
   const sf = g => Math.pow(0.78, g.depth);
   function hsh(k, n) { let h = 2166136261 ^ n; for (let i = 0; i < k.length; i++) { h = Math.imul(h ^ k.charCodeAt(i), 16777619); } return ((h >>> 0) % 1000) / 1000; }
@@ -198,7 +225,7 @@
     const g = G[k];
     if (!g.tile) return;
     const d = tileDims(g), el = document.createElement('div');
-    el.className = 'folder'; el.dataset.g = k; el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.className = g.sub ? 'folder sub' : 'folder'; el.dataset.g = k; el.tabIndex = 0; el.setAttribute('role', 'button');
     el.style.fontSize = (g.sub ? 13.5 * sf(g) : 20) + 'px';
     el.style.setProperty('--rot', (g.sub ? (hsh(k, 1) - 0.5) * 7 : -0.8) + 'deg');
     // One manila folder: a single back panel with its tab, and the front flap
@@ -209,6 +236,10 @@
     const nsub = g.kids.length;
     const name = FOLDER_NAMES[k] || k.split('/').pop();
     const nm = document.createElement('span'); nm.className = 'fname'; nm.textContent = name;
+    // Ceiling for this tile's label: the widest the name can get before it must break.
+    const basePx = 1.45 * (g.sub ? 13.5 * sf(g) : 20), flapW = d.w * 0.96 - 1.4 * (g.sub ? 13.5 * sf(g) : 20);
+    const natW = nameWidth(name, basePx);
+    if (natW > 0) el.style.setProperty('--zimax', Math.max(1, Math.min(2.1, flapW / natW)).toFixed(2));
     const b = document.createElement('b');
     b.textContent = g.cards.length + (g.cards.length === 1 ? ' file' : ' files') + (nsub ? ' + ' + nsub + (nsub === 1 ? ' folder' : ' folders') : '');
     ff.appendChild(nm); ff.appendChild(b); el.appendChild(ff);
