@@ -802,9 +802,12 @@ body:has(.content.canvas-page) .site-footer {
 .sc-reading {
   display: none;
   position: fixed;
-  top: 16px;
+  /* Bottom centre: the top of the page carries the navigation bar now, and the
+     note's own footer keeps clear of this button (padding below). */
+  top: auto;
+  bottom: 20px;
   left: 50%;
-  transform: translate(-50%, -8px);
+  transform: translate(-50%, 8px);
   opacity: 0;
   visibility: hidden;
   z-index: 12;
@@ -820,6 +823,10 @@ body:has(.content.canvas-page) .site-footer {
   transition: opacity .25s ease-in-out, transform .25s ease-in-out, visibility 0s linear .25s;
 }
 .sc-reading:hover { color: var(--text-normal); }
+
+/* Room at the end of the note for the reading-mode button, so it never sits
+   over the AI notice line. */
+body:has(.sc-reading) main.content:not(.canvas-page) { padding-bottom: 124px; }
 .sc-reading:hover::after {
   content: attr(data-note);
   position: absolute;

@@ -80,6 +80,20 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; }
 .leaflet-nb-glow-pane { animation: nb-glow 9s ease-in-out infinite; }
 @keyframes nb-glow { 0%, 100% { opacity: .5; } 50% { opacity: .95; } }
 
+.map-updated {
+    position: fixed;
+    left: 16px;
+    bottom: 52px;
+    z-index: 1000;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background: rgba(26,26,26,.82);
+    color: rgba(232,224,208,.62);
+    font: 11px sans-serif;
+    letter-spacing: .06em;
+    pointer-events: none;
+}
+
 .map-nav {
     position: fixed;
     bottom: 14px;
