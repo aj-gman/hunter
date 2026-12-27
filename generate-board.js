@@ -464,7 +464,7 @@ function generateBoardMarkup() {
     const pinCls = rand() < 0.35 ? "pin silver" : "pin";
     const url = `${SITE_BASE}${n.permalink}`;
     const common =
-      `id="n${i}" data-id="${i}" data-group="${escHtml(n.group)}" href="${escHtml(url)}" target="_blank" rel="noopener" ` +
+      `id="n${i}" data-id="${i}" data-group="${escHtml(n.group)}" href="${escHtml(url)}" ` +
       `style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--rot:${rot.toFixed(1)}deg;z-index:${z};width:${w}px;height:${h}px"`;
     const title = escHtml(n.title);
     let inner;
