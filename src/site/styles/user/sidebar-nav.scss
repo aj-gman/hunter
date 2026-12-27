@@ -5,7 +5,7 @@
    so a plugin or template update cannot take the navigation with it.
    The plugin's own expanded tree stays in the DOM but is not shown: this
    navigation renders the same folders, order and links from the same data. */
-body:has(#site-nav .snav-node) .filetree-sidebar > .folder { display: none !important; }
+.filetree-sidebar.snav-ready > .folder { display: none !important; }
 
 #site-nav {
   order: 5;
@@ -114,12 +114,12 @@ body:has(#site-nav .snav-node) .filetree-sidebar > .folder { display: none !impo
   max-width: 224px;
   padding: 6px;
   /* Opaque on purpose: a column is read over the note behind it. */
-  background-color: var(--background-primary-alt, #151915);
+  background-color: var(--background-secondary, #171b17);
   border: 1px solid var(--background-modifier-border);
   border-radius: 12px;
   box-shadow: 0 10px 26px rgba(0, 0, 0, .34);
 }
-#site-nav .snav-panel .snav-panel { background-color: var(--background-secondary, #1b201c); }
+#site-nav .snav-panel .snav-panel { background-color: var(--background-secondary-alt, #1e231d); }
 #site-nav .snav-panel .snav-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
 #site-nav .snav-head {
   margin: 2px 4px 6px;
