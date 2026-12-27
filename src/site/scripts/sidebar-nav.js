@@ -13,11 +13,18 @@
 (function () {
   "use strict";
 
-  var sidebar = document.querySelector(".filetree-sidebar");
-  if (!sidebar) return;
-  var host = sidebar.querySelector(":scope > .folder");
-  if (!host) return;
+  var sidebar = null;
+  var host = null;
   var nav = null;
+
+  // The plugin nests the tree inside the sidebar's tools content, so the folder
+  // is not always a direct child, and it fills that content after this script
+  // runs. Look for it at any depth, and wait for it when it is not there yet.
+  function findHost() {
+    sidebar = document.querySelector(".filetree-sidebar");
+    host = sidebar && sidebar.querySelector(".folder");
+    return !!host;
+  }
 
   var OPEN_MS = 90; // hover intent before a panel opens
   var CLOSE_MS = 240; // grace period while the pointer crosses a gap
@@ -259,10 +266,19 @@
       .catch(function (err) { console.error("snav build:", err && err.message); });
   }
 
+  function boot() {
+    if (findHost()) { start(); return; }
+    var tries = 0;
+    var waiter = setInterval(function () {
+      if (findHost()) { clearInterval(waiter); start(); }
+      else if (++tries > 120) clearInterval(waiter);
+    }, 100);
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
+    document.addEventListener("DOMContentLoaded", boot);
   } else {
-    start();
+    boot();
   }
 
   function wire() {
