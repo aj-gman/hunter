@@ -245,7 +245,15 @@
     if (injected) {
       if (build(host.innerHTML)) return;
     }
-    fetch("/filetree.html")
+    // The tree lives beside the styles and scripts, not at the domain root:
+    // resolve it from this script's own URL so the /hunter/ prefix survives.
+    var self = document.currentScript ||
+      document.querySelector('script[src*="sidebar-nav.js"]');
+    var treeUrl = "/filetree.html";
+    if (self && self.src) {
+      try { treeUrl = new URL("../filetree.html", self.src).href; } catch (e) {}
+    }
+    fetch(treeUrl)
       .then(function (res) { return res.ok ? res.text() : ""; })
       .then(function (html) { if (html) build(html); })
       .catch(function (err) { console.error("snav build:", err && err.message); });
