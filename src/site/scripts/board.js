@@ -93,8 +93,8 @@
       '#evidence-board .folder .fb{position:absolute;left:0;right:4%;top:.9em;bottom:0;background:linear-gradient(176deg,#d3ad6f,#c39a5b);border-radius:.25em .5em .25em .25em;box-shadow:inset 0 .14em 0 rgba(255,255,255,.22)}',
       '#evidence-board .folder .fb::before{content:"";position:absolute;top:-.9em;left:6%;width:34%;height:.9em;background:#d3ad6f;border-radius:.45em .45em 0 0}',
       '#evidence-board .folder .ff{position:absolute;left:0;right:4%;bottom:0;height:5.8em;background:linear-gradient(170deg,#dcb878,#c79c5c);border-radius:.2em .6em .25em .25em;box-shadow:inset 0 .15em 0 rgba(255,255,255,.25);padding:.55em .7em .5em;display:flex;flex-direction:column;justify-content:center;gap:.3em}',
-      '#evidence-board .folder .fname{display:block;background:linear-gradient(180deg,#e2d3ab,#d4c296);color:#2c2318;font-weight:800;font-size:.8em;letter-spacing:.09em;line-height:1.1;padding:.35em .5em .35em .45em;border-left:.55em solid rgba(163,20,16,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .08em .2em rgba(0,0,0,.35)}',
-      '#evidence-board .folder .ff b{display:block;font-weight:400;font-size:.66em;color:#4a3515;letter-spacing:.06em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      '#evidence-board .folder .fname{display:block;background:none;color:#2a1e0e;font-weight:800;font-size:1.45em;letter-spacing:.02em;line-height:1.1;padding:0;border:0;white-space:normal;overflow-wrap:break-word;text-align:center;text-shadow:0 .06em 0 rgba(255,247,230,.4)}',
+      '#evidence-board .folder .ff b{display:block;font-weight:400;font-size:.7em;color:#3b2a10;letter-spacing:.06em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -139,11 +139,11 @@
     if (!g.tile) return;
     const d = tileDims(g), el = document.createElement('div');
     el.className = 'folder'; el.dataset.g = k; el.tabIndex = 0; el.setAttribute('role', 'button');
-    el.style.fontSize = (g.sub ? 12 * sf(g) : 20) + 'px';
+    el.style.fontSize = (g.sub ? 13.5 * sf(g) : 20) + 'px';
     el.style.setProperty('--rot', (g.sub ? (hsh(k, 1) - 0.5) * 7 : -0.8) + 'deg');
     // One manila folder: a single back panel with its tab, and the front flap
-    // carrying the folder name above its file count.
-    const pin = document.createElement('span'); pin.className = 'pin silver'; el.appendChild(pin);
+    // carrying the folder name above its file count. No push pin: folders lie on
+    // the board, the pins belong to the notes.
     const back = document.createElement('i'); back.className = 'fb'; el.appendChild(back);
     const ff = document.createElement('span'); ff.className = 'ff';
     const nsub = g.kids.length;
