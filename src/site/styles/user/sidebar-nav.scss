@@ -171,6 +171,11 @@
   /* The flyout has to paint over the note, so the sidebar it belongs to takes
      the higher layer while a column is open. */
   body:has(.snav-node.is-open) .filetree-wrapper { z-index: 40; }
+  /* The plugin nests the tree in its own scrolling tools panel. That box, and
+     the fixed wrapper around it, would clip the flyout columns, so both stay
+     open on a pointer device; the list itself never needed to scroll. */
+  body:has(#site-nav) .dg-nav-tools-content { overflow: visible; }
+  body:has(#site-nav) .filetree-wrapper { overflow: visible; }
 }
 
 /* Phones and narrow windows: the file tree is the slide-in overlay, and there
