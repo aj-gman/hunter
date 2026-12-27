@@ -393,6 +393,20 @@
     camTo((u.vw - bw * ns) / 2 - bx * ns, (u.vh - bh * ns) / 2 - by * ns, ns, dur || 0);
   }
   function bigpicShown() { return getComputedStyle(document.getElementById('bigpic')).display !== 'none'; }
+  // Phone widths: the legend and the control bar are fixed to the window, so the canvas
+  // ends above them instead of drawing folders underneath them.
+  function layoutBars() {
+    if (!vp) return;
+    if (vp.clientWidth >= 700) { vp.style.bottom = ''; return; }
+    let top = window.innerHeight;
+    ['legend', 'controls'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.height > 0) top = Math.min(top, r.top);
+    });
+    vp.style.bottom = Math.max(0, Math.round(window.innerHeight - top + 8)) + 'px';
+  }
   function fit(anim) {
     if (anim === undefined) anim = true;
     if (anim && bigpicShown()) { bigPicture(); return; }
@@ -413,6 +427,7 @@
     const hx = parseFloat(hub.style.left), hy = parseFloat(hub.style.top);
     camTo(u.vw * 0.45 - hx * ns, u.vh * 0.42 - hy * ns, ns, dur || 0);
   }
+  layoutBars();
   if (location.hash === '#zoom') { scale = 0.85; tx = -650 * scale; ty = -300 * scale; apply(); } else { openOnHub(0); }
   let lastW = vp.clientWidth, lastH = vp.clientHeight, rzT = 0;
   window.addEventListener('resize', () => {
@@ -422,6 +437,8 @@
       // ignore small height changes (mobile address bar); refit on real changes
       if (Math.abs(w - lastW) < 40 && Math.abs(h - lastH) < 150) return;
       lastW = w; lastH = h;
+      layoutMasthead();
+      layoutBars();
       if (!bigpicShown()) { if (touched) fit(false); else openOnHub(0); }
     }, 150);
   });
