@@ -12,8 +12,68 @@
   const MIN = 0.08, MAX = 3;
   let scale = 1, tx = 0, ty = 0;
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Cork grain: one small tile, drawn once into a canvas and repeated by the compositor,
+  // tinted the site's washed green (#4A6B62). It lies over the cork but under the notes,
+  // so paper stays crisp, and it fades in as the camera closes in, where the bare cork
+  // between the notes is what you are looking at. A folder's files are the subject, so
+  // the grain steps out while one is open.
+  const grain = (function () {
+    const el = document.createElement('div');
+    el.id = 'corkgrain';
+    el.setAttribute('aria-hidden', 'true');
+    const S = 180, cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    const ctx = cv.getContext && cv.getContext('2d');
+    if (!ctx) return null;
+    let a = 0x9e3779b9;
+    const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    // Fine green flecks, then a sparser set of darker pits, like pressed cork.
+    for (let i = 0; i < 2600; i++) {
+      const x = rnd() * S, y = rnd() * S, r = 0.35 + rnd() * 0.75;
+      ctx.fillStyle = 'rgba(74,107,98,' + (0.06 + rnd() * 0.16).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * (0.6 + rnd() * 0.7), rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 520; i++) {
+      const x = rnd() * S, y = rnd() * S, r = 0.5 + rnd() * 1.1;
+      ctx.fillStyle = 'rgba(9,13,11,' + (0.1 + rnd() * 0.18).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    el.style.backgroundImage = 'url(' + cv.toDataURL('image/png') + ')';
+    vp.insertBefore(el, board);
+    return el;
+  })();
+  let grainOp = -1;
+  function grainTarget() {
+    if (!grain || bigpicShown()) return 0;
+    const t = Math.min(1, Math.max(0, (scale - 0.5) / 0.6));
+    return t * 0.55;
+  }
+  // Folder names are how you get anywhere, so they keep a floor of about 12px on
+  // screen however far the camera pulls back, and the file count drops off below
+  // 0.6 zoom where it would only be a grey line. The name re-wraps inside the flap
+  // instead of being scaled as a picture, so it never spills over the folder edge.
+  let lastLabels = '';
+  function labelScale() {
+    const need = base => Math.min(2.1, Math.max(1, 12 / (base * scale))).toFixed(2);
+    const k = need(29) + need(15.3) + need(14) + (scale < 0.6 ? 'L' : '');
+    if (k === lastLabels) return;
+    lastLabels = k;
+    board.style.setProperty('--zi', need(29));    // folder tile, top level
+    board.style.setProperty('--zis', need(15.3)); // sub-folder tile
+    board.style.setProperty('--zig', need(14));   // loose cluster tab
+    board.classList.toggle('lowzoom', scale < 0.6);
+  }
   function apply() {
     board.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+    labelScale();
+    if (grain) {
+      const o = grainTarget();
+      if (Math.abs(o - grainOp) > 0.015) { grainOp = o; grain.style.opacity = o.toFixed(3); }
+    }
   }
   // Camera animation: scale is interpolated in log space around the board point at
   // the screen centre, so zooms feel even instead of snapping. Any user input cancels it.
@@ -68,7 +128,9 @@
       const el = document.getElementById(id);
       if (el && getComputedStyle(el).display !== 'none') {
         const r = el.getBoundingClientRect();
-        if (r.height > 0) bottom = Math.min(bottom, r.top - 8);
+        // Only bars that sit along the bottom edge eat into the usable height; a
+        // control parked in a top corner must not shrink the board to a strip.
+        if (r.height > 0 && r.top > vp.clientHeight * 0.5) bottom = Math.min(bottom, r.top - 8);
       }
     });
     return { vw: vw, vh: Math.max(120, bottom) };
@@ -82,25 +144,25 @@
       '#evidence-board svg#strings path.hid{display:none !important}',
       '#evidence-board #board.anim .card,#evidence-board #board.anim .glabel{transition:left .8s cubic-bezier(.4,0,.2,1),top .8s cubic-bezier(.4,0,.2,1),opacity .5s,transform .12s,box-shadow .12s}',
       '#evidence-board .card.collapsed{opacity:0 !important;pointer-events:none}',
-      '#evidence-board #masthead{transition:opacity .3s}',
-      '#evidence-board #masthead.faded{opacity:.06;pointer-events:none}',
       '#evidence-board .glabel.small{font-size:14px;padding:8px 18px 8px 12px;border-left-width:8px;letter-spacing:1.5px}',
       '#evidence-board .folder{position:absolute;width:14em;height:10em;transform:translate(-50%,-50%) rotate(var(--rot,0deg));z-index:6;cursor:pointer;transition:opacity .4s,transform .12s;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.7));font-family:"Special Elite","Courier New",monospace}',
-      '#evidence-board .folder:hover,#evidence-board .folder:focus-visible{transform:translate(-50%,-50%) rotate(0deg) scale(1.04);outline:none}',
+      '#evidence-board .folder:hover,#evidence-board .folder:focus-visible{transform:translate(-50%,-50%) rotate(0deg) scale(1.04)}',
       '#evidence-board .folder.open{opacity:0;pointer-events:none}',
       '#evidence-board .folder.dim{opacity:.16}',
       '#evidence-board .folder.faded{opacity:.06 !important;pointer-events:none}',
       '#evidence-board .folder .fb{position:absolute;left:0;right:4%;top:.9em;bottom:0;background:linear-gradient(176deg,#d3ad6f,#c39a5b);border-radius:.25em .5em .25em .25em;box-shadow:inset 0 .14em 0 rgba(255,255,255,.22)}',
       '#evidence-board .folder .fb::before{content:"";position:absolute;top:-.9em;left:6%;width:34%;height:.9em;background:#d3ad6f;border-radius:.45em .45em 0 0}',
       '#evidence-board .folder .ff{position:absolute;left:0;right:4%;bottom:0;height:5.8em;background:linear-gradient(170deg,#dcb878,#c79c5c);border-radius:.2em .6em .25em .25em;box-shadow:inset 0 .15em 0 rgba(255,255,255,.25);padding:.55em .7em .5em;display:flex;flex-direction:column;justify-content:center;gap:.3em}',
-      '#evidence-board .folder .fname{display:block;background:none;color:#2a1e0e;font-weight:800;font-size:1.45em;letter-spacing:.02em;line-height:1.1;padding:0;border:0;white-space:normal;overflow-wrap:break-word;text-align:center;text-shadow:0 .06em 0 rgba(255,247,230,.4)}',
+      '#evidence-board .folder .fname{display:block;background:none;color:#2a1e0e;font-weight:800;font-size:calc(1.45em * min(var(--zi,1),var(--zimax,2.1)));letter-spacing:.02em;line-height:1.1;padding:0;border:0;white-space:normal;overflow-wrap:break-word;text-align:center;text-shadow:0 .06em 0 rgba(255,247,230,.4)}',
+      '#evidence-board .folder.sub .fname{font-size:calc(1.45em * min(var(--zis,1),var(--zimax,2.1)))}',
+      '#evidence-board .glabel.small{font-size:calc(14px * var(--zig,1))}',
+      '#evidence-board #board.lowzoom .folder .ff b{display:none}',
       '#evidence-board .folder .ff b{display:block;font-weight:400;font-size:.7em;color:#3b2a10;letter-spacing:.06em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     ].join('\n');
     document.head.appendChild(st);
   })();
   const cardEls = Array.prototype.slice.call(document.querySelectorAll('.card'));
   const labelEls = Array.prototype.slice.call(document.querySelectorAll('.glabel'));
-  const mast = document.getElementById('masthead');
   const strEl = document.getElementById('strings');
   const pathEls = Array.prototype.slice.call(strEl.querySelectorAll('path'));
   cardEls.forEach(c => { c.dataset.ox = parseFloat(c.style.left); c.dataset.oy = parseFloat(c.style.top); });
@@ -128,6 +190,31 @@
   keys.forEach(k => { G[k].kids = []; G[k].depth = 0; for (let q = G[k].parentKey; q; q = G[q].parentKey) G[k].depth++; });
   keys.forEach(k => { if (G[k].parentKey) G[G[k].parentKey].kids.push(k); });
   keys.forEach(k => { const g = G[k]; g.tile = g.sub || g.cards.length > 5; g.collapsed = g.tile; });
+  // Two notes hold the centre of the board: the hub and No Gods, No Masters. They
+  // keep a fixed axis while every folder moves around them.
+  const axisCards = [];
+  (function () {
+    const hub = board.querySelector('.card.hub');
+    const ngnm = cardEls.filter(c => /no-gods-no-masters\/$/.test(c.getAttribute('href') || ''))[0];
+    [hub, ngnm].forEach(c => { if (c) { c.dataset.axis = '1'; axisCards.push(c); } });
+  })();
+  const axisPins = {};
+  keys.forEach(k => {
+    const g = G[k];
+    if (g.cards.length && g.cards.every(c => c.dataset.axis) && !g.kids.length) {
+      // A folder whose only file is an anchor has no cluster of its own to place.
+      g.axisOnly = true;
+      if (g.label) g.label.style.display = 'none';
+    }
+  });
+  // How wide a name would render at a given size, so a long word never has to break
+  // mid-word when the label grows at low zoom.
+  const measureCv = document.createElement('canvas').getContext && document.createElement('canvas').getContext('2d');
+  function nameWidth(txt, px) {
+    if (!measureCv) return 0;
+    measureCv.font = '800 ' + px + 'px "Special Elite","Courier New",monospace';
+    return measureCv.measureText(txt).width;
+  }
   const TW = 280, TH = 200, UGAP = 64, SGAP = 44, SUBW = 900;
   const sf = g => Math.pow(0.78, g.depth);
   function hsh(k, n) { let h = 2166136261 ^ n; for (let i = 0; i < k.length; i++) { h = Math.imul(h ^ k.charCodeAt(i), 16777619); } return ((h >>> 0) % 1000) / 1000; }
@@ -138,7 +225,7 @@
     const g = G[k];
     if (!g.tile) return;
     const d = tileDims(g), el = document.createElement('div');
-    el.className = 'folder'; el.dataset.g = k; el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.className = g.sub ? 'folder sub' : 'folder'; el.dataset.g = k; el.tabIndex = 0; el.setAttribute('role', 'button');
     el.style.fontSize = (g.sub ? 13.5 * sf(g) : 20) + 'px';
     el.style.setProperty('--rot', (g.sub ? (hsh(k, 1) - 0.5) * 7 : -0.8) + 'deg');
     // One manila folder: a single back panel with its tab, and the front flap
@@ -149,6 +236,10 @@
     const nsub = g.kids.length;
     const name = FOLDER_NAMES[k] || k.split('/').pop();
     const nm = document.createElement('span'); nm.className = 'fname'; nm.textContent = name;
+    // Ceiling for this tile's label: the widest the name can get before it must break.
+    const basePx = 1.45 * (g.sub ? 13.5 * sf(g) : 20), flapW = d.w * 0.96 - 1.4 * (g.sub ? 13.5 * sf(g) : 20);
+    const natW = nameWidth(name, basePx);
+    if (natW > 0) el.style.setProperty('--zimax', Math.max(1, Math.min(2.1, flapW / natW)).toFixed(2));
     const b = document.createElement('b');
     b.textContent = g.cards.length + (g.cards.length === 1 ? ' file' : ' files') + (nsub ? ' + ' + nsub + (nsub === 1 ? ' folder' : ' folders') : '');
     ff.appendChild(nm); ff.appendChild(b); el.appendChild(ff);
@@ -158,12 +249,58 @@
     board.appendChild(el);
     g.el = el;
   });
-  const mastOx = parseFloat(getComputedStyle(mast).left) || 0, mastOy = parseFloat(getComputedStyle(mast).top) || 0;
+  // Loose clusters (five files or fewer, no sub-folders) used to sit on the board as
+  // unnamed cards. Each one now gets a manila tab carrying its folder name on the
+  // cluster's top edge, over a faint folder back, so a group of notes reads as one
+  // folder laid open on the cork instead of as scattered paper.
+  const TAB_PAD = 16;
+  keys.forEach(k => {
+    const g = G[k];
+    if (g.tile || g.axisOnly) return;         // tiles carry their own name; anchors sit alone
+    const cr = clusterRect(g);
+    const name = FOLDER_NAMES[k] || k.split('/').pop();
+    const back = document.createElement('i');
+    back.className = 'gback';
+    back.dataset.g = k;
+    back.dataset.ox = cr.x0 - TAB_PAD;
+    back.dataset.oy = cr.y0 - TAB_PAD;
+    back.dataset.w = cr.w + TAB_PAD * 2;
+    back.dataset.h = cr.h + TAB_PAD * 2;
+    back.style.width = back.dataset.w + 'px';
+    back.style.height = back.dataset.h + 'px';
+    board.insertBefore(back, board.firstChild);
+    const tab = document.createElement('div');
+    tab.className = 'glabel gtab';
+    tab.dataset.g = k;
+    tab.dataset.ox = cr.x0 - TAB_PAD;
+    tab.dataset.oy = cr.y0 - TAB_PAD;
+    tab.textContent = name;
+    tab.setAttribute('aria-hidden', 'true');
+    tab.style.setProperty('--rot', ((hsh(k, 5) - 0.5) * 1.6) + 'deg');
+    board.appendChild(tab);
+    g.label = tab;
+    g.back = back;
+  });
   // Original (generated) bounds of one folder's files plus its label.
   function clusterRect(g) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    g.cards.forEach(c => { const x = +c.dataset.ox, y = +c.dataset.oy, hw = c.offsetWidth / 2 + 10, hh = c.offsetHeight / 2 + 10; x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh); });
-    if (g.label) { const l = g.label, x = +l.dataset.ox, y = +l.dataset.oy, hw = l.offsetWidth / 2 + 6, hh = l.offsetHeight / 2 + 6; x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh); }
+    g.cards.forEach(c => {
+      if (c.dataset.axis) return;
+      const x = +c.dataset.ox, y = +c.dataset.oy, hw = c.offsetWidth / 2 + 10, hh = c.offsetHeight / 2 + 10;
+      x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh);
+    });
+    if (x0 > x1) return { x0: 0, y0: 0, x1: 0, y1: 0, w: 0, h: 0 };
+    if (g.label) {
+      const l = g.label, x = +l.dataset.ox, y = +l.dataset.oy;
+      if (l.classList.contains('gtab')) {
+        // Tab sits on the cluster's top-left corner and grows upward from it.
+        x0 = Math.min(x0, x - 6); y0 = Math.min(y0, y - l.offsetHeight - 6);
+        x1 = Math.max(x1, x + l.offsetWidth + 6); y1 = Math.max(y1, y + 6);
+      } else {
+        const hw = l.offsetWidth / 2 + 6, hh = l.offsetHeight / 2 + 6;
+        x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh);
+      }
+    }
     return { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0 };
   }
   const strings = document.getElementById('strings');
@@ -212,8 +349,11 @@
     keys.forEach(k => {
       const g = G[k], d = tileDims(g), hid = g.tile && g.collapsed;
       g.cards.forEach(c => {
+        if (c.dataset.axis) return;
         let x, y;
-        if (g.tile) { if (g.collapsed) { x = g.cx; y = g.cy; } else { x = +c.dataset.ox + g.ex; y = +c.dataset.oy + g.ey; } }
+        const gp = (!g.collapsed && g.grid) ? g.grid[c.dataset.id] : null;
+        if (gp) { x = gp.x; y = gp.y; }
+        else if (g.tile) { if (g.collapsed) { x = g.cx; y = g.cy; } else { x = +c.dataset.ox + g.ex; y = +c.dataset.oy + g.ey; } }
         else { x = +c.dataset.ox + g.dx; y = +c.dataset.oy + g.dy; }
         c.style.left = x + 'px'; c.style.top = y + 'px';
         c.classList.toggle('collapsed', hid);
@@ -227,22 +367,40 @@
         l.style.fontSize = (g.sub && hid) ? (14 * sf(g)) + 'px' : '';
       }
       if (g.el) { g.el.style.left = g.cx + 'px'; g.el.style.top = g.cy + 'px'; g.el.classList.toggle('open', !g.collapsed); }
+      if (g.back) { g.back.style.left = (+g.back.dataset.ox + g.dx) + 'px'; g.back.style.top = (+g.back.dataset.oy + g.dy) + 'px'; }
+    });
+    Object.keys(axisPins).forEach(id => {
+      const c = cardById[id];
+      if (c) { c.style.left = axisPins[id].x + 'px'; c.style.top = axisPins[id].y + 'px'; }
     });
     applyWires();
   }
   // Opening a tile: its files fan out above the tile (bottom edges aligned).
   function openTile(g) {
     if (g.label) g.label.classList.remove('small');
-    const cr = clusterRect(g), d = tileDims(g);
-    g.ex = g.cx - (cr.x0 + cr.x1) / 2;
-    g.ey = (g.cy + d.h / 2) - cr.y1;
+    // Opened files go into a tidy grid centred where the folder was, instead of
+    // keeping their generated offsets and overlapping each other.
+    const n = g.cards.length;
+    // A phone gets two columns: fewer files per row keeps the note titles big
+    // enough to read once the camera settles on the folder.
+    const cols = vp.clientWidth < 700 ? Math.min(2, n) : Math.max(1, Math.min(5, Math.ceil(Math.sqrt(n * 1.5))));
+    const rows = Math.ceil(n / cols);
+    let cw = 0, ch = 0;
+    g.cards.forEach(c => { cw = Math.max(cw, c.offsetWidth); ch = Math.max(ch, c.offsetHeight); });
+    const gx = cw + 46, gy = ch + 46;
+    const W = cols * gx, H = rows * gy;
+    const x0 = g.cx - W / 2 + gx / 2, y0 = g.cy - H / 2 + gy / 2;
+    g.grid = {};
+    g.cards.forEach((c, i) => {
+      g.grid[c.dataset.id] = { x: x0 + (i % cols) * gx, y: y0 + Math.floor(i / cols) * gy };
+    });
+    g.gridRect = { x0: x0 - gx / 2, y0: y0 - gy / 2, w: W, h: H };
     g.collapsed = false;
   }
   // Rigid packing: top-level folder units (folder or its files, plus sub-folder tiles
-  // beneath) and the masthead are packed tightly into the window's shape.
+  // beneath) are packed tightly into the window's shape.
   const GAP = 70, PAD = 40;
   function buildUnits() {
-    const mr = { k: '__mast', w: mast.offsetWidth, h: mast.offsetHeight };
     const units = [];
     // Recursive unit: the folder (tile or its open files), then its immediate sub-folders beneath it.
     function unit(k) {
@@ -261,8 +419,8 @@
       const rh = rows.reduce((t, r) => t + r.h, 0) + Math.max(0, rows.length - 1) * SGAP;
       return { k: k, w: uw, h: rr.h + (rows.length ? UGAP + rh : 0), rr: rr, rows: rows };
     }
-    keys.filter(k => !G[k].sub).forEach(k => units.push(unit(k)));
-    return { mr: mr, units: units };
+    keys.filter(k => !G[k].sub && !G[k].axisOnly).forEach(k => units.push(unit(k)));
+    return { units: units };
   }
   function shelf(order, W) {
     let x = 0, y = 0, rowH = 0, usedW = 0, row = [];
@@ -295,12 +453,11 @@
     });
   }
   function spread(vw, vh) {
-    const bu = buildUnits(), mr = bu.mr, gr = bu.units;
+    const bu = buildUnits(), gr = bu.units;
     let orders = [];
     if (gr.length <= 6) permute(gr.slice(), gr.length, orders, 6000);
     else orders = [gr.slice().sort((a, b) => b.h - a.h)];
-    orders = orders.map(o => [mr].concat(o));
-    const all = [mr].concat(gr);
+    const all = gr;
     const minW = Math.max.apply(null, all.map(r => r.w)), totW = all.reduce((s, r) => s + r.w + GAP, 0);
     let best = null;
     orders.forEach(o => {
@@ -309,18 +466,45 @@
         if (!best || sc > best.sc + 1e-9) best = { sc: sc, L: L };
       }
     });
-    best.L.rows.forEach(row => {
+    // The axis: the hub and No Gods keep a fixed place in the middle of the board and
+    // the folder rows stack above and below them (beside them on a phone). The axis
+    // never moves between layouts; only the folders around it do.
+    const phone = vw < 700;
+    const hub = axisCards[0], ngnm = axisCards[1];
+    const hw = hub ? hub.offsetWidth : 200, hh = hub ? hub.offsetHeight : 245;
+    const nw = ngnm ? ngnm.offsetWidth : 200, nh = ngnm ? ngnm.offsetHeight : 135;
+    const AXGAP = phone ? 96 : 180;
+    const axisW = phone ? Math.max(hw, nw) : hw + AXGAP + nw;
+    const axisH = phone ? hh + AXGAP + nh : Math.max(hh, nh);
+    const rows = best.L.rows, topCount = Math.ceil(rows.length / 2);
+    const contentW = Math.max(best.L.w, axisW);
+    let y = PAD;
+    const rowY = [];
+    rows.forEach((row, i) => {
+      if (i === topCount) y += axisH + GAP;
+      rowY.push(y);
+      y += row.h + GAP;
+    });
+    const axisY = y - rows.slice(topCount).reduce((t, r) => t + r.h + GAP, 0) - (rows.length > topCount ? axisH + GAP : 0);
+    const midX = PAD + contentW / 2;
+    rows.forEach((row, i) => {
       const rwid = row.items[row.items.length - 1].x + row.items[row.items.length - 1].r.w;
       row.items.forEach(p => {
-        const r = p.r, nx = PAD + p.x + (best.L.w - rwid) / 2, ny = PAD + row.y + (row.h - r.h) / 2;
-        if (r.k === '__mast') { mast.style.left = (mastOx + nx - 0) + 'px'; mast.style.top = (mastOy + ny - 0) + 'px'; mast.style.left = nx + 'px'; mast.style.top = ny + 'px'; return; }
+        const r = p.r, nx = PAD + p.x + (contentW - rwid) / 2, ny = rowY[i] + (row.h - r.h) / 2;
         place(r, nx, ny);
       });
     });
+    if (hub) axisPins[hub.dataset.id] = phone
+      ? { x: midX, y: axisY + hh / 2 }
+      : { x: midX - axisW / 2 + hw / 2, y: axisY + axisH / 2 };
+    if (ngnm) axisPins[ngnm.dataset.id] = phone
+      ? { x: midX, y: axisY + hh + AXGAP + nh / 2 }
+      : { x: midX + axisW / 2 - nw / 2, y: axisY + axisH / 2 };
     applyPositions();
-    cur = { x: 0, y: 0, w: best.L.w + 2 * PAD, h: best.L.h + 2 * PAD };
+    cur = { x: 0, y: 0, w: contentW + 2 * PAD, h: y - GAP + PAD };
     board.style.width = Math.max(cur.w, 1) + 'px';
     board.style.height = Math.max(cur.h, 1) + 'px';
+
   }
   let cur = BBOX;
   // Centre the board rectangle (bx, by, bw, bh) in the usable view.
@@ -330,6 +514,20 @@
     camTo((u.vw - bw * ns) / 2 - bx * ns, (u.vh - bh * ns) / 2 - by * ns, ns, dur || 0);
   }
   function bigpicShown() { return getComputedStyle(document.getElementById('bigpic')).display !== 'none'; }
+  // Phone widths: the legend and the control bar are fixed to the window, so the canvas
+  // ends above them instead of drawing folders underneath them.
+  function layoutBars() {
+    if (!vp) return;
+    if (vp.clientWidth >= 700) { vp.style.bottom = ''; return; }
+    let top = window.innerHeight;
+    ['legend', 'controls'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.height > 0) top = Math.min(top, r.top);
+    });
+    vp.style.bottom = Math.max(0, Math.round(window.innerHeight - top + 8)) + 'px';
+  }
   function fit(anim) {
     if (anim === undefined) anim = true;
     if (anim && bigpicShown()) { bigPicture(); return; }
@@ -337,7 +535,21 @@
     spread(u.vw, u.vh);
     showRect(cur.x, cur.y, cur.w, cur.h, 0.98, MIN, anim ? 700 : 0);
   }
-  if (location.hash === '#zoom') { scale = 0.85; tx = -650 * scale; ty = -300 * scale; apply(); } else { fit(false); }
+  // Opening view: the board opens on the hub at a size where the notes can be read,
+  // with Fit still one click away, instead of shrinking all 63 notes into one screen.
+  function openOnHub(dur) {
+    const u = usableView();
+    spread(u.vw, u.vh);
+    const hub = document.querySelector('#board .card.hub') || document.querySelector('#board .card');
+    if (!hub) { fit(false); return; }
+    // 0.7 keeps a note title near 12px on a desktop screen; a phone gets a little less
+    // so the hub still leaves room for its neighbours.
+    const ns = u.vw < 700 ? 0.6 : 0.7;
+    const hx = parseFloat(hub.style.left), hy = parseFloat(hub.style.top);
+    camTo(u.vw * 0.45 - hx * ns, u.vh * 0.42 - hy * ns, ns, dur || 0);
+  }
+  layoutBars();
+  if (location.hash === '#zoom') { scale = 0.85; tx = -650 * scale; ty = -300 * scale; apply(); } else { openOnHub(0); }
   let lastW = vp.clientWidth, lastH = vp.clientHeight, rzT = 0;
   window.addEventListener('resize', () => {
     clearTimeout(rzT);
@@ -346,11 +558,12 @@
       // ignore small height changes (mobile address bar); refit on real changes
       if (Math.abs(w - lastW) < 40 && Math.abs(h - lastH) < 150) return;
       lastW = w; lastH = h;
-      if (!bigpicShown()) fit(false);
+      layoutBars();
+      if (!bigpicShown()) { if (touched) fit(false); else openOnHub(0); }
     }, 150);
   });
   // Web fonts change the legend's height; refit once they load unless the user already moved the view.
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!touched && !bigpicShown()) fit(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!touched && !bigpicShown()) openOnHub(0); });
   // Mouse wheel / trackpad zoom toward the cursor (pinch on a trackpad arrives as ctrl+wheel).
   let touched = false;
   vp.addEventListener('wheel', e => {
@@ -398,6 +611,7 @@
     strings.querySelectorAll('.hot').forEach(p => p.classList.remove('hot'));
     Object.values(cards).forEach(k => k.classList.remove('dim'));
     tileEls.forEach(t => t.classList.remove('dim'));
+    document.querySelectorAll('.gtab').forEach(t => t.classList.remove('dim'));
   }
   document.querySelectorAll('.card').forEach(c => {
     c.addEventListener('mouseenter', () => {
@@ -413,6 +627,7 @@
       Object.values(cards).forEach(k => { if (!linked.has(k.dataset.id)) k.classList.add('dim'); });
       const lg = new Set(); linked.forEach(i => lg.add(cards[i].dataset.group));
       tileEls.forEach(t => { if (!lg.has(t.dataset.g)) t.classList.add('dim'); });
+      document.querySelectorAll('.gtab').forEach(t => t.classList.toggle('dim', !lg.has(t.dataset.g)));
     });
     c.addEventListener('mouseleave', clearHover);
   });
@@ -428,11 +643,29 @@
     });
     t.addEventListener('mouseleave', clearHover);
   });
+  let foldTitle = null;
+  function showFolderTitle(g) {
+    if (!foldTitle) {
+      foldTitle = document.createElement('div');
+      foldTitle.className = 'foldertitle';
+      board.appendChild(foldTitle);
+    }
+    const name = FOLDER_NAMES[g.key] || g.key.split('/').pop();
+    foldTitle.textContent = '';
+    const b = document.createElement('b'); b.textContent = name;
+    const c = document.createElement('span');
+    c.textContent = g.cards.length + (g.cards.length === 1 ? ' file' : ' files');
+    foldTitle.appendChild(b); foldTitle.appendChild(c);
+    const r = g.gridRect || { x0: g.cx - 200, y0: g.cy - 150 };
+    foldTitle.style.left = r.x0 + 'px';
+    foldTitle.style.top = (r.y0 - 104) + 'px';
+    foldTitle.style.display = 'block';
+  }
   function zoomFolder(g) {
     const grp0 = G[g];
     if (!grp0) return;
     // one folder open at a time; opening one closes the others
-    keys.forEach(k => { if (k !== g && G[k].tile) G[k].collapsed = true; });
+    keys.forEach(k => { if (k !== g && G[k].tile) { G[k].collapsed = true; G[k].grid = null; } });
     if (grp0.tile && grp0.collapsed) openTile(grp0);
     motion();
     applyPositions();
@@ -440,26 +673,64 @@
     G[g].kids.forEach(k => vis.add(k));
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     const grow = (cx, cy, w, h) => { x0 = Math.min(x0, cx - w / 2); x1 = Math.max(x1, cx + w / 2); y0 = Math.min(y0, cy - h / 2); y1 = Math.max(y1, cy + h / 2); };
-    grp0.cards.forEach(c => grow(parseFloat(c.style.left), parseFloat(c.style.top), c.offsetWidth, c.offsetHeight));
+    if (grp0.tile && grp0.gridRect) {
+      // Frame the opened folder from the grid it was just given, not from card
+      // positions that may still be mid-transition.
+      const r = grp0.gridRect;
+      x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0 - 120);
+      x1 = Math.max(x1, r.x0 + r.w); y1 = Math.max(y1, r.y0 + r.h);
+    } else {
+      grp0.cards.forEach(c => grow(parseFloat(c.style.left), parseFloat(c.style.top), c.offsetWidth, c.offsetHeight));
+    }
     if (grp0.label) grow(parseFloat(grp0.label.style.left), parseFloat(grp0.label.style.top), grp0.label.offsetWidth, grp0.label.offsetHeight);
     vis.forEach(k => { if (k !== g) { const d = tileDims(G[k]); grow(G[k].cx, G[k].cy - 18, d.rw, d.h + 40); } });
+    if (grp0.tile) showFolderTitle(grp0);
     document.getElementById('bigpic').style.display = 'block';
-    showRect(x0 - 90, y0 - 90, x1 - x0 + 180, y1 - y0 + 180, 0.92, 0.15, 900);
-    Object.values(cards).forEach(c => c.classList.toggle('faded', c.dataset.group !== g));
-    document.querySelectorAll('.glabel').forEach(l => l.classList.toggle('faded', !vis.has(l.dataset.g)));
-    tileEls.forEach(t => t.classList.toggle('faded', !vis.has(t.dataset.g) && t.dataset.g !== g));
-    mast.classList.add('faded');
+    const u = usableView();
+    if (u.vw < 700) {
+      // On a phone, frame the folder by its width so the notes stay readable and
+      // let the column run past the bottom of the screen instead of shrinking to dots.
+      const bw = x1 - x0 + 120, bh = y1 - y0 + 160;
+      const ns = Math.min(MAX, Math.max(0.45, (u.vw - 28) / bw));
+      camTo((u.vw - bw * ns) / 2 - (x0 - 60) * ns, Math.max(10, (u.vh - bh * ns) / 2) - (y0 - 60) * ns, ns, 900);
+    } else {
+      showRect(x0 - 90, y0 - 90, x1 - x0 + 180, y1 - y0 + 180, 0.92, 0.15, 900);
+    }
+    Object.values(cards).forEach(c => {
+      const away = c.dataset.group !== g;
+      c.classList.toggle('faded', away);
+      // Cards from other folders step out of the way completely: an opened folder
+      // should read as one folder, not as its files behind a wall of ghosts.
+      c.style.visibility = away ? 'hidden' : '';
+    });
+    // One folder on the cork, one label: the plate above the grid names the folder,
+    // so no folder tab and no folder cover stays in the view behind the files.
+    document.querySelectorAll('.glabel').forEach(l => {
+      l.classList.toggle('faded', !vis.has(l.dataset.g));
+      l.style.visibility = 'hidden';
+    });
+    document.querySelectorAll('.gback').forEach(b => {
+      const inside = b.dataset.g === g;
+      b.classList.toggle('faded', !inside);
+      b.style.visibility = inside ? '' : 'hidden';
+    });
+    tileEls.forEach(t => {
+      const away = t.dataset.g !== g;
+      t.classList.toggle('faded', away);
+      t.style.visibility = 'hidden';
+    });
     strings.querySelectorAll('path').forEach(p => {
       p.classList.toggle('faded', !(cardById[p.dataset.a].dataset.group === g && cardById[p.dataset.b].dataset.group === g));
     });
   }
   function bigPicture() {
-    keys.forEach(k => { if (G[k].tile) G[k].collapsed = true; });
+    keys.forEach(k => { if (G[k].tile) { G[k].collapsed = true; G[k].grid = null; } });
+    if (foldTitle) foldTitle.style.display = 'none';
     motion();
-    Object.values(cards).forEach(c => c.classList.remove('faded'));
-    document.querySelectorAll('.glabel').forEach(l => l.classList.remove('faded'));
-    tileEls.forEach(t => t.classList.remove('faded'));
-    mast.classList.remove('faded');
+    Object.values(cards).forEach(c => { c.classList.remove('faded'); c.style.opacity = ''; c.style.visibility = ''; });
+    document.querySelectorAll('.glabel').forEach(l => { l.classList.remove('faded'); l.style.visibility = ''; });
+    document.querySelectorAll('.gback').forEach(b => { b.classList.remove('faded'); b.style.visibility = ''; });
+    tileEls.forEach(t => { t.classList.remove('faded'); t.style.opacity = ''; t.style.visibility = ''; });
     strings.querySelectorAll('.faded').forEach(p => p.classList.remove('faded'));
     document.getElementById('bigpic').style.display = 'none';
     fit(true);

@@ -480,6 +480,10 @@ body {
 #evidence-board { position: fixed; inset: 0; z-index: 9999; overflow: hidden; }
 #evidence-board * { box-sizing: border-box; }
 #evidence-board { margin: 0; background: #0b0908; color: #d8cfc0; font-family: 'Special Elite', 'Courier New', monospace; overflow: hidden; }
+// Cork grain (board.js draws the tile): a repeating background over the cork and under
+// the notes, faded in with zoom.
+#evidence-board #corkgrain { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    opacity: 0; background-repeat: repeat; background-size: 132px 132px; }
 #evidence-board #viewport { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none;
     background:
       linear-gradient(rgba(10,8,7,.42), rgba(10,8,7,.42)),
@@ -524,6 +528,34 @@ body {
     color: #2c2318; background: linear-gradient(180deg, #e2d3ab, #d4c296); padding: 14px 30px 14px 22px;
     box-shadow: 0 4px 10px rgba(0,0,0,.7); border-left: 14px solid rgba(163,20,16,.85); z-index: 8; }
 #evidence-board .glabel .pin { top: -8px; }
+/* The folder that is open keeps its name on the board: the tile fades out, this plate
+   takes its place above the opened files. */
+#evidence-board .foldertitle { position: absolute; display: none; z-index: 9;
+    background: linear-gradient(180deg, #e2d3ab, #d4c296); color: #2c2318;
+    border-left: 10px solid rgba(163,20,16,.85); border-radius: 3px 10px 0 0;
+    padding: 10px 26px 9px 14px; box-shadow: 0 5px 14px rgba(0,0,0,.65); }
+#evidence-board .foldertitle b { display: block; font-size: 26px; font-weight: 800; letter-spacing: 2px; line-height: 1.1; }
+#evidence-board .foldertitle span { display: block; margin-top: 3px; font-size: 13px; letter-spacing: .6px; color: #4a3515; }
+/* Keyboard focus: a cream ring outside a red one, so it reads against the dark cork
+   and against a cream note alike. :focus-visible keeps it off pointer clicks. */
+#evidence-board .card:focus-visible, #evidence-board .folder:focus-visible {
+    outline: 3px solid #e8ddc6; outline-offset: 3px; box-shadow: 0 0 0 3px #b3231b; }
+#evidence-board #controls button:focus-visible, #evidence-board #controls a:focus-visible,
+#evidence-board #bigpic:focus-visible, #evidence-board #legend button:focus-visible {
+    outline: 3px solid #e8ddc6; outline-offset: 2px; }
+/* Loose clusters: a manila tab on the cluster's top-left corner names the folder and
+   sits on the faint folder back behind its notes, so the group reads as one folder. */
+#evidence-board .gtab { transform: translate(0, -100%) rotate(var(--rot)); transform-origin: 0 100%;
+    font-size: 18px; font-weight: 800; letter-spacing: 1.6px; padding: 7px 18px 6px 11px;
+    border-left: 7px solid rgba(163,20,16,.85); border-radius: 3px 9px 0 0; z-index: 8;
+    cursor: default; white-space: nowrap; box-shadow: 0 3px 9px rgba(0,0,0,.6); }
+#evidence-board .glabel.gtab:hover { animation: none; box-shadow: 0 3px 9px rgba(0,0,0,.6); }
+#evidence-board .gback { position: absolute; z-index: 0; pointer-events: none;
+    background: linear-gradient(178deg, rgba(214,178,116,.17), rgba(206,166,104,.09));
+    border: 0; border-radius: 3px 16px 6px 6px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.38), inset 0 1px 0 rgba(238,214,170,.30), inset 0 0 44px rgba(214,178,116,.05); }
+#evidence-board .glabel.dim { opacity: .16; }
+#evidence-board .gback.faded { opacity: .06 !important; }
 @media (hover: hover) {
 #evidence-board .card:hover, #evidence-board .glabel:hover { animation: sway var(--swaydur, 2s) ease-in-out var(--swaydelay, 0s) infinite alternate; }
 
@@ -538,11 +570,6 @@ body {
 
   
 }
-#evidence-board #masthead { position: absolute; left: 150px; top: 36px; z-index: 8; max-width: 720px; }
-#evidence-board #masthead h1 { font-size: 46px; margin: 0 0 8px; color: #ece1c8; text-shadow: 0 2px 8px #000; letter-spacing: 3px; }
-#evidence-board #masthead p { font-size: 14px; color: #b3a488; margin: 4px 0; max-width: 560px; text-shadow: 0 1px 4px #000; }
-#evidence-board .stamp { display: inline-block; margin-top: 10px; padding: 6px 14px; border: 3px solid #b3231b; color: #d84035;
-    font-size: 18px; letter-spacing: 4px; transform: rotate(-4deg); opacity: .9; text-shadow: none; }
 #evidence-board #legend { position: fixed; right: 18px; bottom: 14px; z-index: 50; background: rgba(11,9,8,.93);
     border: 1px solid #4a3d2c; padding: 10px 14px; font-size: 12px; color: #a99a7f; max-width: 310px; }
 #evidence-board #legend b { color: #e8ddc6; }
@@ -555,21 +582,22 @@ body {
 #evidence-board .glabel:hover { box-shadow: 0 0 0 2px #c9b896, 0 2px 6px rgba(0,0,0,.5); }
 #evidence-board .card.faded, #evidence-board .glabel.faded { opacity: .06 !important; pointer-events: none; }
 #evidence-board svg#strings path.faded { opacity: .03 !important; }
-#evidence-board #bigpic { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 60;
+#evidence-board #bigpic { display: none; position: fixed; right: 18px; top: 18px; z-index: 60;
     font-family: inherit; background: rgba(244,239,226,.96); color: #2c2114;
     border: 1px solid #8a6c44; padding: 9px 18px; font-size: 14px; cursor: pointer; letter-spacing: 1px; }
 #evidence-board #bigpic:hover { background: #fff; }
 @media (max-width: 700px) {
 #evidence-board #legend { left: 10px; right: 10px; bottom: 72px; max-width: none; font-size: 11px; padding: 8px 10px; }
-#evidence-board #controls { left: 10px; bottom: 12px; }
-#evidence-board #bigpic { bottom: 178px; }
+#evidence-board #controls { left: 10px; bottom: 12px; flex-wrap: nowrap; max-width: calc(100vw - 20px); }
+#evidence-board #controls button, #evidence-board #controls a { font-size: 12px; padding: 7px 9px; letter-spacing: .5px; }
+#evidence-board #bigpic { top: 14px; right: 10px; }
 }
 /* Phones narrow enough that the controls wrap to two rows: lift the legend
    (and the Bigger picture button above it) so the taller controls can never
    grow up into them. */
 @media (max-width: 480px) {
 #evidence-board #legend { bottom: 100px; }
-#evidence-board #bigpic { bottom: 210px; }
+#evidence-board #bigpic { top: 14px; right: 10px; }
 
   
 }
@@ -577,8 +605,6 @@ body {
 
 /* Board isolation: keep the evidence board's own typography and controls
    unaffected by theme (ITS) rules for headings, paragraphs and buttons. */
-#evidence-board #masthead h1 { font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400; font-style: normal; font-variant: normal; text-transform: none; border: 0; padding: 0; line-height: normal; letter-spacing: 3px; }
-#evidence-board #masthead p { font-family: 'Special Elite', 'Courier New', monospace; font-size: 14px; line-height: normal; text-align: left; text-indent: 0; hyphens: manual; }
 #evidence-board #controls button, #evidence-board #bigpic { font-family: 'Special Elite', 'Courier New', monospace; border-radius: 0; box-shadow: none; font-weight: 400; text-transform: none; height: auto; line-height: normal; }
 #evidence-board #legend { font-family: 'Special Elite', 'Courier New', monospace; line-height: normal; text-align: left; }
 #evidence-board #legend b { font-weight: 700; }
@@ -588,8 +614,6 @@ body {
 body.css-settings-manager,
 body.theme-light.css-settings-manager,
 body.theme-dark.css-settings-manager { --accent-h: 163.6; --accent-s: 18.2%; --accent-l: 35.5%; }
-#evidence-board #masthead h1 { border-bottom: 0 !important; box-shadow: none !important; background: none !important; }
-#evidence-board #masthead h1::before, #evidence-board #masthead h1::after { content: none !important; display: none !important; }
 
 /* ===== Character sheet shortcut in the site navigation =====
    Shown in the desktop filetree sidebar (below the search) and in the
