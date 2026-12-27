@@ -145,7 +145,7 @@
 
 /* With JavaScript the panels become flyout columns on a pointer device. */
 @media (min-width: 1001px) {
-  body:has(#site-nav) .filetree-sidebar { overflow: visible; }
+  body:has(#site-nav) .filetree-sidebar { overflow: visible !important; }
   #site-nav.snav-js .snav-panel {
     position: absolute;
     /* Clear of the column the row lives in: the row is inset by the panel's
@@ -174,8 +174,8 @@
   /* The plugin nests the tree in its own scrolling tools panel. That box, and
      the fixed wrapper around it, would clip the flyout columns, so both stay
      open on a pointer device; the list itself never needed to scroll. */
-  body:has(#site-nav) .dg-nav-tools-content { overflow: visible; }
-  body:has(#site-nav) .filetree-wrapper { overflow: visible; }
+  body:has(#site-nav) .dg-nav-tools-content { overflow: visible !important; }
+  body:has(#site-nav) .filetree-wrapper { overflow: visible !important; }
 }
 
 /* Phones and narrow windows: the file tree is the slide-in overlay, and there
