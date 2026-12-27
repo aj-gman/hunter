@@ -12,8 +12,52 @@
   const MIN = 0.08, MAX = 3;
   let scale = 1, tx = 0, ty = 0;
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Cork grain: one small tile, drawn once into a canvas and repeated by the compositor,
+  // tinted the site's washed green (#4A6B62). It lies over the cork but under the notes,
+  // so paper stays crisp, and it fades in as the camera closes in, where the bare cork
+  // between the notes is what you are looking at. A folder's files are the subject, so
+  // the grain steps out while one is open.
+  const grain = (function () {
+    const el = document.createElement('div');
+    el.id = 'corkgrain';
+    el.setAttribute('aria-hidden', 'true');
+    const S = 180, cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    const ctx = cv.getContext && cv.getContext('2d');
+    if (!ctx) return null;
+    let a = 0x9e3779b9;
+    const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    // Fine green flecks, then a sparser set of darker pits, like pressed cork.
+    for (let i = 0; i < 2600; i++) {
+      const x = rnd() * S, y = rnd() * S, r = 0.35 + rnd() * 0.75;
+      ctx.fillStyle = 'rgba(74,107,98,' + (0.06 + rnd() * 0.16).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * (0.6 + rnd() * 0.7), rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 520; i++) {
+      const x = rnd() * S, y = rnd() * S, r = 0.5 + rnd() * 1.1;
+      ctx.fillStyle = 'rgba(9,13,11,' + (0.1 + rnd() * 0.18).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    el.style.backgroundImage = 'url(' + cv.toDataURL('image/png') + ')';
+    vp.insertBefore(el, board);
+    return el;
+  })();
+  let grainOp = -1;
+  function grainTarget() {
+    if (!grain || bigpicShown()) return 0;
+    const t = Math.min(1, Math.max(0, (scale - 0.5) / 0.6));
+    return t * 0.55;
+  }
   function apply() {
     board.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+    if (grain) {
+      const o = grainTarget();
+      if (Math.abs(o - grainOp) > 0.015) { grainOp = o; grain.style.opacity = o.toFixed(3); }
+    }
   }
   // Camera animation: scale is interpolated in log space around the board point at
   // the screen centre, so zooms feel even instead of snapping. Any user input cancels it.

@@ -480,6 +480,10 @@ body {
 #evidence-board { position: fixed; inset: 0; z-index: 9999; overflow: hidden; }
 #evidence-board * { box-sizing: border-box; }
 #evidence-board { margin: 0; background: #0b0908; color: #d8cfc0; font-family: 'Special Elite', 'Courier New', monospace; overflow: hidden; }
+// Cork grain (board.js draws the tile): a repeating background over the cork and under
+// the notes, faded in with zoom.
+#evidence-board #corkgrain { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    opacity: 0; background-repeat: repeat; background-size: 132px 132px; }
 #evidence-board #viewport { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none;
     background:
       linear-gradient(rgba(10,8,7,.42), rgba(10,8,7,.42)),
