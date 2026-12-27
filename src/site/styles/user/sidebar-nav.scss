@@ -416,9 +416,9 @@
      panes plugin sets the note's width and left offset with !important, so
      both are restated here without the old column's contribution. */
   html.rail-on body:has(#site-nav).dg-rp-active main.content:not(.canvas-page) {
-    margin-left: calc(var(--left-rail-width) + 24px + max(0px, (100vw - var(--left-rail-width) - 24px - var(--dg-rp-right-effective-width) - var(--dg-rp-right-gap) - var(--dg-rp-content-width)) / 2)) !important;
+    margin-left: calc(var(--left-rail-width) + 24px + max(0px, (100vw - var(--left-rail-width) - 24px - var(--dg-rp-right-effective-width) - var(--dg-rp-right-gap) - var(--dg-rp-content-width, 0px)) / 2)) !important;
     margin-right: auto !important;
-    width: min(var(--dg-rp-content-width), calc(100vw - var(--left-rail-width) - 24px - var(--dg-rp-right-effective-width) - var(--dg-rp-right-gap) - 40px)) !important;
+    width: min(var(--dg-rp-content-width, 100%), calc(100vw - var(--left-rail-width) - 24px - var(--dg-rp-right-effective-width) - var(--dg-rp-right-gap) - 40px)) !important;
     min-width: 0 !important;
     max-width: none !important;
   }
@@ -453,10 +453,13 @@
 /* Narrow desktops: the panes plugin drops to a compact note width, and the old
    column's share of that calculation goes with it. */
 @media screen and (min-width: 1001px) and (max-width: 1400px) {
+  /* Compact: the panes plugin turns the right column into a bottom sheet and
+     sizes the note from --dg-rp-compact-width, so only the left offset moves
+     here; the width stays the plugin's. */
   html.rail-on body:has(#site-nav).dg-rp-compact main.content:not(.canvas-page) {
-    margin-left: calc(var(--left-rail-width) + 24px + max(0px, (100% - var(--left-rail-width) - 24px - 20px - var(--dg-rp-compact-width)) / 2)) !important;
+    margin-left: calc(var(--left-rail-width) + 24px) !important;
     margin-right: 20px !important;
-    width: min(var(--dg-rp-compact-width), calc(100% - var(--left-rail-width) - 24px - 40px)) !important;
+    width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
   }
