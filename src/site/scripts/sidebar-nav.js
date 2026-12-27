@@ -32,6 +32,9 @@
   // event by pointerType, so a touchscreen laptop or tablet keeps working:
   // a finger opens a group by tapping it, a mouse by hovering it.
   var flyout = window.matchMedia("(min-width: 1001px)");
+  // Same breakpoint: at this width the navigation is a bar across the top of
+  // the page and its panels hang below it.
+  var bar = flyout;
 
   var openTimer = null;
   var closeTimer = null;
@@ -104,17 +107,54 @@
     if (below > 0) panel.style.marginTop = -below + "px";
   }
 
+  // In the top bar the first panel hangs below its section (CSS), and every
+  // panel after it opens beside its parent row (CSS). This only keeps the open
+  // chain inside the window: slide it left when the deepest panel would run off
+  // the right edge, and lift it when it would run off the bottom.
+  function placeBar(node) {
+    var chain = chainOf(node);
+    var margin = 10;
+    chain.forEach(function (n) {
+      var p = panelOf(n);
+      if (!p) return;
+      p.style.marginLeft = "";
+      p.style.marginTop = "";
+    });
+    var first = panelOf(chain[0]);
+    var deepest = panelOf(chain[chain.length - 1]);
+    if (!first || !deepest) return;
+
+    var rect = deepest.getBoundingClientRect();
+    var over = rect.right - (window.innerWidth - margin);
+    if (over > 0) {
+      // Slide the section's panel (its children travel with it) but never off
+      // the left edge.
+      var slack = Math.max(0, first.getBoundingClientRect().left - margin);
+      var shift = Math.min(over, slack);
+      if (shift > 0) first.style.marginLeft = -shift + "px";
+      var still = deepest.getBoundingClientRect().right - (window.innerWidth - margin);
+      if (still > 0) deepest.style.marginLeft = -still + "px";
+    }
+
+    var below = deepest.getBoundingClientRect().bottom - (window.innerHeight - margin);
+    if (below > 0) deepest.style.marginTop = -below + "px";
+    var firstBelow = first.getBoundingClientRect().bottom - (window.innerHeight - margin);
+    if (firstBelow > 0) first.style.marginTop = -firstBelow + "px";
+  }
+
   function open(node) {
     if (!isGroup(node)) return;
     closeOthers(node);
     if (node.classList.contains("is-open")) {
-      place(node);
+      if (bar.matches) placeBar(node);
+      else place(node);
       return;
     }
     node.classList.add("is-open");
     var row = rowOf(node);
     if (row) row.setAttribute("aria-expanded", "true");
-    place(node);
+    if (bar.matches) placeBar(node);
+    else place(node);
   }
 
   function close(node) {
@@ -219,7 +259,6 @@
         '<i class="snav-chev" data-lucide="chevron-right"></i>' +
         '</button>' +
         '<div class="snav-panel" role="group" aria-label="' + name + '">' +
-        '<p class="snav-head">' + name + '</p>' +
         '<ul class="snav-col">' + kids + '</ul>' +
         '</div></li>';
     }
@@ -409,7 +448,7 @@
       if (reflow) window.clearTimeout(reflow);
       reflow = window.setTimeout(function () {
         if (!flyout.matches) closeAll();
-        else groups().forEach(place);
+        else groups().forEach(bar.matches ? placeBar : place);
       }, 120);
     });
 
