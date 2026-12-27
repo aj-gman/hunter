@@ -1,0 +1,207 @@
+/* ===== Site navigation: hover flyouts over the published folder tree =====
+   Site-owned, like the reading mode above: the markup comes from
+   components/user/filetree/afterTitle/01-sidebar-nav.njk (the dg-filetree
+   plugin's own extension point) and the behaviour from scripts/sidebar-nav.js,
+   so a plugin or template update cannot take the navigation with it.
+   The plugin's own expanded tree stays in the DOM but is not shown: this
+   navigation renders the same folders, order and links from the same data. */
+body:has(#site-nav .snav-node) .filetree-sidebar > .folder { display: none !important; }
+
+#site-nav {
+  order: 5;
+  margin: 12px 0 6px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--background-modifier-border);
+  font-family: var(--font-interface-theme);
+}
+#site-nav, #site-nav ul, #site-nav li { list-style: none; margin: 0; padding: 0; }
+#site-nav li::marker { content: none; }
+#site-nav li::before { content: none; }
+#site-nav .snav-node { margin: 0; padding: 0; border: 0; background: none; }
+#site-nav { width: 100%; max-width: 100%; box-sizing: border-box; }
+#site-nav .snav-bar { display: flex; flex-direction: column; align-items: stretch; gap: 1px; width: 100%; max-width: 100%; }
+#site-nav .snav-bar > .snav-node { width: 100%; max-width: 100%; }
+
+/* A row is the same shape at every level: label, count, chevron for folders. */
+#site-nav .snav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+#site-nav .snav-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#site-nav .snav-count {
+  flex: 0 0 auto;
+  min-width: 1.5em;
+  text-align: right;
+  color: var(--text-faint);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+#site-nav .snav-chev {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  opacity: .45;
+  transition: transform .14s ease, opacity .12s ease;
+}
+#site-nav .snav-row:hover,
+#site-nav .snav-row:focus-visible {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+#site-nav .snav-row:hover .snav-chev,
+#site-nav .snav-row:focus-visible .snav-chev { opacity: .8; }
+#site-nav .snav-row:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; }
+#site-nav .snav-node.is-open > .snav-row { background: var(--accent-wash); color: var(--text-accent); }
+#site-nav .snav-node.is-open > .snav-row .snav-chev { transform: translateX(1px); opacity: .9; }
+#site-nav .snav-node.has-current > .snav-row,
+#site-nav .snav-node.is-current > .snav-row { color: var(--text-accent); }
+#site-nav .snav-node.is-current > .snav-row { background: var(--accent-wash); box-shadow: inset 2px 0 0 var(--text-accent); }
+
+/* Sections: a small caps label, one hairline apart, so the bar reads as the
+   top of the folder structure rather than a list of pages. */
+#site-nav .snav-bar > .snav-node { position: relative; }
+#site-nav .snav-bar > .snav-node + .snav-node { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--background-modifier-border); }
+#site-nav .snav-bar > .snav-node > .snav-row { padding: 7px 8px; }
+#site-nav .snav-bar > .snav-node > .snav-row .snav-label {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+#site-nav .snav-bar > .snav-node > .snav-row .snav-count { font-size: 10px; letter-spacing: .04em; }
+
+/* Pages: a small marker instead of a chevron. */
+#site-nav .snav-leaf > .snav-row { padding-left: 22px; }
+#site-nav .snav-leaf > .snav-row::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .4;
+}
+#site-nav .snav-node.is-current > .snav-row::before { background: var(--text-accent); opacity: 1; }
+
+/* A column of links, opening beside the row that owns it (never below it). */
+#site-nav .snav-node { position: relative; }
+#site-nav .snav-panel {
+  min-width: 176px;
+  max-width: 224px;
+  padding: 6px;
+  /* Opaque on purpose: a column is read over the note behind it. */
+  background-color: var(--background-primary-alt, #151915);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .34);
+}
+#site-nav .snav-panel .snav-panel { background-color: var(--background-secondary, #1b201c); }
+#site-nav .snav-panel .snav-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+#site-nav .snav-head {
+  margin: 2px 4px 6px;
+  padding: 0 4px 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-faint);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#site-nav .snav-col { display: flex; flex-direction: column; gap: 1px; }
+/* Panel rows are tighter than the section rows in the bar. */
+#site-nav .snav-panel .snav-row { padding: 5px 7px; font-size: 12px; }
+#site-nav .snav-panel .snav-leaf > .snav-row { padding-left: 20px; }
+#site-nav .snav-panel .snav-leaf > .snav-row::before { left: 9px; }
+
+/* No JavaScript: the panels are a plain nested list, every link reachable. */
+.snav-panel { margin: 2px 0 4px 10px; }
+
+/* With JavaScript the panels become flyout columns on a pointer device. */
+@media (min-width: 1001px) {
+  body:has(#site-nav) .filetree-sidebar { overflow: visible; }
+  #site-nav.snav-js .snav-panel {
+    position: absolute;
+    /* Clear of the column the row lives in: the row is inset by the panel's
+       own padding, so 100% alone would start the next column under it. */
+    left: calc(100% + 12px);
+    top: -8px;
+    z-index: 3;
+    margin: 0;
+    /* No clipping: a column's own children open further columns, and those
+       have to escape this box to be seen and clicked. */
+    overflow: visible;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-5px);
+    transition: opacity .13s ease, transform .13s ease, visibility 0s linear .13s;
+  }
+  #site-nav.snav-js .snav-node.is-open > .snav-panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity .13s ease, transform .13s ease;
+  }
+  /* The flyout has to paint over the note, so the sidebar it belongs to takes
+     the higher layer while a column is open. */
+  body:has(.snav-node.is-open) .filetree-wrapper { z-index: 40; }
+}
+
+/* Phones and narrow windows: the file tree is the slide-in overlay, and there
+   is no hover to open a column, so the same rows become an accordion. */
+@media (max-width: 1000px) {
+  body:has(#site-nav) .filetree-sidebar { overflow-y: auto; }
+  #site-nav.snav-js .snav-panel {
+    position: static;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    margin: 2px 0 4px 12px;
+    padding: 0 0 0 10px;
+    border: 0;
+    border-left: 1px solid var(--background-modifier-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    display: none;
+  }
+  #site-nav.snav-js .snav-node.is-open > .snav-panel { display: block; }
+  #site-nav.snav-js .snav-head { display: none; }
+  #site-nav.snav-js .snav-row { padding: 10px 9px; font-size: 14.5px; }
+  #site-nav.snav-js .snav-panel { max-width: min(100%, 300px); margin-left: 9px; padding-left: 8px; }
+  #site-nav.snav-js .snav-panel .snav-row { font-size: 13.5px; padding: 9px 8px; }
+  #site-nav.snav-js .snav-panel .snav-panel { margin-left: 8px; }
+  #site-nav.snav-js .snav-chev { width: 15px; height: 15px; }
+  #site-nav.snav-js .snav-node.is-open > .snav-row .snav-chev { transform: rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #site-nav .snav-row,
+  #site-nav .snav-chev,
+  #site-nav.snav-js .snav-panel { transition: none !important; }
+}
