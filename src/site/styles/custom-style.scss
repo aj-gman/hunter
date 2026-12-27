@@ -733,14 +733,9 @@ body:has(#evidence-board) #globalsearch {
 .polaroid-photo:not(:has(figcaption)) { padding-bottom: 44px; }
 
 /* Board: collapse toggles for the info panel (down/up arrow) and the bottom-left buttons (left/right arrow) */
-#evidence-board #legend { padding-right: 34px; }
-#evidence-board #legend .legend-toggle { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; background: transparent; border: 1px solid #4a3d2c; color: #e8ddc6; cursor: pointer; font-size: 12px; line-height: 1; }
-#evidence-board #legend .legend-toggle:hover { background: #241c15; }
-/* Collapsed: just the counts line, with the toggle beside it. */
-#evidence-board #legend.collapsed { padding: 8px 40px 8px 12px; width: auto; height: auto; min-width: 0; }
-#evidence-board #legend.collapsed > :not(.legend-toggle):not(b) { display: none; }
+/* The info panel carries the counts only. */
+#evidence-board #legend.collapsed { padding: 8px 12px; width: auto; height: auto; min-width: 0; }
 #evidence-board #legend.collapsed > b { display: block; white-space: nowrap; }
-#evidence-board #legend.collapsed .legend-toggle { top: 50%; right: 8px; transform: translateY(-50%); }
 #evidence-board #controls .ctl-toggle { order: -1; cursor: pointer; }
 #evidence-board #controls.collapsed > :not(.ctl-toggle) { display: none; }
 
