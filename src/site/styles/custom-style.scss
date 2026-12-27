@@ -524,6 +524,14 @@ body {
     color: #2c2318; background: linear-gradient(180deg, #e2d3ab, #d4c296); padding: 14px 30px 14px 22px;
     box-shadow: 0 4px 10px rgba(0,0,0,.7); border-left: 14px solid rgba(163,20,16,.85); z-index: 8; }
 #evidence-board .glabel .pin { top: -8px; }
+/* Keyboard focus: a cream ring outside a red one, so it reads against the dark cork
+   and against a cream note alike. :focus-visible keeps it off pointer clicks. */
+#evidence-board .card:focus-visible, #evidence-board .folder:focus-visible {
+    outline: 3px solid #e8ddc6; outline-offset: 3px; box-shadow: 0 0 0 3px #b3231b; }
+#evidence-board #controls button:focus-visible, #evidence-board #controls a:focus-visible,
+#evidence-board #bigpic:focus-visible, #evidence-board #masthead a:focus-visible,
+#evidence-board #legend button:focus-visible {
+    outline: 3px solid #e8ddc6; outline-offset: 2px; }
 /* Loose clusters: a manila tab on the cluster's top-left corner names the folder and
    sits on the faint folder back behind its notes, so the group reads as one folder. */
 #evidence-board .gtab { transform: translate(0, -100%) rotate(var(--rot)); transform-origin: 0 100%;

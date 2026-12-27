@@ -103,7 +103,7 @@
       '#evidence-board #masthead.faded{opacity:.06;pointer-events:none}',
       '#evidence-board .glabel.small{font-size:14px;padding:8px 18px 8px 12px;border-left-width:8px;letter-spacing:1.5px}',
       '#evidence-board .folder{position:absolute;width:14em;height:10em;transform:translate(-50%,-50%) rotate(var(--rot,0deg));z-index:6;cursor:pointer;transition:opacity .4s,transform .12s;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.7));font-family:"Special Elite","Courier New",monospace}',
-      '#evidence-board .folder:hover,#evidence-board .folder:focus-visible{transform:translate(-50%,-50%) rotate(0deg) scale(1.04);outline:none}',
+      '#evidence-board .folder:hover,#evidence-board .folder:focus-visible{transform:translate(-50%,-50%) rotate(0deg) scale(1.04)}',
       '#evidence-board .folder.open{opacity:0;pointer-events:none}',
       '#evidence-board .folder.dim{opacity:.16}',
       '#evidence-board .folder.faded{opacity:.06 !important;pointer-events:none}',
