@@ -550,7 +550,7 @@ function generateBoardMarkup() {
   <a id="maplink" href="${SITE_BASE}/map/">Map of Rome</a>
 </div>
 <button id="bigpic" onclick="bigPicture()">Bigger picture</button>
-<div id="legend" class="collapsed"><b>${nodes.length} notes · ${strong} strong ties.</b> Hover a note to see only its wires. Click opens the page on the site. Wire thickness = link strength. A tie is strong when two pages reference each other twice or more, or once each way; weaker ties are not drawn. Click a folder label to zoom into its pages.</div>`;
+<div id="legend" class="collapsed"><b>${nodes.length} notes · ${strong} strong ties.</b></div>`;
 }
 
 module.exports = { generateBoardMarkup };
