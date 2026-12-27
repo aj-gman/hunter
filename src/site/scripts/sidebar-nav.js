@@ -38,6 +38,12 @@
 
   var openTimer = null;
   var closeTimer = null;
+  // A panel the pointer just opened, so the click that follows a hover does
+  // not immediately close it again.
+  var hoverOpened = { node: null, at: 0 };
+  // Escape closes everything and puts focus back on the section row; that
+  // focus must not open the section again.
+  var suppressFocusOpen = false;
 
   function rowOf(node) {
     return node.querySelector(":scope > .snav-row");
@@ -142,7 +148,7 @@
     if (firstBelow > 0) first.style.marginTop = -firstBelow + "px";
   }
 
-  function open(node) {
+  function open(node, viaHover) {
     if (!isGroup(node)) return;
     closeOthers(node);
     if (node.classList.contains("is-open")) {
@@ -151,6 +157,7 @@
       return;
     }
     node.classList.add("is-open");
+    hoverOpened = viaHover ? { node: node, at: Date.now() } : { node: null, at: 0 };
     var row = rowOf(node);
     if (row) row.setAttribute("aria-expanded", "true");
     if (bar.matches) placeBar(node);
@@ -195,7 +202,7 @@
   function scheduleOpen(node) {
     clearTimers();
     openTimer = window.setTimeout(function () {
-      open(node);
+      open(node, true);
     }, OPEN_MS);
   }
 
@@ -351,6 +358,11 @@
       event.preventDefault();
       clearTimers();
       if (node.classList.contains("is-open")) {
+        // The pointer opened it a moment ago: a click there keeps it open.
+        if (hoverOpened.node === node && Date.now() - hoverOpened.at < 600) {
+          hoverOpened = { node: null, at: 0 };
+          return;
+        }
         close(node);
       } else {
         open(node);
@@ -378,7 +390,7 @@
     nav.addEventListener("focusin", function (event) {
       var node = event.target.closest(".snav-node");
       if (!node) return;
-      if (isGroup(node)) open(node);
+      if (isGroup(node) && !suppressFocusOpen) open(node);
       else closeOthers(node);
     });
 
@@ -403,8 +415,10 @@
 
       if (key === "Escape") {
         var section = node.closest(".snav-bar > .snav-node") || node;
+        suppressFocusOpen = true;
         closeAll();
         focusRow(section);
+        window.setTimeout(function () { suppressFocusOpen = false; }, 0);
         event.preventDefault();
         return;
       }
