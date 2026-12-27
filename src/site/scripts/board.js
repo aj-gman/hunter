@@ -158,12 +158,54 @@
     board.appendChild(el);
     g.el = el;
   });
+  // Loose clusters (five files or fewer, no sub-folders) used to sit on the board as
+  // unnamed cards. Each one now gets a manila tab carrying its folder name on the
+  // cluster's top edge, over a faint folder back, so a group of notes reads as one
+  // folder laid open on the cork instead of as scattered paper.
+  const TAB_PAD = 16;
+  keys.forEach(k => {
+    const g = G[k];
+    if (g.tile) return;                       // tiles carry their own name
+    const cr = clusterRect(g);
+    const name = FOLDER_NAMES[k] || k.split('/').pop();
+    const back = document.createElement('i');
+    back.className = 'gback';
+    back.dataset.g = k;
+    back.dataset.ox = cr.x0 - TAB_PAD;
+    back.dataset.oy = cr.y0 - TAB_PAD;
+    back.dataset.w = cr.w + TAB_PAD * 2;
+    back.dataset.h = cr.h + TAB_PAD * 2;
+    back.style.width = back.dataset.w + 'px';
+    back.style.height = back.dataset.h + 'px';
+    board.insertBefore(back, board.firstChild);
+    const tab = document.createElement('div');
+    tab.className = 'glabel gtab';
+    tab.dataset.g = k;
+    tab.dataset.ox = cr.x0 - TAB_PAD;
+    tab.dataset.oy = cr.y0 - TAB_PAD;
+    tab.textContent = name;
+    tab.setAttribute('aria-hidden', 'true');
+    tab.style.setProperty('--rot', ((hsh(k, 5) - 0.5) * 1.6) + 'deg');
+    board.appendChild(tab);
+    g.label = tab;
+    g.back = back;
+  });
   const mastOx = parseFloat(getComputedStyle(mast).left) || 0, mastOy = parseFloat(getComputedStyle(mast).top) || 0;
   // Original (generated) bounds of one folder's files plus its label.
   function clusterRect(g) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     g.cards.forEach(c => { const x = +c.dataset.ox, y = +c.dataset.oy, hw = c.offsetWidth / 2 + 10, hh = c.offsetHeight / 2 + 10; x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh); });
-    if (g.label) { const l = g.label, x = +l.dataset.ox, y = +l.dataset.oy, hw = l.offsetWidth / 2 + 6, hh = l.offsetHeight / 2 + 6; x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh); }
+    if (g.label) {
+      const l = g.label, x = +l.dataset.ox, y = +l.dataset.oy;
+      if (l.classList.contains('gtab')) {
+        // Tab sits on the cluster's top-left corner and grows upward from it.
+        x0 = Math.min(x0, x - 6); y0 = Math.min(y0, y - l.offsetHeight - 6);
+        x1 = Math.max(x1, x + l.offsetWidth + 6); y1 = Math.max(y1, y + 6);
+      } else {
+        const hw = l.offsetWidth / 2 + 6, hh = l.offsetHeight / 2 + 6;
+        x0 = Math.min(x0, x - hw); y0 = Math.min(y0, y - hh); x1 = Math.max(x1, x + hw); y1 = Math.max(y1, y + hh);
+      }
+    }
     return { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0 };
   }
   const strings = document.getElementById('strings');
@@ -227,6 +269,7 @@
         l.style.fontSize = (g.sub && hid) ? (14 * sf(g)) + 'px' : '';
       }
       if (g.el) { g.el.style.left = g.cx + 'px'; g.el.style.top = g.cy + 'px'; g.el.classList.toggle('open', !g.collapsed); }
+      if (g.back) { g.back.style.left = (+g.back.dataset.ox + g.dx) + 'px'; g.back.style.top = (+g.back.dataset.oy + g.dy) + 'px'; }
     });
     applyWires();
   }
@@ -398,6 +441,7 @@
     strings.querySelectorAll('.hot').forEach(p => p.classList.remove('hot'));
     Object.values(cards).forEach(k => k.classList.remove('dim'));
     tileEls.forEach(t => t.classList.remove('dim'));
+    document.querySelectorAll('.gtab').forEach(t => t.classList.remove('dim'));
   }
   document.querySelectorAll('.card').forEach(c => {
     c.addEventListener('mouseenter', () => {
@@ -413,6 +457,7 @@
       Object.values(cards).forEach(k => { if (!linked.has(k.dataset.id)) k.classList.add('dim'); });
       const lg = new Set(); linked.forEach(i => lg.add(cards[i].dataset.group));
       tileEls.forEach(t => { if (!lg.has(t.dataset.g)) t.classList.add('dim'); });
+      document.querySelectorAll('.gtab').forEach(t => t.classList.toggle('dim', !lg.has(t.dataset.g)));
     });
     c.addEventListener('mouseleave', clearHover);
   });
@@ -447,6 +492,7 @@
     showRect(x0 - 90, y0 - 90, x1 - x0 + 180, y1 - y0 + 180, 0.92, 0.15, 900);
     Object.values(cards).forEach(c => c.classList.toggle('faded', c.dataset.group !== g));
     document.querySelectorAll('.glabel').forEach(l => l.classList.toggle('faded', !vis.has(l.dataset.g)));
+    document.querySelectorAll('.gback').forEach(b => b.classList.toggle('faded', !vis.has(b.dataset.g)));
     tileEls.forEach(t => t.classList.toggle('faded', !vis.has(t.dataset.g) && t.dataset.g !== g));
     mast.classList.add('faded');
     strings.querySelectorAll('path').forEach(p => {
@@ -458,6 +504,7 @@
     motion();
     Object.values(cards).forEach(c => c.classList.remove('faded'));
     document.querySelectorAll('.glabel').forEach(l => l.classList.remove('faded'));
+    document.querySelectorAll('.gback').forEach(b => b.classList.remove('faded'));
     tileEls.forEach(t => t.classList.remove('faded'));
     mast.classList.remove('faded');
     strings.querySelectorAll('.faded').forEach(p => p.classList.remove('faded'));
