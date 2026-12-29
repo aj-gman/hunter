@@ -464,3 +464,69 @@
     max-width: none !important;
   }
 }
+
+/* ===== Narrow screens: the file tree is the slide-out menu =================
+   Below 1001px the tree leaves the layout and the navbar's menu button slides
+   it over the note. It came in as the 250px desktop column, so the note stayed
+   at its own width behind it with its text cut off at the column's edge, and
+   the tree inside was wider than the column, which put a sideways scrollbar
+   along the bottom of the page. The menu now takes the whole width, so the
+   note is behind it instead of half beside it, and the tree fits inside it.
+   Covering the whole width also covers the backdrop and the menu button, so
+   the menu carries its own close button (scripts/sidebar-nav.js builds it).
+   The bound is 999.98px, not 1000px: the filetree's own script calls itself
+   desktop from 1000px up, so at exactly 1000px this menu is not on screen. */
+.snav-close { display: none; }
+
+@media (max-width: 999.98px) {
+  .filetree-wrapper,
+  .filetree-sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* A readable column inside the full-width menu, and never a sideways
+     scrollbar: the menu's content is its own scroll container. */
+  .filetree-sidebar .dg-nav-tools-content {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    padding-left: max(0px, calc((100% - 520px) / 2));
+    padding-right: max(0px, calc((100% - 520px) / 2));
+    overflow-x: hidden;
+  }
+
+  /* The two shortcuts are in the navbar at this width; the menu's own copies
+     put "Character sheet" and "Map of Rome" on screen twice. */
+  .filetree-sidebar .sheet-nav-link { display: none; }
+
+  /* Nested folders fit the column instead of keeping the desktop minimum. */
+  #site-nav .snav-panel { min-width: 0; max-width: none; }
+  #site-nav .snav-label { white-space: normal; overflow-wrap: break-word; }
+
+  /* The close button is the menu's own header row: a strip across the top,
+     with the label on the left and the cross on the right. */
+  .snav-close {
+    order: -1;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 40px;
+    margin: 0 0 10px;
+    padding: 0 6px 0 2px;
+    border: 0;
+    border-bottom: 1px solid var(--background-modifier-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-interface-theme);
+    font-size: 13px;
+    letter-spacing: .04em;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .snav-close .snav-close-x { font-size: 22px; line-height: 1; }
+  .snav-close:hover,
+  .snav-close:focus-visible { color: var(--text-normal); }
+}
