@@ -274,6 +274,27 @@
       '<span class="snav-label">' + esc(node.name) + '</span></a></li>';
   }
 
+  // Narrow screens: the menu covers the whole width, so the backdrop and the
+  // navbar's menu button are both underneath it. The menu closes itself.
+  function addCloseButton() {
+    if (!sidebar || sidebar.querySelector(".snav-close")) return;
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "snav-close";
+    close.setAttribute("aria-label", "Close the menu");
+    close.innerHTML = '<span>Menu</span>' +
+      '<span class="snav-close-x" aria-hidden="true">&times;</span>';
+    close.addEventListener("click", function () {
+      // The backdrop carries the plugin's own close handler; the menu button
+      // does the same job when there is no backdrop.
+      var overlay = document.querySelector(".fullpage-overlay");
+      if (overlay) { overlay.click(); return; }
+      var menu = document.querySelector(".navbar-inner > span");
+      if (menu) menu.click();
+    });
+    sidebar.appendChild(close);
+  }
+
   function build(html) {
     var tree = parseTree(html);
     if (!tree.length) return false;
@@ -284,6 +305,7 @@
     nav = sidebar.querySelector("#site-nav");
     if (!nav) return false;
     sidebar.classList.add("snav-ready");
+    addCloseButton();
     try { wire(); } catch (err) { window.__snavErr = (err && err.message) || String(err); }
     if (window.lucide) {
       try { window.lucide.createIcons({ attrs: { class: ["svg-icon"] } }); } catch (e) {}
