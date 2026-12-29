@@ -505,8 +505,13 @@
   #site-nav .snav-label { white-space: normal; overflow-wrap: break-word; }
 
   /* The close button is the menu's own header row: a strip across the top,
-     with the label on the left and the cross on the right. */
+     with the label on the left and the cross on the right. It stays at the top
+     of the menu when the tree is longer than the screen: the plugin's column
+     scrolls, and a reader deep in a branch still needs the way out. */
   .snav-close {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     order: -1;
     flex: 0 0 auto;
     display: flex;
@@ -519,6 +524,7 @@
     border: 0;
     border-bottom: 1px solid var(--background-modifier-border);
     background: transparent;
+    background-color: var(--background-secondary);
     color: var(--text-muted);
     font-family: var(--font-interface-theme);
     font-size: 13px;
@@ -529,4 +535,36 @@
   .snav-close .snav-close-x { font-size: 22px; line-height: 1; }
   .snav-close:hover,
   .snav-close:focus-visible { color: var(--text-normal); }
+
+  /* The tree is an accordion at this width: a folder's pages stay closed until
+     it is opened. Without these rules the panels are plain nested lists, so the
+     whole tree rendered expanded and the menu ran to thousands of pixels.
+     scripts/sidebar-nav.js opens the branch the reader is on. */
+  #site-nav.snav-js .snav-panel {
+    display: none;
+    margin: 0;
+    padding: 0 0 2px 12px;
+    min-width: 0;
+    max-width: none;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #site-nav.snav-js .snav-node.is-open > .snav-panel { display: block; }
+  #site-nav.snav-js .snav-panel .snav-panel { background: none; }
+}
+
+/* ===== The top bar's own row on a phone ===================================
+   Below 500px the row cannot hold the title, the two labelled shortcuts, the
+   search and the page panel: the search and the panel were pushed past the
+   right edge, where they could not be reached. The shortcuts live in the menu
+   at this width instead, so the bar keeps the menu button, the title, the
+   search and the panel. 500px is above the 482px the row needs with the
+   shortcuts in it, so no width between them overflows either. */
+@media (max-width: 500px) {
+  .navbar .navbar-actions .sheet-nav-link { display: none; }
+  /* The menu's own copies come back for it: it is the only way to the sheet
+     and the map from the bar at this width. */
+  .filetree-sidebar .sheet-nav-link { display: block; }
 }
