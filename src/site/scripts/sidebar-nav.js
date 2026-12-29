@@ -153,15 +153,17 @@
     closeOthers(node);
     if (node.classList.contains("is-open")) {
       if (bar.matches) placeBar(node);
-      else place(node);
+      else if (flyout.matches) place(node);
       return;
     }
     node.classList.add("is-open");
     hoverOpened = viaHover ? { node: node, at: Date.now() } : { node: null, at: 0 };
     var row = rowOf(node);
     if (row) row.setAttribute("aria-expanded", "true");
+    // Only the wide layout places a column beside its row. The narrow
+    // accordion is in the flow, so there is nothing to place there.
     if (bar.matches) placeBar(node);
-    else place(node);
+    else if (flyout.matches) place(node);
   }
 
   function close(node) {
@@ -292,7 +294,25 @@
       var menu = document.querySelector(".navbar-inner > span");
       if (menu) menu.click();
     });
-    sidebar.appendChild(close);
+    // The plugin wraps the sidebar's children in its own scroll column, and it
+    // may do that before or after this runs. Inserting the row as that column's
+    // first child keeps it at the top of the menu either way; appending it to
+    // the sidebar put it under the whole tree whenever the wrapper came later.
+    var box = sidebar.querySelector(".dg-nav-tools-content");
+    if (box) box.insertBefore(close, box.firstChild);
+    else sidebar.insertBefore(close, sidebar.firstChild);
+  }
+
+  // Narrow screens: the tree is an accordion, so the menu opens with the branch
+  // that holds the page you are on already open, and the rest closed. On wide
+  // screens the columns open on hover, and this does nothing.
+  function revealCurrent() {
+    if (flyout.matches) return;
+    nav.querySelectorAll(".snav-node.has-current").forEach(function (node) {
+      node.classList.add("is-open");
+      var row = rowOf(node);
+      if (row) row.setAttribute("aria-expanded", "true");
+    });
   }
 
   function build(html) {
@@ -490,6 +510,7 @@
 
     flyout.addEventListener("change", function () {
       closeAll();
+      revealCurrent();
     });
 
     // Counts: how many pages sit under a folder, shown beside its name.
@@ -520,5 +541,7 @@
       });
     })();
     } catch (e) {}
+    // After the current page is marked, so the narrow accordion opens its branch.
+    try { revealCurrent(); } catch (e) {}
   }
 })();
